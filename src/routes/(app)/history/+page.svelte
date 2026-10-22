@@ -32,8 +32,9 @@
 		return computeCycleLedger(bound, defaultLimitForDate, spentByDate, incomeByDate);
 	});
 
-	// Nếu là vòng hiện tại, chỉ hiển thị tới ngày hôm nay
-	const today = $derived(todayKey());
+	// Nếu là vòng hiện tại, chỉ hiển thị tới ngày hôm nay. Layout tự invalidate khi
+	// sang ngày mới nên dùng `data.today`; fallback cho trường hợp thiếu data.
+	const today = $derived((data as { today?: string }).today ?? todayKey());
 	const visibleRows = $derived(isCurrent ? rows.filter((r) => r.date <= today) : rows);
 
 	const totalSpent = $derived(visibleRows.reduce((s, r) => s + r.spent, 0));

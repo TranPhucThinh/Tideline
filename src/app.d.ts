@@ -15,6 +15,7 @@ declare global {
 			supabaseReady: boolean;
 			defaultLimit?: number;
 			dayStart?: number;
+			today?: string;
 		}
 		// interface Error {}
 		// interface PageState {}

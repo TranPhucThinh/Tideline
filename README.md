@@ -16,7 +16,7 @@ Stack: **SvelteKit + TailwindCSS + Supabase** (Postgres + Auth + RLS).
    cp .env.example .env
    ```
 
-4. Mở **SQL Editor** trong Supabase và chạy **[`supabase/setup.sql`](./supabase/setup.sql)** — script này tạo bảng `profiles`/`expenses`/`incomes`/`limit_settings`, bật **RLS**, chính sách truy cập theo user, trigger chặn giao dịch tương lai, RPC cập nhật setting atomic, RPC lưu style giao diện, và trigger tự tạo profile (`default_limit = 100000`) khi có user mới đăng ký. Với project đã có dữ liệu, chạy thêm các migration theo thứ tự, mới nhất là `008_visual_style.sql`.
+4. Mở **SQL Editor** trong Supabase và chạy **[`supabase/setup.sql`](./supabase/setup.sql)** — script này tạo bảng `profiles`/`expenses`/`incomes`/`limit_settings`, bật **RLS**, chính sách truy cập theo user, trigger chặn giao dịch tương lai, RPC cập nhật setting atomic, RPC lưu style giao diện, và trigger tự tạo profile (`default_limit = 100000`) khi có user mới đăng ký. Với project đã có dữ liệu, chạy thêm các migration theo thứ tự, mới nhất là `009_payables.sql`.
 
 > Nếu Supabase chưa được cấu hình, app vẫn chạy và hiển thị trang hướng dẫn tại `/setup`.
 
@@ -38,6 +38,8 @@ Mở `http://localhost:5173`.
 | `pnpm run preview` | Xem trước bản production |
 | `pnpm run check` | Kiểm tra type + lỗi Svelte |
 | `pnpm run test:ledger` | Chạy test logic hạn mức (schedule §3) |
+| `pnpm run test:cycle` | Chạy test logic vòng chi tiêu + non-retroactive |
+| `pnpm run test:advice` | Chạy test gợi ý chi tiêu hằng ngày |
 | `pnpm run test:payables-view` | Kiểm tra hiển thị số dư sau quá hạn và ngữ cảnh kỳ đang sửa bằng dữ liệu mẫu |
 
 ## Logic hạn mức (quan trọng)
@@ -54,6 +56,23 @@ balance, nên nhân lương giúpa "còn lại hôm nay" và các ngày sau. Xem
 
 Mọi tính toán dùng timezone nghiệp vụ **Asia/Ho_Chi_Minh**, không phụ thuộc timezone của browser hay server (tránh lệch ngày khi SSR/deploy ở UTC).
 
+## Gợi ý chi tiêu hằng ngày
+
+Trang **Hôm nay** có khối **Gợi ý chi tiêu** ngay dưới số dư. Khối này trả lời câu hỏi: “Với số dư hiện tại, mỗi ngày còn lại nên chi bao nhiêu để cuối vòng không bị âm?”
+
+- **Công thức:** `(số dư hôm nay + tổng default_limit của các ngày mai → cuối vòng) / số ngày còn lại`.
+- **Không tính hôm nay** trong phép chia vì phần còn lại của hôm nay đã nằm trong số dư hiện tại. Nhờ vậy:
+  - số dư **dương** → gợi ý **cao hơn** mục tiêu/ngày;
+  - số dư **âm** → gợi ý **thấp hơn** mục tiêu/ngày;
+  - số dư **bằng 0** → gợi ý đúng bằng mục tiêu.
+- **Mục tiêu/ngày** là trung bình `default_limit` của các ngày còn lại (thường chính là hạn mức mặc định trong Cài đặt).
+- Gợi ý được **làm tròn xuống** để số dư cuối vòng không bị âm vì làm tròn.
+- Nếu kể cả không chi thêm mà cuối vòng vẫn âm, app hiển thị **0 đ/ngày** kèm số tiền còn thiếu.
+- Ngày cuối vòng không còn “ngày mai”, app chỉ hiển thị số dư còn lại của hôm nay.
+- Gợi ý **chưa gồm khoản phải trả** (`/payables`) vì module đó độc lập với ledger thu chi.
+
+Logic thuần nằm ở [`src/lib/advice.ts`](./src/lib/advice.ts); kiểm bằng `pnpm run test:advice`.
+
 ## Giao diện theo vòng chi tiêu
 
 Trong **Cài đặt → Giao diện**, người dùng chọn một trong hai style: **Hiện tại** hoặc **Nổi mềm** (skeuomorphic/soft UI). Nổi mềm dùng bề mặt pastel, bóng nổi và lõm, cùng điểm nhấn san hô; bốn theme là Sương xanh, Cát ấm, Ngọc dịu và Hồng phấn. Mỗi style có bốn theme; theme tự chuyển khi vòng chi tiêu mới bắt đầu và lặp lại sau bốn vòng. Theme đầu tiên được neo vào vòng chứa ngày tạo tài khoản, nên cùng tài khoản luôn thấy cùng theme trên các thiết bị. Style được lưu trong `profiles.visual_style`; với database đã tồn tại, cần chạy migration `008_visual_style.sql` để lưu lựa chọn.
@@ -65,6 +84,7 @@ src/
   lib/
     ledger.ts          # Logic hạn mức (theo tháng dương lịch — giữ làm chuẩn tham chiếu)
     cycle.ts           # Logic vòng chi tiêu (tổng quát hoá: ngày bắt đầu vòng user-set)
+    advice.ts          # Gợi ý chi tiêu/ngày cho phần còn lại của vòng
     money.ts           # Format tiền kiểu Việt Nam + parse input
     supabaseClient.ts  # Browser Supabase client (lazy)
     server/supabase.ts # Server Supabase client (SSR, cookie)
@@ -82,6 +102,7 @@ supabase/setup.sql     # SQL tạo bảng + RLS + trigger
 supabase/migrations/   # Migration cho project đã có (vd thêm cột day_start)
 scripts/verify-ledger.mjs # Test logic hạn mức (spec §3)
 scripts/verify-cycle.mjs  # Test logic vòng chi tiêu
+scripts/verify-advice.mjs # Test gợi ý chi tiêu hằng ngày
 ```
 
 ## Deploy
@@ -147,6 +168,7 @@ khoản luôn cần Internet để đọc/ghi với Supabase và không bị ser
 - [x] Trang Thống kê (`/stats`): tóm tắt vòng + biểu đồ Chart.js (số dư/đã chi) + danh sách ngày.
 - [x] **Khoản thu (income)**: trang Hôm nay có chọn "Chi tiêu / Thu"; khoản thu được cộng vào số dư hằng ngày (`balance = limit - spent + income`) và mang du sang ngày kế tiếp; hiển thị ở Lịch sử & Thống kê (upload tiêu/Thu, số dư tính cùng với khoản thu).
 - [x] **Vòng chi tiêu tuỳ chỉnh**: đổi ngày bắt đầu vòng (1–31, mặc định 1 = tháng dương lịch) ở Cài đặt; toàn bộ Hôm nay/Lịch sử/Thống kê chuyển sang vòng đó (vd mùng 21 → mùng 20 tháng sau).
+- [x] **Gợi ý chi tiêu**: trang Hôm nay tính mức chi/ngày cho các ngày còn lại từ số dư hiện tại + hạn mức mặc định; số dư dương → gợi ý cao hơn mục tiêu, số dư âm → thấp hơn; kể cả không chi thêm vẫn âm → 0 đ/ngày kèm số thiếu; ngày cuối vòng → chỉ hiển thị số dư hôm nay (kiểm bằng `test:advice`).
 
 ## Ghi chú về vòng chi tiêu
 

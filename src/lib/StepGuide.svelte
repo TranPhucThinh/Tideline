@@ -18,7 +18,7 @@
 		},
 		{
 			title: 'Trang “Hôm nay”',
-			body: 'Số lớn màu xanh cho biết còn bao nhiêu để chi hôm nay. Nếu chi vượt, số sẽ chuyển đỏ và báo “Đã vượt hạn mức” — bạn thấy ngay hôm nay còn dư hay đã vượt, cùng hạn mức và số đã chi ở phía dưới.',
+			body: 'Số lớn màu xanh cho biết còn bao nhiêu để chi hôm nay. Nếu chi vượt, số sẽ chuyển đỏ và báo “Đã vượt hạn mức” — bạn thấy ngay hôm nay còn dư hay đã vượt, cùng hạn mức và số đã chi ở phía dưới. Khối “Gợi ý chi tiêu” ngay bên dưới tính mức chi/ngày cho các ngày còn lại để cuối vòng không bị âm: đang dư thì gợi ý cao hơn mục tiêu, đang âm thì thấp hơn.',
 			icon: 'today'
 		},
 		{

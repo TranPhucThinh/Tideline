@@ -1,10 +1,12 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { createClient } from '$lib/supabaseClient';
 	import { todayKey } from '$lib/ledger';
-	import { currentCycle, computeCycleLedger, type CycleBound } from '$lib/cycle';
+	import { cycleOf, computeCycleLedger, type CycleBound } from '$lib/cycle';
 	import { createLimitLookups } from '$lib/settings';
 	import type { LimitSetting } from '$lib/types';
-	import { formatMoney, formatSignedMoney, parseMoneyInput } from '$lib/money';
+	import { formatMoney, parseMoneyInput } from '$lib/money';
+	import { computeSpendingAdvice } from '$lib/advice';
 	import DateField from '$lib/DateField.svelte';
 	import Spinner from '$lib/Spinner.svelte';
 	import ConfirmDialog from '$lib/ConfirmDialog.svelte';
@@ -30,10 +32,14 @@
 	const dayStartForDate = $derived(lookups.dayStartForDate);
 	const defaultLimitForDate = $derived(lookups.defaultLimitForDate);
 
-	// Toàn bộ chi tiêu + khoản thu trong vòng hiện tại — nguồn sự thật duy nhất để tính ledger.
-	let cycleExpenses = $state<ExpenseItem[]>(data.cycleExpenses);
-	let cycleIncomes = $state<ExpenseItem[]>(data.cycleIncomes ?? []);
-	// (gán snapshot ban đầu; về sau chỉ đổi bằng thao tác thêm/xoá ở client)
+	// Toàn bộ chi tiêu + khoản thu của user (đến hôm nay) — nguồn sự thật duy nhất để tính ledger.
+	// Khởi tạo bằng snapshot SSR, sau đó đồng bộ lại khi server invalidate (vd sang ngày mới).
+	let cycleExpenses = $state<ExpenseItem[]>(untrack(() => data.cycleExpenses));
+	let cycleIncomes = $state<ExpenseItem[]>(untrack(() => data.cycleIncomes ?? []));
+	$effect(() => {
+		cycleExpenses = data.cycleExpenses;
+		cycleIncomes = data.cycleIncomes ?? [];
+	});
 
 	// Form state — "type" phân khoản chi (expense) vs khoản thu (income).
 	let entryType = $state<EntryType>('expense');
@@ -43,9 +49,14 @@
 	let submitting = $state(false);
 	let formError = $state('');
 
-	// Vòng hiện tại + tính ledger cả vòng (một lần) mỗi khi dữ liáo/cài đặt đổi.
-	// day_start tra theo ngày → vòng đang chạy giữ nguyên ranh giới cũ (option a).
-	const bound = $derived(currentCycle(dayStartForDate));
+	// Layout tự invalidate khi sang ngày mới, nên `data.today` là nguồn đúng cho
+	// "hôm nay" thay vì tính một lần lúc component mount.
+	const today = $derived((data as { today?: string }).today ?? todayKey());
+
+	// Vòng hiện tại + tính ledger cả vòng (một lần) mỗi khi dữ liệu/cài đặt/ngày đổi.
+	// Dùng `cycleOf(today, ...)` thay vì `currentCycle(...)` để `bound` thực sự phụ
+	// thuộc vào `today`; nếu không, qua ngày mới (nhất là mốc đổi vòng) bound sẽ đứng yên.
+	const bound = $derived(cycleOf(today, dayStartForDate));
 	const rows = $derived.by(() => {
 		const spentByDate: Record<string, number> = {};
 		for (const e of cycleExpenses) {
@@ -58,13 +69,41 @@
 		return computeCycleLedger(bound, defaultLimitForDate, spentByDate, incomeByDate);
 	});
 
-	const today = $derived(todayKey());
+	// Nếu người dùng đang để ngày mặc định (hôm nay) mà ngày đổi, cập nhật luôn
+	// ngày đang chọn; nếu họ đã chọn ngày khác thì giữ nguyên lựa chọn đó.
+	let lastToday = $state(untrack(() => today));
+	$effect(() => {
+		if (today !== lastToday) {
+			if (dateInput === lastToday) dateInput = today;
+			lastToday = today;
+		}
+	});
+
 	const todayRow = $derived(rows.find((r) => r.date === today) ?? null);
 	const balance = $derived(todayRow?.balance ?? 0);
 	const limitToday = $derived(todayRow?.limit ?? defaultLimitForDate(today));
 	const spentToday = $derived(todayRow?.spent ?? 0);
 	const incomeToday = $derived(todayRow?.income ?? 0);
 	const isSurplus = $derived(balance >= 0);
+
+	// Gợi ý chi/ngày cho phần còn lại của vòng (từ mai), dựa trên số dư hiện tại
+	// và hạn mức mặc định của các ngày còn lại. Xem `$lib/advice.ts`.
+	const advice = $derived(computeSpendingAdvice(rows, today, defaultLimitForDate));
+	const adviceBadge = $derived.by(() => {
+		if (!advice) return { label: 'Chưa đủ dữ liệu', className: 'bg-canvas text-muted' };
+		switch (advice.status) {
+			case 'surplus':
+				return { label: 'Đang dư', className: 'bg-surplus-bg text-surplus' };
+			case 'deficit':
+				return { label: 'Đang âm', className: 'bg-deficit-bg text-deficit' };
+			case 'over-budget':
+				return { label: 'Vượt khả năng', className: 'bg-deficit-bg text-deficit' };
+			case 'last-day':
+				return { label: 'Ngày cuối vòng', className: 'bg-canvas text-muted' };
+			default:
+				return { label: 'Ngang mục tiêu', className: 'bg-canvas text-muted' };
+		}
+	});
 
 	// Nhãn vòng, ví dụ "Vòng 21/07 – 20/08"
 	const boundLabel = $derived.by(() => formatRange(bound));
@@ -245,7 +284,7 @@
 
 <p class="page-context mb-4">Vòng {boundLabel}</p>
 
-<div class="grid gap-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:grid-rows-[min-content_1fr] md:items-start">
+<div class="grid gap-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:items-start">
 
 <!-- Hero -->
 <section
@@ -288,8 +327,72 @@
 	{/if}
 </section>
 
+<!-- Gợi ý chi tiêu cho phần còn lại của vòng -->
+{#if advice}
+	<section
+		class="rounded-2xl border border-line bg-white p-5 md:col-start-1 md:row-start-2 md:p-6"
+		aria-labelledby="advice-title"
+		aria-live="polite"
+	>
+		<div class="flex flex-wrap items-start justify-between gap-3">
+			<div class="min-w-0">
+				<h2 id="advice-title" class="section-title">Gợi ý chi tiêu</h2>
+				<p class="mt-1 text-sm text-muted">
+					{#if advice.days > 0}
+						{advice.days} ngày còn lại (từ mai) · mục tiêu {formatMoney(advice.target)}/ngày
+					{:else}
+						Kế hoạch cho phần còn lại của vòng
+					{/if}
+				</p>
+			</div>
+			<span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold {adviceBadge.className}">
+				{adviceBadge.label}
+			</span>
+		</div>
+
+		{#if advice.days === 0}
+			<p class="mt-4 text-sm leading-relaxed {advice.balance < 0 ? 'text-deficit' : 'text-muted'}">
+				Hôm nay là ngày cuối vòng.
+				{#if advice.balance >= 0}
+					Còn lại {formatMoney(advice.balance)} cho hôm nay.
+				{:else}
+					Đang vượt {formatMoney(-advice.balance)} so với hạn mức hôm nay.
+				{/if}
+			</p>
+		{:else if advice.status === 'over-budget'}
+			<p class="money mt-4 text-[clamp(1.75rem,6vw,2.25rem)] font-semibold leading-[1.15] tracking-[-0.025em] text-deficit">
+				0 đ<span class="text-base font-medium">/ngày</span>
+			</p>
+			<p class="mt-2 text-sm leading-relaxed text-deficit">
+				Kể cả không chi thêm, cuối vòng vẫn thiếu {formatMoney(advice.shortfall)}. Cần bổ sung thu nhập hoặc cắt giảm các khoản khác.
+			</p>
+		{:else}
+			<p class="money mt-4 text-[clamp(1.75rem,6vw,2.25rem)] font-semibold leading-[1.15] tracking-[-0.025em] {advice.status === 'deficit' ? 'text-deficit' : 'text-surplus'}">
+				{formatMoney(advice.suggested)}<span class="text-base font-medium">/ngày</span>
+			</p>
+			<p class="mt-2 text-sm font-medium {advice.status === 'deficit' ? 'text-deficit' : advice.status === 'surplus' ? 'text-surplus' : 'text-muted'}">
+				{#if advice.delta > 0}
+					Cao hơn mục tiêu {formatMoney(advice.delta)}/ngày
+				{:else if advice.delta < 0}
+					Thấp hơn mục tiêu {formatMoney(-advice.delta)}/ngày
+				{:else}
+					Ngang mục tiêu
+				{/if}
+			</p>
+			<p class="mt-2 text-sm leading-relaxed text-muted">
+				Nếu giữ mức này, cuối vòng còn khoảng {formatMoney(advice.endBalance)}.
+				Số dư hiện tại: {formatMoney(advice.balance)}.
+			</p>
+		{/if}
+
+		<p class="mt-3 border-t border-line pt-3 text-xs leading-relaxed text-muted">
+			Tính từ số dư hiện tại và hạn mức mặc định của các ngày còn lại; chưa gồm khoản phải trả. Gợi ý được làm tròn xuống để an toàn.
+		</p>
+	</section>
+{/if}
+
 <!-- Form thêm khoản chi / thu -->
-<form onsubmit={addEntry} class="md:col-start-2 md:row-span-2 md:row-start-1 rounded-2xl border border-line bg-white p-5 md:p-6">
+<form onsubmit={addEntry} class="md:col-start-2 md:row-span-3 md:row-start-1 rounded-2xl border border-line bg-white p-5 md:p-6">
 	<h2 class="section-title">Thêm khoản</h2>
 
 	{#if formError}
@@ -350,7 +453,7 @@
 </form>
 
 <!-- Danh sách khoản chi & thu cho ngày đang chọn -->
-<section class="min-w-0 md:col-start-1 md:row-start-2">
+<section class="min-w-0 md:col-start-1 md:row-start-3">
 	<h2 class="section-title">Khoản {selectedDateLabel}</h2>
 
 	{#if selectedExpenses.length === 0 && selectedIncomes.length === 0}

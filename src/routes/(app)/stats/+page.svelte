@@ -35,7 +35,9 @@
 		return computeCycleLedger(bound, defaultLimitForDate, spentByDate, incomeByDate);
 	});
 
-	const today = $derived(todayKey());
+	// Layout tự invalidate khi sang ngày mới nên dùng `data.today`; fallback cho
+	// trường hợp thiếu data.
+	const today = $derived((data as { today?: string }).today ?? todayKey());
 	const visibleRows = $derived(isCurrent ? rows.filter((r) => r.date <= today) : rows);
 
 	// ---- View toggle ----

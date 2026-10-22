@@ -97,7 +97,10 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 		visualStyle,
 		themeIndex,
 		cycleStart,
-		limitSettings
+		limitSettings,
+		// Ngày nghiệp vụ hiện tại. Layout tự invalidate khi sang ngày mới, nhờ đó
+		// các trang con dùng `data.today` thay vì tự tính một lần lúc mount.
+		today: todayKey()
 	};
 };
 
