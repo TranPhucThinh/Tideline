@@ -61,6 +61,14 @@ try {
         else p.overrides.push({ item_id: payload.id, sequence: payload.sequence, amount: payload.amount, paid_on: payload.paid_on });
       }, lastRequest);
     }
+    if (lastRequest.action === 'remove') {
+      await page.evaluate(({ payload }) => {
+        const p = window.__fixtureData.payables;
+        const existing = p.overrides.find(o => o.item_id === payload.id && o.sequence === payload.sequence);
+        if (existing) existing.removed = true;
+        else p.overrides.push({ item_id: payload.id, sequence: payload.sequence, amount: p.items.find(i => i.id === payload.id).amount, paid_on: null, removed: true });
+      }, lastRequest);
+    }
     await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
   });
   await page.goto('http://127.0.0.1:5198');
@@ -175,6 +183,51 @@ try {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.screenshot({ path: '/private/tmp/tideline-payables-savings.png', fullPage: true });
 
+  // Removal is current-cycle-only, confirmed, retryable, and does not delete the item.
+  await page.getByRole('button', { name: 'Theo kỳ lương', exact: true }).click();
+  await page.getByRole('button', { name: 'Kỳ tiếp theo', exact: true }).click();
+  assert.equal(await page.getByRole('button', { name: 'Xóa khỏi kỳ này', exact: true }).count(), 0);
+  await page.getByRole('button', { name: 'Về kỳ hiện tại', exact: true }).click();
+  const loan = page.locator('li').filter({ has: page.getByRole('button', { name: 'Trả góp điện thoại', exact: true }) });
+  await loan.getByText('Điều chỉnh', { exact: false }).click();
+  const beforeRemoval = JSON.stringify(lastRequest);
+  await loan.getByRole('button', { name: 'Xóa khỏi kỳ này', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Xóa khỏi kỳ hiện tại', exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Đóng', exact: true }).click();
+  assert.equal(JSON.stringify(lastRequest), beforeRemoval, 'closing confirmation must not remove anything');
+  await loan.getByRole('button', { name: 'Xóa khỏi kỳ này', exact: true }).click();
+  rejectSave = true;
+  await page.getByRole('button', { name: 'Xác nhận xóa khỏi kỳ này', exact: true }).click();
+  await page.getByRole('alert').waitFor();
+  assert.equal(await loan.count(), 1, 'failed removal must keep the occurrence');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: '/private/tmp/tideline-payables-remove-confirm.png', fullPage: true });
+  rejectSave = false;
+  await page.getByRole('button', { name: 'Xác nhận xóa khỏi kỳ này', exact: true }).click();
+  await page.getByRole('dialog').waitFor({ state: 'hidden' });
+  assert.deepEqual(lastRequest, { action: 'remove', payload: { id: 'loan', sequence: 0 } });
+  assert.equal(await loan.count(), 0);
+  await page.getByText('14.380.000 đ', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Kỳ tiếp theo', exact: true }).click();
+  await page.getByRole('button', { name: 'Trả góp điện thoại', exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Về kỳ hiện tại', exact: true }).click();
+  const once = page.locator('li').filter({ has: page.getByRole('button', { name: 'Đơn hàng Shopee', exact: true }) });
+  await once.getByText('Điều chỉnh', { exact: false }).click();
+  await once.getByRole('button', { name: 'Xóa khỏi kỳ này', exact: true }).click();
+  await page.getByRole('button', { name: 'Xác nhận xóa khỏi kỳ này', exact: true }).click();
+  await page.getByRole('dialog').waitFor({ state: 'hidden' });
+  await page.getByText('14.500.000 đ', { exact: true }).waitFor();
+  await page.screenshot({ path: '/private/tmp/tideline-payables-removed-mobile.png', fullPage: true });
+  await page.getByRole('button', { name: 'Tất cả khoản', exact: true }).click();
+  await page.getByRole('button', { name: /Đơn hàng Shopee/ }).click();
+  await page.getByRole('button', { name: 'Sửa thông tin', exact: true }).click();
+  assert.equal(await page.locator('#payable-amount').count(), 0, 'removed one-off must not expose schedule edits that resurrect it');
+  await page.getByLabel('Tên khoản', { exact: true }).fill('Thông tin sau khi xóa lần trả');
+  await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
+  await page.getByRole('dialog').waitFor({ state: 'hidden' });
+  assert.equal(lastRequest.payload.amount, undefined);
+  await page.getByRole('button', { name: 'Theo kỳ lương', exact: true }).click();
+
   // Unknown income cannot be rendered as zero. Load errors must hide financial totals.
   await page.evaluate(() => { window.__fixtureData.payables.settings[0].default_income = null; window.dispatchEvent(new Event('fixture-refresh')); });
   await page.getByRole('button', { name: 'Theo kỳ lương', exact: true }).click();
@@ -191,7 +244,7 @@ try {
   assert.equal(lastRequest.payload.income, 0);
   assert.equal(lastRequest.payload.day_start, 31);
   assert.deepEqual(errors, []);
-  console.log('Payables browser checks passed: responsive layouts, named dialogs, draft restoration and reconciliation, detail navigation, override preservation, pay/undo totals, retry input, simulation, unknown income, load failure, setup.');
+  console.log('Payables browser checks passed: responsive layouts, drafts, detail navigation, override preservation, pay/undo totals, confirmed current-cycle removal and retry, future recurrence preservation, removed one-off edit protection, simulation, unknown income, load failure, setup.');
 } finally {
   await browser?.close();
   await server.close();

@@ -12,9 +12,9 @@
 <script lang="ts">
 	import MoneyInput from '$lib/MoneyInput.svelte';
 	import { kindLabels, validateItem } from './domain';
-	let { item = null, draft = $bindable(), busy, onsave, hasPayments = false }: { item?: PayableItem | null; draft: ItemDraft; busy: boolean; hasPayments?: boolean; onsave: (action: string, payload: Record<string, unknown>) => Promise<boolean> } = $props();
+	let { item = null, draft = $bindable(), busy, onsave, scheduleLocked = false }: { item?: PayableItem | null; draft: ItemDraft; busy: boolean; scheduleLocked?: boolean; onsave: (action: string, payload: Record<string, unknown>) => Promise<boolean> } = $props();
 	let localError = $state('');
-	const editableSchedule = $derived(!item || (item.kind === 'once' && !hasPayments));
+	const editableSchedule = $derived(!item || (item.kind === 'once' && !scheduleLocked));
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
 		const { id, name, provider, note, kind, amount, firstDue, count, estimated } = draft;

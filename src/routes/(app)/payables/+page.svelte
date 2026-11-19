@@ -50,7 +50,7 @@
 	const pendingSetting = $derived(p.settings.find(s => s.effective_from > data.today));
 	const dateLabel = (date: string) => date.split('-').reverse().join('/');
 	const cycleLabel = (c: SalaryCycle) => `${dateLabel(c.start)} – ${dateLabel(c.end)}`;
-	const titles: Record<string, string> = { create: 'Thêm khoản phải trả', settings: 'Kỳ lương riêng', edit: 'Chỉnh sửa khoản', detail: 'Chi tiết khoản', pay: 'Ghi nhận thanh toán', undo: 'Hoàn tác thanh toán', amount: 'Chỉnh số tiền lần này', price: 'Đổi giá định kỳ', income: 'Thu nhập dự kiến của kỳ', stop: 'Ngừng gia hạn', delete: 'Xóa khoản nhập nhầm' };
+	const titles: Record<string, string> = { create: 'Thêm khoản phải trả', settings: 'Kỳ lương riêng', edit: 'Chỉnh sửa khoản', detail: 'Chi tiết khoản', pay: 'Ghi nhận thanh toán', undo: 'Hoàn tác thanh toán', amount: 'Chỉnh số tiền lần này', price: 'Đổi giá định kỳ', income: 'Thu nhập dự kiến của kỳ', stop: 'Ngừng gia hạn', delete: 'Xóa khoản nhập nhầm', remove: 'Xóa khỏi kỳ hiện tại' };
 	function resetFilters() { filter = 'all'; kindFilter = 'all'; providerFilter = 'all'; }
 	function changeCycle(date: string) { selectedDate = date; resetFilters(); }
 	function open(type: string, row?: Occurrence, item?: PayableItem) {
@@ -86,7 +86,7 @@
 			await invalidate('app:payables');
 			if (action === 'create' || action === 'edit') { delete drafts[draftKey]; delete draftBases[draftKey]; }
 			modal = '';
-			const messages: Record<string, string> = { create: 'Đã thêm khoản phải trả.', edit: 'Đã cập nhật thông tin khoản.', pay: 'Đã ghi nhận thanh toán.', undo: 'Đã chuyển khoản về chưa trả.', income: 'Đã cập nhật thu nhập của kỳ.', stop: 'Đã cập nhật lịch ngừng gia hạn.', delete: 'Đã xóa khoản.', settings: 'Đã lưu cài đặt kỳ lương.', amount: 'Đã cập nhật số tiền lần này.', price: 'Đã cập nhật giá định kỳ.' };
+			const messages: Record<string, string> = { create: 'Đã thêm khoản phải trả.', edit: 'Đã cập nhật thông tin khoản.', pay: 'Đã ghi nhận thanh toán.', undo: 'Đã chuyển khoản về chưa trả.', income: 'Đã cập nhật thu nhập của kỳ.', stop: 'Đã cập nhật lịch ngừng gia hạn.', delete: 'Đã xóa khoản.', remove: 'Đã xóa lần thanh toán khỏi kỳ hiện tại.', settings: 'Đã lưu cài đặt kỳ lương.', amount: 'Đã cập nhật số tiền lần này.', price: 'Đã cập nhật giá định kỳ.' };
 			success = messages[action] ?? 'Đã lưu thay đổi.';
 			return true;
 		} catch { error = 'Không kết nối được máy chủ. Nội dung đang nhập được giữ lại; bạn có thể thử lại.'; return false; }
@@ -157,7 +157,7 @@
 				</div>
 				</div>
 				{#if hasFilters}<button onclick={resetFilters} class="mb-3 text-sm underline underline-offset-4">Xóa bộ lọc</button>{/if}
-				{#if visible.length}<OccurrenceList rows={visible} today={summary.asOf} {busy} historical={cycle.end < data.today} onaction={open} onitem={showItem} />{:else}<p class="py-5 text-center text-sm text-muted">{summary.inCycle.length ? 'Không có khoản khớp bộ lọc.' : 'Chưa có khoản đến hạn trong kỳ này.'}</p>{/if}
+				{#if visible.length}<OccurrenceList rows={visible} today={summary.asOf} {busy} historical={cycle.end < data.today} removalCycle={current} onaction={open} onitem={showItem} />{:else}<p class="py-5 text-center text-sm text-muted">{summary.inCycle.length ? 'Không có khoản khớp bộ lọc.' : 'Chưa có khoản đến hạn trong kỳ này.'}</p>{/if}
 			</section>
 			</div>
 			{#if cycle.end < data.today}<p class="text-sm text-muted">Tổng kết tại cuối kỳ {dateLabel(cycle.end)}. Thanh toán sau ngày này không làm thay đổi số đã trả tại thời điểm tổng kết; xem chi tiết khoản để biết trạng thái hiện tại.</p>{/if}
@@ -190,7 +190,7 @@
 	<Modal title={titles[modal] ?? ''} {busy} {error} onclose={() => { if (!busy) modal = ''; }} onback={returnToDetail ? backToDetail : undefined}>
 		{#if modal === 'create' || modal === 'edit'}
 			<p class="mb-4 text-sm text-muted">{resumedDraft ? 'Đã khôi phục nội dung bạn đang nhập. ' : ''}Nội dung được giữ khi đóng hộp thoại, cho đến khi tải lại hoặc rời trang.</p>
-			{#key draftKey}<ItemForm item={modal === 'edit' ? editableItem : null} bind:draft={drafts[draftKey]} {busy} onsave={save} hasPayments={p.overrides.some(o => o.item_id === selectedId && !!o.paid_on)} />{/key}
+			{#key draftKey}<ItemForm item={modal === 'edit' ? editableItem : null} bind:draft={drafts[draftKey]} {busy} onsave={save} scheduleLocked={p.overrides.some(o => o.item_id === selectedId && (!!o.paid_on || o.removed))} />{/key}
 		{:else if modal === 'settings'}<SettingsForm settings={p.settings} {busy} onsave={save} />
 		{:else if modal === 'detail' && selectedItem}
 			<div class="mb-5 space-y-3"><h3 class="font-display text-lg font-semibold">{selectedItem.name}</h3><p class="text-sm text-muted">{kindLabels[selectedItem.kind]}{selectedItem.provider ? ` · ${selectedItem.provider}` : ''}</p>{#if selectedItem.note}<p class="whitespace-pre-wrap text-sm">{selectedItem.note}</p>{/if}
@@ -200,10 +200,10 @@
 			</div>
 			{#if detailFocus}
 				<h3 class="mb-3 text-sm font-semibold text-muted">{detailFocus.paid_on ? 'Lần thanh toán gần nhất' : 'Lần chưa thanh toán gần nhất'}</h3>
-				<OccurrenceList rows={[detailFocus]} today={data.today} {busy} onaction={open} />
+				<OccurrenceList rows={[detailFocus]} today={data.today} {busy} removalCycle={current} onaction={open} />
 			{/if}
 			{#if otherDetailRows.length}
-				<details class="mt-5 border-t border-line pt-2"><summary class="min-h-11 cursor-pointer py-3 text-sm font-medium">Xem {otherDetailRows.length} lần thanh toán khác</summary><div class="pt-3"><OccurrenceList rows={otherDetailRows} today={data.today} {busy} onaction={open} /></div></details>
+				<details class="mt-5 border-t border-line pt-2"><summary class="min-h-11 cursor-pointer py-3 text-sm font-medium">Xem {otherDetailRows.length} lần thanh toán khác</summary><div class="pt-3"><OccurrenceList rows={otherDetailRows} today={data.today} {busy} removalCycle={current} onaction={open} /></div></details>
 			{/if}
 			{#if !detailRows.length}<p class="text-sm text-muted">Không còn lần thanh toán nào trong lịch dự kiến.</p>{/if}
 		{:else}

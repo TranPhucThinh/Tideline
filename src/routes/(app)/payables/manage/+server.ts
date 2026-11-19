@@ -9,7 +9,7 @@ export const POST: RequestHandler = async ({ request, locals, url }) => {
 	if (!user || !locals.supabase) return json({ error: 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.' }, { status: 401 });
 	try {
 		const { action, payload } = await request.json();
-		if (!['create','settings','income','edit','delete','stop','pay','undo','price','amount'].includes(action) || !payload || typeof payload !== 'object' || Array.isArray(payload)) {
+		if (!['create','settings','income','edit','delete','stop','pay','undo','price','amount','remove'].includes(action) || !payload || typeof payload !== 'object' || Array.isArray(payload)) {
 			return json({ error: 'Thao tác không hợp lệ.' }, { status: 400 });
 		}
 		for (const field of ['amount','income','day_start','count','sequence']) {

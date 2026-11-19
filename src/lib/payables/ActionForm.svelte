@@ -37,7 +37,8 @@
 			<label class="block text-sm font-medium">Không gia hạn từ ngày<input type="date" required min={shiftDate(today, 1)} max="2100-12-31" bind:value={date} class="ui-input mt-1 w-full border p-3" /></label>
 			<p class="text-sm leading-relaxed text-muted">Các lần từ ngày này trở đi sẽ ngừng xuất hiện, trừ lần đã trả. Khoản đã đến hạn vẫn phải xử lý. Hãy hủy dịch vụ tại nhà cung cấp; Tideline chỉ cập nhật lịch theo dõi.</p>
 		{:else if action === 'delete'}<p class="text-sm text-deficit">Xóa khoản này cùng lịch chưa thanh toán? Không thể hoàn tác. Chỉ dùng để sửa dữ liệu nhập nhầm; xóa theo dõi không xóa nghĩa vụ thực tế.</p>
+		{:else if action === 'remove'}<p class="text-sm text-deficit">Xóa lần chưa thanh toán này khỏi kỳ lương hiện tại? Không thể hoàn tác. Lịch sử thanh toán và các lần của kỳ khác vẫn giữ nguyên. Xóa theo dõi không xóa nghĩa vụ thực tế hoặc hủy dịch vụ.</p>
 		{:else if action === 'undo'}<p class="text-sm text-muted">Chuyển lần này về chưa trả. Nếu đã qua ngày đến hạn, khoản sẽ được tính là quá hạn.</p>{/if}
-		<button type="submit" class="ui-button w-full {action === 'delete' ? 'ui-button-danger' : 'ui-button-primary'}">{busy ? 'Đang lưu…' : action === 'delete' ? 'Xóa khoản' : action === 'stop' ? 'Xác nhận ngừng gia hạn' : action === 'pay' ? 'Xác nhận đã trả' : 'Lưu thay đổi'}</button>
+		<button type="submit" class="ui-button w-full {['delete','remove'].includes(action) ? 'ui-button-danger' : 'ui-button-primary'}">{busy ? 'Đang lưu…' : action === 'remove' ? 'Xác nhận xóa khỏi kỳ này' : action === 'delete' ? 'Xóa khoản' : action === 'stop' ? 'Xác nhận ngừng gia hạn' : action === 'pay' ? 'Xác nhận đã trả' : 'Lưu thay đổi'}</button>
 	</fieldset>
 </form>

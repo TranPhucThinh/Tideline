@@ -16,7 +16,7 @@ Stack: **SvelteKit + TailwindCSS + Supabase** (Postgres + Auth + RLS).
    cp .env.example .env
    ```
 
-4. Mở **SQL Editor** trong Supabase và chạy **[`supabase/setup.sql`](./supabase/setup.sql)** — script này tạo bảng `profiles`/`expenses`/`incomes`/`limit_settings`, bật **RLS**, chính sách truy cập theo user, trigger chặn giao dịch tương lai, RPC cập nhật setting atomic, RPC lưu style giao diện, và trigger tự tạo profile (`default_limit = 100000`) khi có user mới đăng ký. Với project đã có dữ liệu, chạy thêm các migration theo thứ tự, mới nhất là `009_payables.sql`.
+4. Mở **SQL Editor** trong Supabase và chạy **[`supabase/setup.sql`](./supabase/setup.sql)** — script này tạo bảng `profiles`/`expenses`/`incomes`/`limit_settings`, bật **RLS**, chính sách truy cập theo user, trigger chặn giao dịch tương lai, RPC cập nhật setting atomic, RPC lưu style giao diện, và trigger tự tạo profile (`default_limit = 100000`) khi có user mới đăng ký. Với project đã có dữ liệu, chạy thêm các migration theo thứ tự, mới nhất là `010_remove_payable_occurrences.sql`.
 
 > Nếu Supabase chưa được cấu hình, app vẫn chạy và hiển thị trang hướng dẫn tại `/setup`.
 
@@ -115,8 +115,10 @@ Mục **Phải trả** (`/payables`) quản lý các giao dịch trả sau một
 subscription hàng tháng. Dữ liệu, kỳ lương và thu nhập dự kiến độc lập hoàn toàn với thu chi.
 Đánh dấu đã trả không tạo khoản chi trong ledger hiện tại.
 
-**Database đã có:** chạy `supabase/migrations/009_payables.sql` trong Supabase SQL Editor
-trước khi sử dụng. Database mới dùng `supabase/setup.sql`, đã bao gồm migration này.
+**Database đã có:** chạy `supabase/migrations/009_payables.sql`, sau đó
+`supabase/migrations/010_remove_payable_occurrences.sql` trong Supabase SQL Editor
+trước khi sử dụng (nếu đã có 009, chỉ cần chạy 010). Database mới dùng `supabase/setup.sql`,
+đã bao gồm cả hai migration.
 Khi chưa có migration hoặc tải lỗi, trang báo lỗi rõ ràng thay vì hiển thị tổng bằng 0.
 
 - Thiết lập ngày bắt đầu kỳ lương và thu nhập dự kiến (có thể để trống hoặc nhập 0).
@@ -128,6 +130,10 @@ Khi chưa có migration hoặc tải lỗi, trang báo lỗi rõ ràng thay vì 
   chưa trừ sinh hoạt. Khoản quá hạn kỳ trước được hiển thị riêng, không cộng trùng.
 - Kỳ đã kết thúc hiển thị tình trạng thanh toán tại cuối kỳ. Chi tiết khoản hiển thị trạng thái hiện tại.
 - Có chỉnh tiền từng lần, ghi nhận/hoàn tác trả toàn bộ, đổi giá định kỳ và ngừng gia hạn tương lai.
+- Trong lịch thanh toán hoặc chi tiết khoản, mở **Điều chỉnh → Xóa khỏi kỳ này** để xóa
+  một lần chưa trả thuộc kỳ lương hiện tại, sau khi xác nhận. Tổng nghĩa vụ và số còn lại
+  cập nhật ngay; lần đã trả, khoản quá hạn từ kỳ trước và các lần của kỳ khác không bị xóa.
+  Không thể hoàn tác; không hủy dịch vụ hay nghĩa vụ thực tế. Khoản gốc vẫn ở **Tất cả khoản**.
 - Mô phỏng cắt giảm chỉ tính khoản định kỳ chưa trả trong kỳ tới, không sửa dữ liệu thật.
 - Tiền tệ VND; khoản ngoại tệ nhập ước tính. Chỉ cảnh báo trong app, chưa có push/email,
   kết nối ngân hàng, tự hủy dịch vụ, tính lãi/phí hoặc thanh toán một phần.
@@ -139,13 +145,13 @@ và chỉnh riêng có khóa `(item_id, sequence)` để không ghi trùng.
 
 Kiểm thử logic: `npm run test:payables` (cũng nằm trong `npm test`). Kiểm thử PostgreSQL:
 chạy `scripts/verify-payables-db.sql` bằng psql trên database **thử nghiệm riêng** đã có
-schema `auth.users`, `auth.uid()`, role `authenticated` và migration 009. Bộ thử dùng hai
+schema `auth.users`, `auth.uid()`, role `authenticated` và migration 009–010. Bộ thử dùng hai
 user giả, kiểm tra RPC/RLS rồi rollback; không chạy trên database production.
 
 Kiểm thử giao diện: `node scripts/verify-payables-ui.mjs` khi có Playwright. Có thể đặt
 `PLAYWRIGHT_MODULE` trỏ tới module Playwright có sẵn và `CHROME_PATH` tới Chrome đã cài.
 Bộ thử dựng page Svelte thật với dữ liệu giả, kiểm tra form, giữ nội dung khi lỗi,
-thanh toán/hoàn tác, mô phỏng và bố cục mobile; không truy cập tài khoản thật.
+thanh toán/hoàn tác, xóa lần chưa trả của kỳ hiện tại, mô phỏng và bố cục mobile; không truy cập tài khoản thật.
 
 ## PWA
 

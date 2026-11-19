@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { formatMoney } from '$lib/money';
 	import { statusOf, statusLabels, kindLabels, type Occurrence } from './domain';
-	let { rows, today, onaction, onitem, busy = false, historical = false }: { rows: Occurrence[]; today: string; onaction: (action: string, row: Occurrence) => void; onitem?: (id: string) => void; busy?: boolean; historical?: boolean } = $props();
+	let { rows, today, onaction, onitem, busy = false, historical = false, removalCycle }: { rows: Occurrence[]; today: string; onaction: (action: string, row: Occurrence) => void; onitem?: (id: string) => void; busy?: boolean; historical?: boolean; removalCycle?: { start: string; end: string } } = $props();
 </script>
 
 <ul class="divide-y divide-line">
@@ -30,6 +30,7 @@
 							<div class="mt-2 flex flex-wrap gap-2">
 								<button disabled={busy} onclick={() => onaction('amount', row)} class="ui-button ui-button-secondary text-sm">Sửa số tiền</button>
 								{#if row.kind === 'subscription' && row.due >= today}<button disabled={busy} onclick={() => onaction('price', row)} class="ui-button ui-button-secondary text-sm">Đổi giá từ lần này</button>{/if}
+								{#if removalCycle && row.due >= removalCycle.start && row.due <= removalCycle.end}<button disabled={busy} onclick={() => onaction('remove', row)} class="ui-button ui-button-secondary text-sm text-deficit">Xóa khỏi kỳ này</button>{/if}
 							</div>
 						</details>
 					{/if}

@@ -92,3 +92,28 @@ test('rejects malformed amounts, dates, missing names and unbounded installments
     assert.equal(typeof validateItem({ ...item, ...change }), 'string');
   }
 });
+
+test('removing one occurrence updates totals without erasing history or shifting later installments', () => {
+  const cycle = salaryCycle('2026-12-01', settings);
+  const overrides = [
+    { item_id: 'a', sequence: 0, amount: 2200000, paid_on: '2026-11-01', removed: false },
+    { item_id: 'a', sequence: 1, amount: 2300000, paid_on: null, removed: true }
+  ];
+  const rows = occurrences([item], [], overrides, '2027-03-31');
+  assert.deepEqual(rows.map(r => [r.sequence, r.due]), [
+    [0, '2026-10-31'], [2, '2026-12-31'], [3, '2027-01-31'], [4, '2027-02-28'], [5, '2027-03-31']
+  ]);
+  assert.equal(rows[0].paid_on, '2026-11-01');
+  const summary = summarize(rows, cycle, '2026-12-01');
+  assert.equal(summary.total, 0);
+  assert.equal(summary.unpaid, 0);
+  assert.equal(summary.remaining, 15000000);
+  assert.equal(summarize(rows, salaryCycle('2027-01-01', settings), '2027-01-01').arrears, 0);
+});
+
+test('removed one-offs stay absent and subscription removals leave future pricing intact', () => {
+  const removed = [{ item_id: 'a', sequence: 0, amount: 2200000, paid_on: null, removed: true }];
+  assert.deepEqual(occurrences([{ ...item, kind: 'once', count: null }], [], removed, '2027-03-31'), []);
+  const rows = occurrences([{ ...item, kind: 'subscription', count: null }], [{ item_id: 'a', from_sequence: 0, amount: 2500000 }], removed, '2026-12-31');
+  assert.deepEqual(rows.map(r => [r.sequence, r.amount]), [[1, 2500000], [2, 2500000]]);
+});

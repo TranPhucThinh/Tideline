@@ -3,7 +3,7 @@ import type { IncomeOverride, PayableItem, PaymentOverride, PriceRevision, Salar
 
 export const emptyPayables = () => ({ settings: [] as SalarySetting[], incomes: [] as IncomeOverride[], items: [] as PayableItem[], prices: [] as PriceRevision[], overrides: [] as PaymentOverride[] });
 export function payablesError(code?: string): string {
-	if (['42P01', '42883', 'PGRST205', 'PGRST202'].includes(code ?? '')) return 'Chức năng chưa được thiết lập trên máy chủ. Cần chạy migration 009_payables.sql trong Supabase.';
+	if (['42P01', '42703', '42883', 'PGRST205', 'PGRST202'].includes(code ?? '')) return 'Chức năng chưa được thiết lập trên máy chủ. Cần chạy migration 009_payables.sql và 010_remove_payable_occurrences.sql trong Supabase.';
 	return 'Không tải được khoản phải trả. Vui lòng thử lại; số liệu chưa được cập nhật.';
 }
 /** Supabase defaults to 1,000 rows. Paginate explicitly so old obligations are never silently omitted. */
@@ -24,7 +24,7 @@ export async function readPayables(db: SupabaseClient, userId: string) {
 		readAll<IncomeOverride>(db, 'payable_incomes', 'cycle_start,amount', userId, ['cycle_start']),
 		readAll<PayableItem>(db, 'payable_items', 'id,name,provider,note,kind,amount,first_due,count,estimated,stop_from', userId, ['id']),
 		readAll<PriceRevision>(db, 'payable_prices', 'item_id,from_sequence,amount', userId, ['item_id','from_sequence']),
-		readAll<PaymentOverride>(db, 'payable_overrides', 'item_id,sequence,amount,paid_on', userId, ['item_id','sequence'])
+		readAll<PaymentOverride>(db, 'payable_overrides', 'item_id,sequence,amount,paid_on,removed', userId, ['item_id','sequence'])
 	]);
 	return { settings, incomes, items, prices, overrides };
 }

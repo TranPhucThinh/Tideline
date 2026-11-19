@@ -8,7 +8,7 @@ export interface PayableItem {
 	amount: number; first_due: string; count: number | null; estimated: boolean; stop_from: string | null;
 }
 export interface PriceRevision { item_id: string; from_sequence: number; amount: number }
-export interface PaymentOverride { item_id: string; sequence: number; amount: number; paid_on: string | null }
+export interface PaymentOverride { item_id: string; sequence: number; amount: number; paid_on: string | null; removed: boolean }
 export interface Occurrence extends PayableItem { item_id: string; sequence: number; due: string; paid_on: string | null }
 export interface IncomeOverride { cycle_start: string; amount: number | null }
 export const kindLabels: Record<PayableKind, string> = { once: 'Trả một lần', installment: 'Trả góp', subscription: 'Định kỳ' };
@@ -54,6 +54,7 @@ export function occurrences(items: PayableItem[], prices: PriceRevision[], overr
 			const due = monthlyDate(item.first_due, sequence);
 			if (due > through) break;
 			const override = byKey.get(`${item.id}:${sequence}`);
+			if (override?.removed) continue;
 			if (item.stop_from && due >= item.stop_from && !override?.paid_on) continue;
 			const amount = override?.amount ?? revisions.filter(r => r.from_sequence <= sequence).at(-1)?.amount ?? item.amount;
 			rows.push({ ...item, item_id: item.id, id: `${item.id}:${sequence}`, sequence, due, amount, paid_on: override?.paid_on ?? null });

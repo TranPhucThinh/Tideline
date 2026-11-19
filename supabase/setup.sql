@@ -241,7 +241,7 @@ where not exists (
   select 1 from public.limit_settings ls where ls.user_id = p.id
 );
 
--- 9. Independent payables (migration 009).
+-- 9. Independent payables (migrations 009–010).
 -- Independent salary-cycle obligations. No writes to the existing ledger tables.
 begin;
 create table if not exists public.payable_settings (
@@ -291,6 +291,12 @@ create table if not exists public.payable_overrides (
   primary key(item_id, sequence),
   foreign key(user_id, item_id) references public.payable_items(user_id, id) on delete cascade
 );
+alter table public.payable_overrides add column if not exists removed boolean not null default false;
+do $$ begin
+  if not exists(select 1 from pg_constraint where conrelid = 'public.payable_overrides'::regclass and conname = 'payable_overrides_removed_unpaid') then
+    alter table public.payable_overrides add constraint payable_overrides_removed_unpaid check (not removed or paid_on is null);
+  end if;
+end $$;
 create index if not exists payable_items_owner on public.payable_items(user_id);
 create index if not exists payable_prices_owner on public.payable_prices(user_id);
 create index if not exists payable_overrides_owner on public.payable_overrides(user_id);
@@ -350,6 +356,7 @@ declare
   paid_date date;
   effective date;
   start_day integer;
+  cycle record;
 begin
   if u is null then raise exception 'Bạn cần đăng nhập.' using errcode = '42501'; end if;
   perform pg_advisory_xact_lock(hashtextextended(u::text, 91009));
@@ -397,10 +404,10 @@ begin
     delete from public.payable_items where id = i.id;
     return;
   elsif p_action = 'edit' then
-    -- Schedule changes only for an unpaid one-off. Recurring edits use keyed overrides.
+    -- A schedule correction must not erase a paid snapshot or removal marker.
     if i.kind = 'once' and (p_payload ? 'first_due' or p_payload ? 'amount') then
-      if exists(select 1 from public.payable_overrides where payable_overrides.item_id = i.id and paid_on is not null) then
-        raise exception 'Không sửa lịch hoặc số tiền đã trả.' using errcode = '23514'; end if;
+      if exists(select 1 from public.payable_overrides where payable_overrides.item_id = i.id and (paid_on is not null or removed)) then
+        raise exception 'Không sửa lịch hoặc số tiền đã trả hoặc đã xóa khỏi kỳ.' using errcode = '23514'; end if;
       update public.payable_items set first_due = coalesce((p_payload->>'first_due')::date, first_due),
         amount = coalesce((p_payload->>'amount')::bigint, amount) where id = i.id;
       delete from public.payable_overrides where payable_overrides.item_id = i.id;
@@ -423,6 +430,22 @@ begin
   select * into o from public.payable_overrides where payable_overrides.item_id = i.id and sequence = seq;
   if i.stop_from is not null and due_date >= i.stop_from and o.paid_on is null then
     raise exception 'Lần thanh toán này đã ngừng gia hạn.' using errcode = '23514'; end if;
+  if p_action = 'remove' then
+    select * into cycle from public.payable_period(today, u);
+    if due_date < cycle.start_date or due_date > cycle.end_date then
+      raise exception 'Chỉ xóa lần thanh toán trong kỳ lương hiện tại.' using errcode = '23514'; end if;
+    if o.paid_on is not null then
+      raise exception 'Không xóa lần thanh toán đã trả.' using errcode = '23514'; end if;
+    if o.removed then return; end if;
+    amount_value := coalesce(o.amount,
+      (select amount from public.payable_prices where payable_prices.item_id = i.id and from_sequence <= seq order by from_sequence desc limit 1), i.amount);
+    insert into public.payable_overrides(user_id,item_id,sequence,amount,paid_on,removed)
+      values(u,i.id,seq,amount_value,null,true)
+      on conflict on constraint payable_overrides_pkey do update set removed = true;
+    return;
+  end if;
+  if o.removed then
+    raise exception 'Lần thanh toán này đã xóa khỏi kỳ.' using errcode = '23514'; end if;
   if p_action = 'undo' then
     update public.payable_overrides set paid_on = null where payable_overrides.item_id = i.id and sequence = seq;
     return;
@@ -441,7 +464,7 @@ begin
     paid_date := case when p_action = 'pay' then (p_payload->>'paid_on')::date else null end;
     if p_action = 'pay' and (paid_date is null or paid_date > today or paid_date < '2000-01-01') then
       raise exception 'Ngày trả phải từ năm 2000 đến hôm nay.' using errcode = '23514'; end if;
-    insert into public.payable_overrides values(u,i.id,seq,amount_value,paid_date)
+    insert into public.payable_overrides(user_id,item_id,sequence,amount,paid_on) values(u,i.id,seq,amount_value,paid_date)
       on conflict on constraint payable_overrides_pkey do update set amount = excluded.amount, paid_on = excluded.paid_on;
   else raise exception 'Thao tác không hợp lệ.' using errcode = '23514';
   end if;
