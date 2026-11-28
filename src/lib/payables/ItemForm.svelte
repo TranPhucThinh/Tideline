@@ -10,6 +10,10 @@
 </script>
 
 <script lang="ts">
+	import { Alert } from '$lib/components/ui/alert';
+	import { Button } from '$lib/components/ui/button';
+	import { Input } from '$lib/components/ui/input';
+	import { Textarea } from '$lib/components/ui/textarea';
 	import MoneyInput from '$lib/MoneyInput.svelte';
 	import { kindLabels, validateItem } from './domain';
 	let { item = null, draft = $bindable(), busy, onsave, scheduleLocked = false }: { item?: PayableItem | null; draft: ItemDraft; busy: boolean; scheduleLocked?: boolean; onsave: (action: string, payload: Record<string, unknown>) => Promise<boolean> } = $props();
@@ -28,25 +32,25 @@
 </script>
 
 <form onsubmit={submit} class="space-y-4">
-	{#if localError}<p role="alert" class="text-sm text-deficit">{localError}</p>{/if}
+	{#if localError}<Alert variant="destructive" class="bg-transparent p-0">{localError}</Alert>{/if}
 	<fieldset disabled={busy} class="space-y-4">
 		{#if !item}<label class="block text-sm font-medium">Loại khoản<select bind:value={draft.kind} class="ui-input mt-1 w-full border p-3">{#each Object.entries(kindLabels) as [value, label]}<option {value}>{label}</option>{/each}</select></label>{/if}
-		<label class="block text-sm font-medium">Tên khoản<input required maxlength="120" bind:value={draft.name} placeholder="Ví dụ: Điện thoại, ChatGPT Plus…" class="ui-input mt-1 w-full border p-3" /></label>
+		<label class="block text-sm font-medium">Tên khoản<Input required maxlength={120} bind:value={draft.name} placeholder="Ví dụ: Điện thoại, ChatGPT Plus…" class="mt-1 p-3" /></label>
 		{#if editableSchedule}
 			<MoneyInput id="payable-amount" label={draft.kind === 'once' ? 'Số tiền phải trả (VND)' : 'Số tiền mỗi lần (VND)'} value={draft.amount} onchange={(v) => draft.amount = v} />
-			<label class="block text-sm font-medium">{draft.kind === 'once' ? 'Ngày đến hạn' : 'Ngày đến hạn đầu tiên'}<input type="date" required min="2000-01-01" max="2100-12-31" bind:value={draft.firstDue} class="ui-input mt-1 w-full min-w-0 border p-3" /></label>
-			{#if draft.kind === 'installment'}<label class="block text-sm font-medium">Số lần còn phải trả<input type="number" min="1" max="600" required bind:value={draft.count} class="ui-input mt-1 w-full border p-3" /></label>{/if}
+			<label class="block text-sm font-medium">{draft.kind === 'once' ? 'Ngày đến hạn' : 'Ngày đến hạn đầu tiên'}<Input type="date" required min="2000-01-01" max="2100-12-31" bind:value={draft.firstDue} class="mt-1 min-w-0 p-3" /></label>
+			{#if draft.kind === 'installment'}<label class="block text-sm font-medium">Số lần còn phải trả<Input type="number" min="1" max="600" required bind:value={draft.count} class="mt-1 p-3" /></label>{/if}
 			{#if draft.kind !== 'once'}<p class="text-sm text-muted">Lặp hàng tháng vào cùng ngày. Tháng ngắn dùng ngày cuối tháng, tháng sau trở lại ngày gốc.</p>{/if}
 		{:else}<p class="text-sm text-muted">Đổi số tiền từng lần trong lịch thanh toán. Với khoản định kỳ, có thể đổi giá từ một lần chưa trả trở đi.</p>{/if}
 		<details open={!!(draft.provider || draft.note || draft.estimated)}>
 			<summary class="min-h-11 cursor-pointer py-3 text-sm font-medium">Thông tin bổ sung <span class="font-normal text-muted">(tùy chọn)</span></summary>
 			<div class="space-y-4 pt-2">
-				<label class="block text-sm font-medium">Nhà cung cấp<input maxlength="120" bind:value={draft.provider} placeholder="SPayLater, ngân hàng…" class="ui-input mt-1 w-full border p-3" /></label>
+				<label class="block text-sm font-medium">Nhà cung cấp<Input maxlength={120} bind:value={draft.provider} placeholder="SPayLater, ngân hàng…" class="mt-1 p-3" /></label>
 				<label class="flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={draft.estimated} /> Số tiền ước tính (ví dụ dịch vụ thu ngoại tệ)</label>
-				<label class="block text-sm font-medium">Ghi chú<textarea maxlength="1000" rows="2" bind:value={draft.note} class="ui-input mt-1 w-full border p-3"></textarea></label>
+				<label class="block text-sm font-medium">Ghi chú<Textarea maxlength={1000} rows={2} bind:value={draft.note} class="mt-1 p-3" /></label>
 			</div>
 		</details>
 		<p class="text-sm leading-relaxed text-muted">Nhập số tiền đã gồm phí/lãi nếu có. Nếu ghi từng giao dịch thẻ, đừng nhập thêm tổng sao kê để tránh tính trùng.</p>
-		<button class="ui-button ui-button-primary w-full" type="submit">{busy ? 'Đang lưu…' : item ? 'Lưu thay đổi' : 'Thêm khoản phải trả'}</button>
+		<Button class="w-full" type="submit">{busy ? 'Đang lưu…' : item ? 'Lưu thay đổi' : 'Thêm khoản phải trả'}</Button>
 	</fieldset>
 </form>

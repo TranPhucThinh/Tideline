@@ -14,6 +14,10 @@
 	import type { LimitSetting } from '$lib/types';
 	import Chart from 'chart.js/auto';
 	import LedgerTable from '$lib/LedgerTable.svelte';
+	import { Button } from '$lib/components/ui/button';
+	import * as Card from '$lib/components/ui/card';
+	import * as Tabs from '$lib/components/ui/tabs';
+	import * as ToggleGroup from '$lib/components/ui/toggle-group';
 
 	let { data } = $props();
 
@@ -259,48 +263,40 @@
 	<h1 class="page-title">Thống kê</h1>
 	<p class="page-context mt-2">Vòng {header}</p>
 	<div class="cycle-controls">
-		<button onclick={() => goCycle(-1)} class="ui-button ui-button-secondary text-sm">
+		<Button variant="secondary" size="sm" onclick={() => goCycle(-1)}>
 			&larr; Vòng trước
-		</button>
-		<button
-			onclick={() => goCycle(1)}
-			disabled={isCurrent}
-			class="ui-button ui-button-secondary text-sm"
-		>
+		</Button>
+		<Button variant="secondary" size="sm" onclick={() => goCycle(1)} disabled={isCurrent}>
 			Vòng sau &rarr;
-		</button>
+		</Button>
 	</div>
 </div>
 
 <!-- Bộ chọn view -->
-<div class="ui-segment mb-6 max-w-md grid-cols-3" role="tablist">
+<Tabs.Root bind:value={() => view, (v) => (view = v as View)}>
+<Tabs.List class="ui-segment mb-6 max-w-md grid-cols-3">
 	{#each (['summary', 'chart', 'list'] as const) as v}
-		<button
-			role="tab"
-			aria-selected={view === v}
-			onclick={() => (view = v)}
-			class="rounded-lg py-2 text-sm font-medium transition-colors {view === v ? 'bg-ink text-white' : 'text-muted hover:text-ink'}"
-		>
+		<Tabs.Trigger value={v}>
 			{v === 'summary' ? 'Tóm tắt' : v === 'chart' ? 'Biểu đồ' : 'Danh sách'}
-		</button>
+		</Tabs.Trigger>
 	{/each}
-</div>
+</Tabs.List>
 
-{#if view === 'summary'}
+<Tabs.Content value="summary">
 	{#if visibleRows.length === 0}
 		<p class="rounded-xl border border-dashed border-line bg-white/60 px-4 py-6 text-center text-sm text-muted">
 			Vòng này chưa có dữ liệu.
 		</p>
 	{:else}
 		<div class="grid gap-4 md:grid-cols-2">
-			<div class="min-w-0 rounded-panel p-5 {summary.endBalance < 0 ? 'bg-deficit-bg text-deficit' : 'bg-surplus-bg text-surplus'}">
+			<Card.Root class="min-w-0 border-0 md:p-5 {summary.endBalance < 0 ? 'bg-deficit-bg text-deficit' : 'bg-surplus-bg text-surplus'}">
 				<p class="text-sm font-medium">Số dư cuối kỳ</p>
 				<p class="money mt-2 text-[clamp(1.75rem,6vw,2.25rem)] font-semibold leading-[1.2] tracking-[-0.025em] [overflow-wrap:anywhere]">{formatSignedMoney(summary.endBalance)}</p>
-			</div>
-			<div class="min-w-0 rounded-panel border border-line bg-white p-5">
+			</Card.Root>
+			<Card.Root class="min-w-0 md:p-5">
 				<p class="text-sm font-medium text-muted">Tổng đã chi</p>
 				<p class="money mt-2 text-[clamp(1.75rem,6vw,2.25rem)] font-semibold leading-[1.2] tracking-[-0.025em] [overflow-wrap:anywhere]">{formatMoney(summary.totalSpent)}</p>
-			</div>
+			</Card.Root>
 		</div>
 		<dl class="mt-6 border-t border-line">
 			{@render StatDetail({ label: 'Tổng thu', value: '+' + formatMoney(summary.totalIncome), accent: 'surplus' })}
@@ -326,45 +322,50 @@
 			</ul>
 		</div>
 	{/if}
-{:else if view === 'chart'}
-	<div class="rounded-2xl border border-line bg-white p-5 md:p-6">
+</Tabs.Content>
+<Tabs.Content value="chart">
+	<Card.Root>
 		<div class="mb-3">
 			<div class="flex flex-wrap items-center justify-between gap-3">
 				<h2 class="section-title">
 					Biểu đồ {granularity === 'day' ? 'hàng ngày' : granularity === 'week' ? 'theo tuần' : 'theo tháng'}
 				</h2>
-				<div class="ui-segment grid-cols-2">
+				<ToggleGroup.Root
+					type="single"
+					bind:value={() => chartMetric, (v) => v && (chartMetric = v as typeof chartMetric)}
+					aria-label="Chỉ số biểu đồ"
+					class="ui-segment grid-cols-2"
+				>
 					{#each chartMetrics as m}
-						<button
-							onclick={() => (chartMetric = m.id)}
-							aria-pressed={chartMetric === m.id}
-							class="transition-colors {chartMetric === m.id ? 'bg-ink text-white' : 'text-muted hover:text-ink'}"
-						>
+						<ToggleGroup.Item value={m.id}>
 							{m.label}
-						</button>
+						</ToggleGroup.Item>
 					{/each}
-				</div>
+				</ToggleGroup.Root>
 			</div>
 			<!-- Bộ chọn mức gom (ngày / tuần / tháng) -->
-			<div class="ui-segment mt-4 grid-cols-3">
+			<ToggleGroup.Root
+				type="single"
+				bind:value={() => granularity, (v) => v && (granularity = v as Granularity)}
+				aria-label="Mức gom"
+				class="ui-segment mt-4 grid-cols-3"
+			>
 				{#each granularities as g}
-					<button
-						onclick={() => (granularity = g.id)}
-						aria-pressed={granularity === g.id}
-						class="rounded-lg py-2 text-sm font-medium transition-colors {granularity === g.id ? 'bg-ink text-white' : 'text-muted hover:text-ink'}"
-					>
+					<ToggleGroup.Item value={g.id}>
 						{g.label}
-					</button>
+					</ToggleGroup.Item>
 				{/each}
-			</div>
+			</ToggleGroup.Root>
 		</div>
 		<div class="relative h-72">
 			<canvas bind:this={canvas}></canvas>
 		</div>
-	</div>
-{:else}
+	</Card.Root>
+</Tabs.Content>
+<Tabs.Content value="list">
 	<LedgerTable rows={visibleRows} cycleDays label="Thống kê chi tiêu" />
-{/if}
+</Tabs.Content>
+</Tabs.Root>
 
 {#if isCurrent}
 	<p class="page-context mt-6">Đang hiển thị đến ngày hôm nay.</p>

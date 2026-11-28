@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
 
 /* Tideline: warm surfaces, forest ink, and restrained semantic accents. */
 @theme {
@@ -26,6 +27,56 @@
 	/* Fonts */
 	--font-display: 'Manrope', ui-sans-serif, system-ui, sans-serif;
 	--font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* shadcn-svelte aliases. No --color-muted mapping: `text-muted` is the app's text color. */
+@custom-variant data-open (&:where([data-state='open']));
+@custom-variant data-closed (&:where([data-state='closed']));
+@custom-variant data-active (&:where([data-state='active']));
+@custom-variant data-horizontal (&:where([data-orientation='horizontal']));
+@custom-variant data-vertical (&:where([data-orientation='vertical']));
+
+@theme inline {
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+	--color-muted-foreground: var(--muted-foreground);
+}
+
+/* Declared on .app-appearance too so per-theme --color-* overrides resolve. */
+.app-appearance,
+:root {
+	--background: var(--color-canvas);
+	--foreground: var(--color-ink);
+	--card: var(--color-white);
+	--card-foreground: var(--color-ink);
+	--popover: var(--color-white);
+	--popover-foreground: var(--color-ink);
+	--primary: var(--color-ink);
+	--primary-foreground: var(--color-white);
+	--secondary: var(--color-white);
+	--secondary-foreground: var(--color-ink);
+	--accent: var(--color-surplus-bg);
+	--accent-foreground: var(--color-ink);
+	--destructive: var(--color-deficit);
+	--border: var(--color-line);
+	--input: var(--color-input-line);
+	--ring: var(--color-ink);
+	--radius: var(--radius-control);
+	--muted-foreground: var(--color-muted);
 }
 
 /* Each style owns four cycle palettes. The first modern palette is the existing UI. */
@@ -199,7 +250,7 @@
 	min-width: 0;
 }
 
-.app-appearance[data-ui-style='skeuomorphic'] .ui-segment button:is([aria-selected='true'], [aria-pressed='true']) {
+.app-appearance[data-ui-style='skeuomorphic'] .ui-segment button:is([aria-selected='true'], [aria-pressed='true'], [data-state='active'], [data-state='on']) {
 	background: var(--color-white);
 	color: var(--color-ink);
 	box-shadow: var(--material-pressed);
@@ -271,7 +322,7 @@
 		border: 1px solid ButtonText;
 		box-shadow: none;
 	}
-	.app-appearance[data-ui-style='skeuomorphic'] :is(nav a[aria-current='page'], .appearance-choice-selected, .ui-segment button[aria-selected='true'], .ui-segment button[aria-pressed='true']) {
+	.app-appearance[data-ui-style='skeuomorphic'] :is(nav a[aria-current='page'], .appearance-choice-selected, .ui-segment button:is([aria-selected='true'], [aria-pressed='true'], [data-state='active'], [data-state='on'])) {
 		outline: 2px solid Highlight;
 		outline-offset: -3px;
 	}

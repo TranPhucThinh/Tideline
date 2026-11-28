@@ -3,6 +3,10 @@
 	import { createClient } from '$lib/supabaseClient';
 	import { isSupabaseConfigured } from '$lib/env';
 	import Spinner from '$lib/Spinner.svelte';
+	import { Alert } from '$lib/components/ui/alert';
+	import { Button } from '$lib/components/ui/button';
+	import { Input } from '$lib/components/ui/input';
+	import { Label } from '$lib/components/ui/label';
 
 	const supabase = createClient();
 
@@ -67,55 +71,55 @@
 	</div>
 
 	{#if !isSupabaseConfigured()}
-		<div class="rounded-xl bg-deficit-bg px-4 py-3 text-sm text-deficit">
+		<Alert variant="destructive" class="rounded-xl">
 			Chưa cấu hình Supabase. Xem hướng dẫn tại trang <a href="/setup" class="underline">thiết lập</a>.
-		</div>
+		</Alert>
 	{/if}
 
 	{#if error}
-		<p role="status" class="mt-3 rounded-xl px-4 py-3 text-sm {confirmationSent ? 'bg-surplus-bg text-surplus' : 'bg-deficit-bg text-deficit'}">{error}</p>
+		<Alert role="status" variant={confirmationSent ? 'success' : 'destructive'} class="mt-3 rounded-xl">{error}</Alert>
 	{/if}
 
 	<form onsubmit={signUp} class="mt-4 space-y-4">
 		<div>
-			<label for="email" class="text-sm font-medium text-muted">Email</label>
-			<input
+			<Label for="email" class="text-muted">Email</Label>
+			<Input
 				id="email"
 				type="email"
 				required
 				bind:value={email}
 				autocomplete="email"
-				class="mt-1 w-full border px-4 py-3 text-base ui-input"
+				class="mt-1"
 			/>
 		</div>
 		<div>
-			<label for="password" class="text-sm font-medium text-muted">Mật khẩu</label>
-			<input
+			<Label for="password" class="text-muted">Mật khẩu</Label>
+			<Input
 				id="password"
 				type="password"
 				required
-				minlength="6"
+				minlength={6}
 				bind:value={password}
 				autocomplete="new-password"
-				class="mt-1 w-full border px-4 py-3 text-base ui-input"
+				class="mt-1"
 			/>
 		</div>
 		<div>
-			<label for="confirm" class="text-sm font-medium text-muted">Xác nhận mật khẩu</label>
-			<input
+			<Label for="confirm" class="text-muted">Xác nhận mật khẩu</Label>
+			<Input
 				id="confirm"
 				type="password"
 				required
-				minlength="6"
+				minlength={6}
 				bind:value={confirm}
 				autocomplete="new-password"
-				class="mt-1 w-full border px-4 py-3 text-base ui-input"
+				class="mt-1"
 			/>
 		</div>
-		<button
+		<Button
 			type="submit"
 			disabled={loading}
-			class="ui-button ui-button-primary w-full"
+			class="w-full"
 		>
 			{#if loading}
 				<Spinner color="white" size={18} />
@@ -123,7 +127,7 @@
 			{:else}
 				Đăng ký
 			{/if}
-		</button>
+		</Button>
 	</form>
 
 	<p class="mt-6 text-center text-sm text-muted">

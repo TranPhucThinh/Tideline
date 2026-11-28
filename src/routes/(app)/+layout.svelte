@@ -7,6 +7,8 @@
 	import { invalidateAll } from '$app/navigation';
 	import { todayKey } from '$lib/date';
 	import { isVisualStyle, themeName } from '$lib/appearance';
+	import { Button } from '$lib/components/ui/button';
+	import { BitsConfig } from 'bits-ui';
 
 	let { children, data }: { children: Snippet; data: Record<string, unknown> } = $props();
 
@@ -81,6 +83,8 @@
 	}
 </script>
 
+<!-- Portal dialogs into the themed shell so data-ui-style/theme tokens apply. -->
+<BitsConfig defaultPortalTo=".app-appearance">
 <div
 	class="app-appearance relative mx-auto min-h-dvh w-full max-w-[30rem] md:max-w-5xl"
 	data-ui-style={visualStyle}
@@ -101,22 +105,24 @@
 				{/each}
 			</div>
 		</nav>
-		<button
-			type="button"
+		<Button
+			variant="ghost"
+			size="icon"
 			onclick={() => {
 				persistOnClose = false;
 				helpOpen = true;
 			}}
 			aria-label="Mở hướng dẫn sử dụng"
 			disabled={saving}
-			class="app-help flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-line bg-white font-semibold transition-colors hover:enabled:bg-surplus-bg"
-		>?</button>
+			class="app-help shrink-0 rounded-control border border-line bg-white font-semibold hover:bg-white hover:enabled:bg-surplus-bg"
+		>?</Button>
 	</header>
 	<main class="px-5 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:pt-8 lg:pb-12">
 		{@render children()}
 	</main>
 	<StepGuide open={helpOpen} onclose={closeGuide} />
 </div>
+</BitsConfig>
 
 {#snippet NavGlyph(opts: { name: string; active: boolean })}
 	{@const { name, active } = opts}

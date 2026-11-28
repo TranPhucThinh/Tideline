@@ -1,5 +1,6 @@
 <script lang="ts">
 	// Hộp thoại xác nhận chung. Dùng cho thao tác nguy hiểm như xoá khoản chi.
+	import * as AlertDialog from '$lib/components/ui/alert-dialog';
 
 	let {
 		open = false,
@@ -24,36 +25,32 @@
 	} = $props();
 </script>
 
-{#if open}
-	<div
-		class="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-5"
-		role="alertdialog"
-		aria-modal="true"
-		aria-label={title}
+<AlertDialog.Root
+	{open}
+	onOpenChange={(next) => {
+		if (!next && !busy) oncancel?.();
+	}}
+>
+	<AlertDialog.Content
+		class="max-w-[min(360px,calc(100%-2.5rem))] p-6"
+		escapeKeydownBehavior={busy ? 'ignore' : 'close'}
 	>
-		<div class="ui-dialog w-full max-w-[360px] p-6">
-			<h2 class="section-title">{title}</h2>
-			{#if message}
-				<p class="mt-2 text-sm leading-relaxed text-muted">{message}</p>
-			{/if}
-			<div class="mt-5 flex gap-3">
-				<button
-					type="button"
-					onclick={oncancel}
-					disabled={busy}
-					class="ui-button ui-button-secondary flex-1"
-				>
-					{cancelLabel}
-				</button>
-				<button
-					type="button"
-					onclick={onconfirm}
-					disabled={busy}
-					class="ui-button flex-1 {danger ? 'ui-button-danger' : 'ui-button-primary'}"
-				>
-					{confirmLabel}
-				</button>
-			</div>
+		<AlertDialog.Title>{title}</AlertDialog.Title>
+		{#if message}
+			<AlertDialog.Description class="mt-2">{message}</AlertDialog.Description>
+		{/if}
+		<div class="mt-5 flex gap-3">
+			<AlertDialog.Cancel variant="secondary" disabled={busy} class="flex-1">
+				{cancelLabel}
+			</AlertDialog.Cancel>
+			<AlertDialog.Action
+				variant={danger ? 'destructive' : 'default'}
+				onclick={onconfirm}
+				disabled={busy}
+				class="flex-1"
+			>
+				{confirmLabel}
+			</AlertDialog.Action>
 		</div>
-	</div>
-{/if}
+	</AlertDialog.Content>
+</AlertDialog.Root>

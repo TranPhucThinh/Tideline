@@ -11,6 +11,13 @@
 	import Spinner from '$lib/Spinner.svelte';
 	import ConfirmDialog from '$lib/ConfirmDialog.svelte';
 	import MoneyInput from '$lib/MoneyInput.svelte';
+	import { Alert } from '$lib/components/ui/alert';
+	import { Badge, type BadgeVariant } from '$lib/components/ui/badge';
+	import { Button } from '$lib/components/ui/button';
+	import * as Card from '$lib/components/ui/card';
+	import { Input } from '$lib/components/ui/input';
+	import { Label } from '$lib/components/ui/label';
+	import * as ToggleGroup from '$lib/components/ui/toggle-group';
 
 	let { data } = $props();
 
@@ -89,19 +96,19 @@
 	// Gợi ý chi/ngày cho phần còn lại của vòng (từ mai), dựa trên số dư hiện tại
 	// và hạn mức mặc định của các ngày còn lại. Xem `$lib/advice.ts`.
 	const advice = $derived(computeSpendingAdvice(rows, today, defaultLimitForDate));
-	const adviceBadge = $derived.by(() => {
-		if (!advice) return { label: 'Chưa đủ dữ liệu', className: 'bg-canvas text-muted' };
+	const adviceBadge = $derived.by((): { label: string; variant: BadgeVariant } => {
+		if (!advice) return { label: 'Chưa đủ dữ liệu', variant: 'neutral' };
 		switch (advice.status) {
 			case 'surplus':
-				return { label: 'Đang dư', className: 'bg-surplus-bg text-surplus' };
+				return { label: 'Đang dư', variant: 'surplus' };
 			case 'deficit':
-				return { label: 'Đang âm', className: 'bg-deficit-bg text-deficit' };
+				return { label: 'Đang âm', variant: 'deficit' };
 			case 'over-budget':
-				return { label: 'Vượt khả năng', className: 'bg-deficit-bg text-deficit' };
+				return { label: 'Vượt khả năng', variant: 'deficit' };
 			case 'last-day':
-				return { label: 'Ngày cuối vòng', className: 'bg-canvas text-muted' };
+				return { label: 'Ngày cuối vòng', variant: 'neutral' };
 			default:
-				return { label: 'Ngang mục tiêu', className: 'bg-canvas text-muted' };
+				return { label: 'Ngang mục tiêu', variant: 'neutral' };
 		}
 	});
 
@@ -287,8 +294,8 @@
 <div class="grid gap-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:items-start">
 
 <!-- Hero -->
-<section
-	class="balance-surface md:col-start-1 md:row-start-1 rounded-2xl px-5 py-6 md:p-6 {isSurplus ? 'bg-surplus-bg' : 'bg-deficit-bg'}"
+<Card.Root
+	class="balance-surface md:col-start-1 md:row-start-1 border-0 px-5 py-6 {isSurplus ? 'bg-surplus-bg' : 'bg-deficit-bg'}"
 	aria-live="polite"
 >
 	<p class="text-sm font-medium {isSurplus ? 'text-surplus' : 'text-deficit'}">
@@ -325,12 +332,13 @@
 			<span class="font-display font-semibold tabular-nums">+{formatMoney(incomeToday)}</span>
 		</div>
 	{/if}
-</section>
+</Card.Root>
 
 <!-- Gợi ý chi tiêu cho phần còn lại của vòng -->
 {#if advice}
-	<section
-		class="rounded-2xl border border-line bg-white p-5 md:col-start-1 md:row-start-2 md:p-6"
+	<Card.Root
+		class="md:col-start-1 md:row-start-2"
+		role="region"
 		aria-labelledby="advice-title"
 		aria-live="polite"
 	>
@@ -345,9 +353,9 @@
 					{/if}
 				</p>
 			</div>
-			<span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold {adviceBadge.className}">
+			<Badge variant={adviceBadge.variant}>
 				{adviceBadge.label}
-			</span>
+			</Badge>
 		</div>
 
 		{#if advice.days === 0}
@@ -388,32 +396,32 @@
 		<p class="mt-3 border-t border-line pt-3 text-xs leading-relaxed text-muted">
 			Tính từ số dư hiện tại và hạn mức mặc định của các ngày còn lại; chưa gồm khoản phải trả. Gợi ý được làm tròn xuống để an toàn.
 		</p>
-	</section>
+	</Card.Root>
 {/if}
 
 <!-- Form thêm khoản chi / thu -->
-<form onsubmit={addEntry} class="md:col-start-2 md:row-span-3 md:row-start-1 rounded-2xl border border-line bg-white p-5 md:p-6">
+<Card.Root class="md:col-start-2 md:row-span-3 md:row-start-1">
+<form onsubmit={addEntry}>
 	<h2 class="section-title">Thêm khoản</h2>
 
 	{#if formError}
-		<p class="mt-2 rounded-lg bg-deficit-bg px-3 py-2 text-sm text-deficit">{formError}</p>
+		<Alert variant="destructive" class="mt-2 rounded-lg px-3 py-2">{formError}</Alert>
 	{/if}
 
 	<div class="mt-4 space-y-4">
 		<!-- Bộ chọn khoản chi vs khoản thu -->
-		<div class="ui-segment grid-cols-2" role="tablist">
+		<ToggleGroup.Root
+			type="single"
+			bind:value={() => entryType, (v) => v && (entryType = v as EntryType)}
+			aria-label="Loại khoản"
+			class="ui-segment grid-cols-2"
+		>
 			{#each (['expense', 'income'] as const) as t}
-				<button
-					role="tab"
-					type="button"
-					aria-selected={entryType === t}
-					onclick={() => (entryType = t)}
-					class="rounded-lg py-2 text-sm font-medium transition-colors {entryType === t ? 'bg-ink text-white' : 'text-muted hover:text-ink'}"
-				>
+				<ToggleGroup.Item value={t}>
 					{t === 'expense' ? 'Chi tiêu' : 'Thu'}
-				</button>
+				</ToggleGroup.Item>
 			{/each}
-		</div>
+		</ToggleGroup.Root>
 		<DateField
 			label="Ngày"
 			value={dateInput}
@@ -429,28 +437,29 @@
 			/>
 		</div>
 		<div>
-			<label for="note" class="text-sm font-medium text-muted">Ghi chú</label>
-			<input
+			<Label for="note" class="text-muted">Ghi chú</Label>
+			<Input
 				id="note"
 				type="text"
 				placeholder={entryType === 'expense' ? 'Ví dụ: cà phê sáng' : 'Ví dụ: lương'}
 				bind:value={noteInput}
-				class="mt-1 w-full border px-4 py-3 text-base ui-input"
+				class="mt-1"
 			/>
 		</div>
-		<button
+		<Button
 			type="submit"
 			disabled={submitting}
-			class="w-full ui-button ui-button-primary"
+			class="w-full"
 		>
 			{submitting
 				? 'Đang lưu…'
 				: entryType === 'expense'
 					? 'Thêm khoản chi'
 					: 'Thêm khoản thu'}
-		</button>
+		</Button>
 	</div>
 </form>
+</Card.Root>
 
 <!-- Danh sách khoản chi & thu cho ngày đang chọn -->
 <section class="min-w-0 md:col-start-1 md:row-start-3">
@@ -501,7 +510,7 @@
 		{#if isEditing}
 			<!-- Form sửa khoản chi/thu -->
 			{#if editError}
-				<p class="mb-2 rounded-lg bg-deficit-bg px-3 py-2 text-sm text-deficit">{editError}</p>
+				<Alert variant="destructive" class="mb-2 rounded-lg px-3 py-2">{editError}</Alert>
 			{/if}
 			<div>
 				<MoneyInput
@@ -513,21 +522,20 @@
 				/>
 			</div>
 			<div class="mt-2">
-				<label for="edit-note" class="text-sm font-medium text-muted">Ghi chú</label>
-				<input
+				<Label for="edit-note" class="text-muted">Ghi chú</Label>
+				<Input
 					id="edit-note"
 					type="text"
 					placeholder="Ví dụ: cà phê sáng"
 					bind:value={editNote}
-					class="mt-1 w-full border px-3 py-2 text-base ui-input"
+					class="mt-1 px-3 py-2"
 				/>
 			</div>
 			<div class="mt-3 flex gap-2">
-				<button
-					type="button"
+				<Button
 					onclick={() => saveEdit(type, exp)}
 					disabled={savingId === exp.id}
-					class="ui-button ui-button-primary flex-1"
+					class="flex-1"
 				>
 					{#if savingId === exp.id}
 						<Spinner color="white" size={16} />
@@ -535,15 +543,15 @@
 					{:else}
 						Lưu
 					{/if}
-				</button>
-				<button
-					type="button"
+				</Button>
+				<Button
+					variant="secondary"
 					onclick={cancelEdit}
 					disabled={savingId === exp.id}
-					class="ui-button ui-button-secondary flex-1"
+					class="flex-1"
 				>
 					Huỷ
-				</button>
+				</Button>
 			</div>
 		{:else}
 			<!-- Điều khiển: thông tin + nút sửa & xoá -->
@@ -565,23 +573,25 @@
 					</p>
 				</button>
 				<div class="flex shrink-0 items-center gap-1">
-					<button
-						type="button"
+					<Button
+						variant="ghost"
+						size="icon"
 						onclick={() => startEdit(type, exp)}
 						aria-label={`Sửa khoản ${typeLabel}`}
-						class="flex h-11 w-11 items-center justify-center rounded-lg text-muted transition-colors hover:bg-canvas hover:text-ink"
+						class="text-muted hover:text-ink"
 					>
 						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 							<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
 							<path d="m15 5 4 4" />
 						</svg>
-					</button>
-					<button
-						type="button"
+					</Button>
+					<Button
+						variant="ghost"
+						size="icon"
 						onclick={() => requestRemove(type, exp)}
 						aria-label={`Xoá khoản ${typeLabel}`}
 						disabled={deletingId === exp.id}
-						class="flex h-11 w-11 items-center justify-center rounded-lg transition-colors {deletingId === exp.id ? 'cursor-wait opacity-60' : 'text-muted hover:bg-deficit-bg hover:text-deficit'}"
+						class={deletingId === exp.id ? 'cursor-wait opacity-60 hover:bg-transparent' : 'text-muted hover:bg-deficit-bg hover:text-deficit'}
 					>
 						{#if deletingId === exp.id}
 							<Spinner color="deficit" size={18} />
@@ -594,7 +604,7 @@
 								<path d="M14 11v6" />
 							</svg>
 						{/if}
-					</button>
+					</Button>
 				</div>
 			</div>
 		{/if}

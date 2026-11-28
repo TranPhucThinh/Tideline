@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { formatMoney } from '$lib/money';
+	import { Badge } from '$lib/components/ui/badge';
+	import { Button } from '$lib/components/ui/button';
 	import { statusOf, statusLabels, kindLabels, type Occurrence } from './domain';
 	let { rows, today, onaction, onitem, busy = false, historical = false, removalCycle }: { rows: Occurrence[]; today: string; onaction: (action: string, row: Occurrence) => void; onitem?: (id: string) => void; busy?: boolean; historical?: boolean; removalCycle?: { start: string; end: string } } = $props();
 </script>
@@ -17,20 +19,20 @@
 			</div>
 			<div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
 				<span class="text-muted">Hạn {row.due.split('-').reverse().join('/')}</span>
-				<span class="rounded-full px-2 py-1 {status === 'overdue' || status === 'today' ? 'bg-deficit-bg text-deficit' : status === 'paid' ? 'bg-surplus-bg text-surplus' : 'bg-canvas text-muted'}">{statusLabels[status]}</span>
+				<Badge variant={status === 'overdue' || status === 'today' ? 'deficit' : status === 'paid' ? 'surplus' : 'neutral'} class="px-2 text-sm font-normal">{statusLabels[status]}</Badge>
 				{#if row.paid_on}<span class="text-muted">Đã trả ngày {row.paid_on.split('-').reverse().join('/')}</span>{/if}
 			</div>
 			{#if !historical}
 				<div class="mt-3 flex flex-wrap items-start gap-2 text-sm">
-					{#if row.paid_on}<button disabled={busy} onclick={() => onaction('undo', row)} class="ui-button ui-button-secondary text-sm">Hoàn tác đã trả</button>
+					{#if row.paid_on}<Button variant="secondary" size="sm" disabled={busy} onclick={() => onaction('undo', row)}>Hoàn tác đã trả</Button>
 					{:else}
-						<button disabled={busy} onclick={() => onaction('pay', row)} class="ui-button ui-button-primary text-sm">Đánh dấu đã trả</button>
+						<Button size="sm" disabled={busy} onclick={() => onaction('pay', row)}>Đánh dấu đã trả</Button>
 						<details class="min-w-0">
 							<summary class="flex min-h-12 cursor-pointer items-center gap-2 rounded-control px-3 text-muted underline underline-offset-4">Điều chỉnh<span class="sr-only"> {row.name}, hạn {row.due.split('-').reverse().join('/')}</span></summary>
 							<div class="mt-2 flex flex-wrap gap-2">
-								<button disabled={busy} onclick={() => onaction('amount', row)} class="ui-button ui-button-secondary text-sm">Sửa số tiền</button>
-								{#if row.kind === 'subscription' && row.due >= today}<button disabled={busy} onclick={() => onaction('price', row)} class="ui-button ui-button-secondary text-sm">Đổi giá từ lần này</button>{/if}
-								{#if removalCycle && row.due >= removalCycle.start && row.due <= removalCycle.end}<button disabled={busy} onclick={() => onaction('remove', row)} class="ui-button ui-button-secondary text-sm text-deficit">Xóa khỏi kỳ này</button>{/if}
+								<Button variant="secondary" size="sm" disabled={busy} onclick={() => onaction('amount', row)}>Sửa số tiền</Button>
+								{#if row.kind === 'subscription' && row.due >= today}<Button variant="secondary" size="sm" disabled={busy} onclick={() => onaction('price', row)}>Đổi giá từ lần này</Button>{/if}
+								{#if removalCycle && row.due >= removalCycle.start && row.due <= removalCycle.end}<Button variant="secondary" size="sm" disabled={busy} onclick={() => onaction('remove', row)} class="text-deficit">Xóa khỏi kỳ này</Button>{/if}
 							</div>
 						</details>
 					{/if}

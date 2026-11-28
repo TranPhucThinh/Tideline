@@ -9,6 +9,7 @@
 	} from '$lib/cycle';
 	import { formatMoney } from '$lib/money';
 	import LedgerTable from '$lib/LedgerTable.svelte';
+	import { Button } from '$lib/components/ui/button';
 	import { createLimitLookups } from '$lib/settings';
 	import type { LimitSetting } from '$lib/types';
 
@@ -68,19 +69,12 @@
 	<p class="page-context mt-2">{header}</p>
 	<p class="page-context mt-1"><span class="money">{formatMoney(totalSpent)}</span> chi · <span class="money">+{formatMoney(totalIncome)}</span> thu</p>
 	<div class="cycle-controls">
-		<button
-			onclick={() => goCycle(-1)}
-			class="ui-button ui-button-secondary text-sm"
-		>
+		<Button variant="secondary" size="sm" onclick={() => goCycle(-1)}>
 			&larr; Vòng trước
-		</button>
-		<button
-			onclick={() => goCycle(1)}
-			disabled={isCurrent}
-			class="ui-button ui-button-secondary text-sm"
-		>
+		</Button>
+		<Button variant="secondary" size="sm" onclick={() => goCycle(1)} disabled={isCurrent}>
 			Vòng sau &rarr;
-		</button>
+		</Button>
 	</div>
 </div>
 

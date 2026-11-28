@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Input } from '$lib/components/ui/input';
+	import { Label } from '$lib/components/ui/label';
 	/**
 	 * Trường nhập số tiền, tự chèn dấu chấm phân cách hàng nghìn (1.234.000) khi gõ.
 	 *
@@ -32,7 +34,7 @@
 		name?: string | undefined;
 	} = $props();
 
-	let inputEl: HTMLInputElement | undefined = $state();
+	let inputEl: HTMLInputElement | null = $state(null);
 
 	// Padding: compact (trong form sửa inline) dùng px-3 py-2, còn lại px-4 py-3.
 	let padClass = $derived(compact ? 'px-3 py-2 text-base' : 'px-4 py-3 text-lg');
@@ -75,10 +77,10 @@
 
 <div>
 	{#if label}
-		<label for={id} class="text-sm font-medium text-muted">{label}</label>
+		<Label for={id} class="text-muted">{label}</Label>
 	{/if}
-	<input
-		bind:this={inputEl}
+	<Input
+		bind:ref={inputEl}
 		id={id}
 		{name}
 		type="text"
@@ -88,6 +90,6 @@
 		placeholder={placeholder}
 		oninput={onInput}
 		onfocus={focusAll}
-		class="font-display mt-1 w-full border {padClass} font-semibold tabular-nums ui-input"
+		class="font-display mt-1 {padClass} font-semibold tabular-nums"
 	/>
 </div>

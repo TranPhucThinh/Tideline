@@ -6,6 +6,11 @@
 	import { formatMoney, parseMoneyInput } from '$lib/money';
 	import Spinner from '$lib/Spinner.svelte';
 	import MoneyInput from '$lib/MoneyInput.svelte';
+	import { Alert } from '$lib/components/ui/alert';
+	import { Button } from '$lib/components/ui/button';
+	import * as Card from '$lib/components/ui/card';
+	import { Input } from '$lib/components/ui/input';
+	import { Label } from '$lib/components/ui/label';
 	import { isVisualStyle, themeName, type VisualStyle } from '$lib/appearance';
 	import { untrack } from 'svelte';
 
@@ -102,7 +107,7 @@
 
 <div class="md:grid md:grid-cols-2 md:items-start md:gap-6">
 
-<section class="appearance-settings rounded-2xl border border-line bg-white p-5 md:col-span-2 md:p-6">
+<Card.Root class="appearance-settings md:col-span-2">
 	<h2 class="section-title">Giao diện</h2>
 	<p class="mt-1 text-sm text-muted">Chọn kiểu bạn thích. Trong mỗi kiểu, một trong 4 theme sẽ tự đổi khi bắt đầu vòng chi tiêu mới.</p>
 	<p class="mt-2 text-sm text-muted">Vòng này: <span class="font-semibold text-ink">{currentTheme}</span></p>
@@ -117,7 +122,7 @@
 		class="mt-4"
 	>
 		{#if styleMsg}
-			<p role="status" class="mb-4 rounded-lg px-3 py-2 text-sm {styleSuccess ? 'bg-surplus-bg text-surplus' : 'bg-deficit-bg text-deficit'}">{styleMsg}</p>
+			<Alert role="status" variant={styleSuccess ? 'success' : 'destructive'} class="mb-4 rounded-lg px-3 py-2">{styleMsg}</Alert>
 		{/if}
 		<fieldset disabled={savingStyle}>
 			<legend class="sr-only">Kiểu giao diện</legend>
@@ -144,13 +149,13 @@
 				</label>
 			</div>
 		</fieldset>
-		<button type="submit" disabled={savingStyle || selectedStyle === displayedStyle} class="ui-button ui-button-primary mt-4 w-full sm:w-auto">
+		<Button type="submit" disabled={savingStyle || selectedStyle === displayedStyle} class="mt-4 w-full sm:w-auto">
 			{#if savingStyle}<Spinner color="white" /> Đang lưu…{:else}Lưu giao diện{/if}
-		</button>
+		</Button>
 	</form>
-</section>
+</Card.Root>
 
-<section class="mt-6 md:mt-0 rounded-2xl border border-line bg-white p-5 md:p-6">
+<Card.Root class="mt-6 md:mt-0">
 	<h2 class="section-title">Hạn mức mặc định mỗi ngày</h2>
 	<p class="mt-1 text-sm text-muted">
 		Áp dụng cho mọi tính toán tiếp theo. Hiện tại: <span class="font-semibold text-ink">{formatMoney(displayedLimit)}</span>
@@ -168,7 +173,7 @@
 		class="mt-4 space-y-3"
 	>
 		{#if limitMsg}
-			<p role="status" class="rounded-lg px-3 py-2 text-sm {limitSuccess ? 'bg-surplus-bg text-surplus' : 'bg-deficit-bg text-deficit'}">{limitMsg}</p>
+			<Alert role="status" variant={limitSuccess ? 'success' : 'destructive'} class="rounded-lg px-3 py-2">{limitMsg}</Alert>
 		{/if}
 		<div>
 			<MoneyInput
@@ -180,10 +185,10 @@
 				placeholder={displayedLimit ? String(displayedLimit).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '0'}
 			/>
 		</div>
-		<button
+		<Button
 			type="submit"
 			disabled={savingLimit}
-			class="ui-button ui-button-primary w-full"
+			class="w-full"
 		>
 			{#if savingLimit}
 				<Spinner color="white" />
@@ -191,11 +196,11 @@
 			{:else}
 				Lưu hạn mức
 			{/if}
-		</button>
+		</Button>
 	</form>
-</section>
+</Card.Root>
 
-<section class="mt-6 md:mt-0 rounded-2xl border border-line bg-white p-5 md:p-6">
+<Card.Root class="mt-6 md:mt-0">
 	<h2 class="section-title">Vòng chi tiêu (chu kỳ)</h2>
 	<p class="mt-1 text-sm text-muted">
 		Mỗi vòng cộng dồn số dư/thiếu sang ngày kế tiếp, rồi reset về hạn mức mặc định ở ngày bắt đầu vòng.
@@ -216,12 +221,12 @@
 		class="mt-4 space-y-3"
 	>
 		{#if dayStartMsg}
-			<p role="status" class="rounded-lg px-3 py-2 text-sm {dayStartSuccess ? 'bg-surplus-bg text-surplus' : 'bg-deficit-bg text-deficit'}">{dayStartMsg}</p>
+			<Alert role="status" variant={dayStartSuccess ? 'success' : 'destructive'} class="rounded-lg px-3 py-2">{dayStartMsg}</Alert>
 		{/if}
 		<input type="hidden" name="dayStart" value={dayStartInput} />
 		<div>
-			<label for="dayStart" class="text-sm font-medium text-muted">Ngày bắt đầu vòng (1–31)</label>
-			<input
+			<Label for="dayStart" class="text-muted">Ngày bắt đầu vòng (1–31)</Label>
+			<Input
 				id="dayStart"
 				name="dayStart"
 				type="number"
@@ -229,13 +234,13 @@
 				min="1"
 				max="31"
 				bind:value={dayStartInput}
-				class="font-display mt-1 w-full border px-4 py-3 text-lg font-semibold tabular-nums ui-input"
+				class="font-display mt-1 text-lg font-semibold tabular-nums"
 			/>
 		</div>
-		<button
+		<Button
 			type="submit"
 			disabled={savingDayStart}
-			class="ui-button ui-button-primary w-full"
+			class="w-full"
 		>
 			{#if savingDayStart}
 				<Spinner color="white" />
@@ -243,9 +248,9 @@
 			{:else}
 				Lưu ngày bắt đầu
 			{/if}
-		</button>
+		</Button>
 	</form>
-</section>
+</Card.Root>
 
 <section class="mt-5 md:col-span-2 md:mt-0">
 	<button

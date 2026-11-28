@@ -3,6 +3,10 @@
 	import { createClient } from '$lib/supabaseClient';
 	import { isSupabaseConfigured } from '$lib/env';
 	import Spinner from '$lib/Spinner.svelte';
+	import { Alert } from '$lib/components/ui/alert';
+	import { Button } from '$lib/components/ui/button';
+	import { Input } from '$lib/components/ui/input';
+	import { Label } from '$lib/components/ui/label';
 
 	const supabase = createClient();
 
@@ -23,13 +27,13 @@
 	</div>
 
 	{#if !isSupabaseConfigured()}
-		<div class="rounded-xl bg-deficit-bg px-4 py-3 text-sm text-deficit">
+		<Alert variant="destructive" class="rounded-xl">
 			Chưa cấu hình Supabase. Xem hướng dẫn tại trang <a href="/setup" class="underline">thiết lập</a>.
-		</div>
+		</Alert>
 	{/if}
 
 	{#if error}
-		<p class="rounded-xl bg-deficit-bg px-4 py-3 text-sm text-deficit">{error}</p>
+		<Alert variant="destructive" class="rounded-xl">{error}</Alert>
 	{/if}
 
 	<form
@@ -58,33 +62,33 @@
 		class="mt-4 space-y-4"
 	>
 		<div>
-			<label for="email" class="text-sm font-medium text-muted">Email</label>
-			<input
+			<Label for="email" class="text-muted">Email</Label>
+			<Input
 				id="email"
 				type="email"
 				required
 				bind:value={email}
 				autocomplete="email"
-				class="mt-1 w-full border px-4 py-3 text-base ui-input"
+				class="mt-1"
 				placeholder="example@gmail.com"
 			/>
 		</div>
 		<div>
-			<label for="password" class="text-sm font-medium text-muted">Mật khẩu</label>
-			<input
+			<Label for="password" class="text-muted">Mật khẩu</Label>
+			<Input
 				id="password"
 				type="password"
 				required
 				bind:value={password}
 				autocomplete="current-password"
-				class="mt-1 w-full border px-4 py-3 text-base ui-input"
+				class="mt-1"
 				placeholder="*******"
 			/>
 		</div>
-		<button
+		<Button
 			type="submit"
 			disabled={loading}
-			class="ui-button ui-button-primary w-full"
+			class="w-full"
 		>
 			{#if loading}
 				<Spinner color="white" size={18} />
@@ -92,7 +96,7 @@
 			{:else}
 				Đăng nhập
 			{/if}
-		</button>
+		</Button>
 	</form>
 
 	<p class="mt-6 text-center text-sm text-muted">

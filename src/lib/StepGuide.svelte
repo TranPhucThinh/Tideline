@@ -1,6 +1,8 @@
 <script lang="ts">
 	// Hướng dẫn từng bước cho người dùng mới, hiển thị dạng modal 1 lần đầu.
 	// Mở lại bất cứ lúc nào qua nút (?) ở góc trên phải của các trang (app).
+	import * as Dialog from '$lib/components/ui/dialog';
+	import { Button } from '$lib/components/ui/button';
 
 	let { open = false, onclose }: { open?: boolean; onclose?: () => void } = $props();
 
@@ -57,16 +59,6 @@
 	const current = $derived(steps[index]);
 	const isLast = $derived(index === steps.length - 1);
 
-	// Bấm Escape để đóng khi modal đang mở.
-	$effect(() => {
-		if (!isOpen) return;
-		const onKey = (e: KeyboardEvent) => {
-			if (e.key === 'Escape') close();
-		};
-		window.addEventListener('keydown', onKey);
-		return () => window.removeEventListener('keydown', onKey);
-	});
-
 	function next() {
 		if (index < steps.length - 1) index += 1;
 	}
@@ -75,82 +67,64 @@
 		isOpen = false;
 		onclose?.();
 	}
-
-	function closeFromBackdrop(e: MouseEvent) {
-		// Chỉ đóng khi bấm vào chính backdrop (x = 50% vùng xám), không phải bấm trong hộp.
-		if (e.target === e.currentTarget) close();
-	}
 </script>
 
-<!-- Modal overlay -->
-{#if isOpen}
-	<div
-		class="fixed inset-0 z-50 flex items-end justify-center bg-ink/35 sm:items-center"
-		role="dialog"
-		aria-modal="true"
+<!-- Escape và bấm ra ngoài do Dialog xử lý; mobile hiển thị dạng bottom sheet. -->
+<Dialog.Root
+	bind:open={isOpen}
+	onOpenChange={(next) => {
+		if (!next) close();
+	}}
+>
+	<Dialog.Content
+		showCloseButton={false}
 		aria-label="Hướng dẫn sử dụng"
-		tabindex="-1"
-		onclick={closeFromBackdrop}
-		onkeydown={(event) => {
-			if (event.key === 'Escape') close();
-		}}
+		class="top-auto bottom-0 max-w-[430px] translate-y-0 rounded-b-none px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2 sm:rounded-panel"
 	>
-		<div
-			class="ui-dialog rounded-b-none pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:rounded-panel mx-auto w-full max-w-[430px] px-6 pt-6"
-		>
-			<!-- Header: icon + step indicator -->
-			<div class="flex items-center justify-between">
-				{@render StepIcon({ name: current.icon })}
-				<span class="text-sm font-medium text-muted tabular-nums">
-					{index + 1} / {steps.length}
-				</span>
-			</div>
-
-			<!-- Dot indicator -->
-			<div class="mt-3 flex items-center gap-1.5" aria-hidden="true">
-				{#each steps as _, i (i)}
-					<span
-						class="h-1.5 rounded-full transition-all {i === index ? 'w-6 bg-ink' : 'w-1.5 bg-line'}"
-					></span>
-				{/each}
-			</div>
-
-			<h2 class="section-title mt-6">{current.title}</h2>
-			<p class="mt-2 text-sm leading-relaxed text-muted">{current.body}</p>
-
-			<!-- Footer buttons -->
-			<div class="mt-6 flex items-center gap-3">
-				{#if index > 0}
-					<button
-						type="button"
-						onclick={() => (index -= 1)}
-						class="ui-button ui-button-secondary text-sm"
-					>
-						Quay lại
-					</button>
-				{:else}
-					<span class="flex-1"></span>
-				{/if}
-
-				<button
-					type="button"
-					onclick={isLast ? close : next}
-					class="ui-button ui-button-primary flex-1"
-				>
-					{isLast ? 'Bắt đầu dùng' : 'Tiếp theo'}
-				</button>
-
-				<button
-					type="button"
-					onclick={close}
-					class="rounded-xl px-2 py-3 text-sm font-medium text-muted hover:text-ink"
-				>
-					Bỏ qua
-				</button>
-			</div>
+		<!-- Header: icon + step indicator -->
+		<div class="flex items-center justify-between">
+			{@render StepIcon({ name: current.icon })}
+			<span class="text-sm font-medium text-muted tabular-nums">
+				{index + 1} / {steps.length}
+			</span>
 		</div>
-	</div>
-{/if}
+
+		<!-- Dot indicator -->
+		<div class="mt-3 flex items-center gap-1.5" aria-hidden="true">
+			{#each steps as _, i (i)}
+				<span
+					class="h-1.5 rounded-full transition-all {i === index ? 'w-6 bg-ink' : 'w-1.5 bg-line'}"
+				></span>
+			{/each}
+		</div>
+
+		<h2 class="section-title mt-6">{current.title}</h2>
+		<p class="mt-2 text-sm leading-relaxed text-muted">{current.body}</p>
+
+		<!-- Footer buttons -->
+		<div class="mt-6 flex items-center gap-3">
+			{#if index > 0}
+				<Button variant="secondary" size="sm" onclick={() => (index -= 1)}>
+					Quay lại
+				</Button>
+			{:else}
+				<span class="flex-1"></span>
+			{/if}
+
+			<Button onclick={isLast ? close : next} class="flex-1">
+				{isLast ? 'Bắt đầu dùng' : 'Tiếp theo'}
+			</Button>
+
+			<Button
+				variant="ghost"
+				onclick={close}
+				class="rounded-xl px-2 py-3 text-sm font-medium text-muted hover:bg-transparent hover:text-ink"
+			>
+				Bỏ qua
+			</Button>
+		</div>
+	</Dialog.Content>
+</Dialog.Root>
 
 {#snippet StepIcon(opts: { name: string })}
 	{@const { name } = opts}
