@@ -13,6 +13,8 @@
 	import MoneyInput from '$lib/MoneyInput.svelte';
 	import AmountKeypad from '$lib/AmountKeypad.svelte';
 	import { formatSignedMoney } from '$lib/money';
+	import TransactionRow from '$lib/TransactionRow.svelte';
+	import ReceiptText from '@lucide/svelte/icons/receipt-text';
 	import { Alert } from '$lib/components/ui/alert';
 	import { Badge, type BadgeVariant } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
@@ -154,6 +156,13 @@
 		if (!entryInCycle) return balance;
 		return entryType === 'expense' ? balance - amount : balance + amount;
 	});
+	// Giờ tạo khoản (HH:mm) cho dòng phụ của hàng giao dịch.
+	function timeLabel(createdAt: string): string {
+		const d = new Date(createdAt);
+		return Number.isNaN(d.getTime())
+			? ''
+			: d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+	}
 
 	async function addEntry(e: SubmitEvent) {
 		e.preventDefault();
@@ -498,13 +507,27 @@
 </Card.Root>
 
 <!-- Danh sách khoản chi & thu cho ngày đang chọn -->
-<section class="min-w-0 md:col-start-1 md:row-start-3">
-	<h2 class="section-title">Khoản {selectedDateLabel}</h2>
+<section class="min-w-0 md:col-start-1 md:row-start-3" aria-labelledby="entries-title">
+	<div class="flex items-center justify-between gap-3">
+		<h2 id="entries-title" class="section-title min-w-0">Khoản {selectedDateLabel}</h2>
+		<a
+			href="/history"
+			class="inline-flex min-h-11 shrink-0 items-center rounded-pill px-2 text-sm text-muted hover:text-ink"
+		>
+			Xem tất cả
+		</a>
+	</div>
 
 	{#if selectedExpenses.length === 0 && selectedIncomes.length === 0}
-		<p class="mt-3 rounded-xl border border-dashed border-line bg-white/60 px-4 py-6 text-center text-sm text-muted">
-			Ngày này chưa có khoản.
-		</p>
+		<div
+			class="mt-3 flex flex-col items-center gap-2 rounded-panel border border-transparent bg-white px-5 py-8 text-center shadow-soft"
+		>
+			<span class="grid size-11 place-items-center rounded-full bg-canvas text-muted" aria-hidden="true">
+				<ReceiptText size={20} />
+			</span>
+			<p class="font-medium">Ngày này chưa có khoản.</p>
+			<p class="text-sm text-muted">Khoản thu và chi bạn thêm sẽ hiện ở đây.</p>
+		</div>
 	{:else}
 		<ul class="mt-3 space-y-2">
 			{#each selectedIncomes as inc (inc.id)}
@@ -538,12 +561,10 @@
 
 {#snippet EntryRow(opts: { type: EntryType; item: ExpenseItem; isEditing: boolean })}
 	{@const { type, item: exp, isEditing } = opts}
-	{@const isIncome = type === 'income'}
-	{@const typeLabel = isIncome ? 'Thu' : 'Chi'}
-	<li
-		class="entry-surface rounded-xl border border-line bg-white px-4 py-3 {isEditing ? 'ring-2 ring-ink/20' : ''}"
-	>
+	{@const typeLabel = type === 'income' ? 'Thu' : 'Chi'}
+	<li>
 		{#if isEditing}
+		<div class="rounded-panel border border-transparent bg-white p-4 shadow-soft ring-2 ring-ink/20">
 			<!-- Form sửa khoản chi/thu -->
 			{#if editError}
 				<Alert variant="destructive" class="mb-2 rounded-lg px-3 py-2">{editError}</Alert>
@@ -589,60 +610,17 @@
 					Huỷ
 				</Button>
 			</div>
+		</div>
 		{:else}
-			<!-- Điều khiển: thông tin + nút sửa & xoá -->
-			<div class="flex items-center justify-between gap-3">
-				<button
-					type="button"
-					onclick={() => startEdit(type, exp)}
-					class="min-w-0 flex-1 rounded-lg text-left"
-					aria-label={`Sửa khoản ${typeLabel}`}
-				>
-					<p class="truncate text-sm">
-						<span class="{isIncome ? 'text-surplus' : 'text-muted'}">{typeLabel}</span>
-						{#if exp.note}
-							· {exp.note}
-						{/if}
-					</p>
-					<p class="money text-base font-semibold {isIncome ? 'text-surplus' : ''}">
-						{isIncome ? '+' : ''}{formatMoney(exp.amount)}
-					</p>
-				</button>
-				<div class="flex shrink-0 items-center gap-1">
-					<Button
-						variant="ghost"
-						size="icon"
-						onclick={() => startEdit(type, exp)}
-						aria-label={`Sửa khoản ${typeLabel}`}
-						class="text-muted hover:text-ink"
-					>
-						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-							<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
-							<path d="m15 5 4 4" />
-						</svg>
-					</Button>
-					<Button
-						variant="ghost"
-						size="icon"
-						onclick={() => requestRemove(type, exp)}
-						aria-label={`Xoá khoản ${typeLabel}`}
-						disabled={deletingId === exp.id}
-						class={deletingId === exp.id ? 'cursor-wait opacity-60 hover:bg-transparent' : 'text-muted hover:bg-deficit-bg hover:text-deficit'}
-					>
-						{#if deletingId === exp.id}
-							<Spinner color="deficit" size={18} />
-						{:else}
-							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-								<path d="M3 6h18" />
-								<path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-								<path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-								<path d="M10 11v6" />
-								<path d="M14 11v6" />
-							</svg>
-						{/if}
-					</Button>
-				</div>
-			</div>
+			<TransactionRow
+				{type}
+				note={exp.note}
+				meta={`${typeLabel} · ${timeLabel(exp.created_at)}`}
+				amount={exp.amount}
+				onedit={() => startEdit(type, exp)}
+				ondelete={() => requestRemove(type, exp)}
+				deleting={deletingId === exp.id}
+			/>
 		{/if}
 	</li>
 {/snippet}
