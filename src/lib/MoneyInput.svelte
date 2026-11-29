@@ -23,7 +23,8 @@
 		label = '',
 		placeholder = '0',
 		compact = false,
-		name = undefined
+		name = undefined,
+		inputClass = ''
 	}: {
 		value: string;
 		onchange?: (value: string) => void;
@@ -32,6 +33,8 @@
 		placeholder?: string;
 		compact?: boolean;
 		name?: string | undefined;
+		/** Class bổ sung cho ô input (vd số tiền cỡ lớn); không đổi logic định dạng. */
+		inputClass?: string;
 	} = $props();
 
 	let inputEl: HTMLInputElement | null = $state(null);
@@ -90,6 +93,6 @@
 		placeholder={placeholder}
 		oninput={onInput}
 		onfocus={focusAll}
-		class="font-display mt-1 {padClass} font-semibold tabular-nums"
+		class="font-display mt-1 {padClass} font-semibold tabular-nums {inputClass}"
 	/>
 </div>
