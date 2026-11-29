@@ -11,6 +11,8 @@
 	import Spinner from '$lib/Spinner.svelte';
 	import ConfirmDialog from '$lib/ConfirmDialog.svelte';
 	import MoneyInput from '$lib/MoneyInput.svelte';
+	import AmountKeypad from '$lib/AmountKeypad.svelte';
+	import { formatSignedMoney } from '$lib/money';
 	import TransactionRow from '$lib/TransactionRow.svelte';
 	import ReceiptText from '@lucide/svelte/icons/receipt-text';
 	import { Alert } from '$lib/components/ui/alert';
@@ -146,6 +148,14 @@
 		return d.toLocaleDateString('vi-VN', { weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' });
 	});
 
+	// "Số dư sau khoản này": số dư cộng dồn của vòng, nên khoản ở bất kỳ ngày nào
+	// trong vòng (đến hôm nay) đều làm số dư hôm nay đổi đúng bằng số tiền đó.
+	const entryInCycle = $derived(dateInput >= bound.start && dateInput <= today);
+	const balanceAfterEntry = $derived.by(() => {
+		const amount = parseMoneyInput(amountInput) ?? 0;
+		if (!entryInCycle) return balance;
+		return entryType === 'expense' ? balance - amount : balance + amount;
+	});
 	// Giờ tạo khoản (HH:mm) cho dòng phụ của hàng giao dịch.
 	function timeLabel(createdAt: string): string {
 		const d = new Date(createdAt);
@@ -438,14 +448,33 @@
 			max={today}
 			onchange={(d) => (dateInput = d)}
 		/>
-		<div>
+		<div class="text-center">
 			<MoneyInput
 				id="amount"
 				label="Số tiền (đ)"
 				value={amountInput}
 				onchange={(v) => (amountInput = v)}
+				inputClass="money rounded-[var(--radius-panel)] py-3 text-center text-[clamp(2rem,7vw,2.75rem)] leading-tight tracking-[-0.025em]"
 			/>
 		</div>
+		<dl class="space-y-1.5 text-sm">
+			<div class="flex flex-wrap items-baseline justify-between gap-x-3">
+				<dt class="text-muted">Số dư hiện tại</dt>
+				<dd class="money">{formatSignedMoney(balance)}</dd>
+			</div>
+			<div class="flex flex-wrap items-baseline justify-between gap-x-3">
+				<dt class="text-muted">Số dư sau khoản này</dt>
+				<dd
+					class="money font-semibold {balanceAfterEntry >= 0 ? 'text-surplus' : 'text-deficit'}"
+					aria-live="polite"
+				>
+					{formatSignedMoney(balanceAfterEntry)}
+				</dd>
+			</div>
+			{#if !entryInCycle && dateInput <= today}
+				<p class="text-xs text-muted">Ngày đã chọn thuộc vòng trước nên không đổi số dư vòng này.</p>
+			{/if}
+		</dl>
 		<div>
 			<Label for="note" class="text-muted">Ghi chú</Label>
 			<Input
@@ -456,6 +485,12 @@
 				class="mt-1"
 			/>
 		</div>
+		<AmountKeypad
+			value={amountInput}
+			onchange={(v) => (amountInput = v)}
+			controls="amount"
+			disabled={submitting}
+		/>
 		<Button
 			type="submit"
 			disabled={submitting}

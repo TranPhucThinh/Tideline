@@ -15,7 +15,8 @@
 		"test:advice": "node --experimental-strip-types scripts/verify-advice.mjs",
 		"test:payables": "node --experimental-strip-types --test scripts/verify-payables.mjs",
 		"test:payables-view": "node scripts/verify-payables-view.mjs",
-		"test": "node --experimental-strip-types scripts/verify-ledger.mjs && node --experimental-strip-types scripts/verify-cycle.mjs && node --experimental-strip-types scripts/verify-advice.mjs && node --experimental-strip-types scripts/verify-dot-columns.mjs && node --experimental-strip-types --test scripts/verify-payables.mjs && node scripts/verify-payables-view.mjs"
+		"test:keypad": "node --experimental-strip-types scripts/verify-keypad.mjs",
+		"test": "node --experimental-strip-types scripts/verify-ledger.mjs && node --experimental-strip-types scripts/verify-keypad.mjs && node --experimental-strip-types scripts/verify-cycle.mjs && node --experimental-strip-types scripts/verify-advice.mjs && node --experimental-strip-types scripts/verify-dot-columns.mjs && node --experimental-strip-types --test scripts/verify-payables.mjs && node scripts/verify-payables-view.mjs"
 	},
 	"devDependencies": {
 		"@internationalized/date": "^3.12.4",
