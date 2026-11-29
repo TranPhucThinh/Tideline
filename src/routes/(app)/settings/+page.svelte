@@ -11,6 +11,9 @@
 	import * as Card from '$lib/components/ui/card';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
+	import Wallet from '@lucide/svelte/icons/wallet';
+	import CalendarRange from '@lucide/svelte/icons/calendar-range';
+	import LogOut from '@lucide/svelte/icons/log-out';
 
 	let { data } = $props();
 	const supabase = createClient();
@@ -84,8 +87,11 @@
 <div class="md:grid md:grid-cols-2 md:items-start md:gap-6">
 
 <Card.Root>
-	<h2 class="section-title">Hạn mức mặc định mỗi ngày</h2>
-	<p class="mt-1 text-sm text-muted">
+	<div class="flex items-center gap-3">
+		<span class="grid size-11 shrink-0 place-items-center rounded-pill bg-lemon" aria-hidden="true"><Wallet size={20} /></span>
+		<h2 class="section-title">Hạn mức mặc định mỗi ngày</h2>
+	</div>
+	<p class="mt-3 text-sm text-muted">
 		Áp dụng cho mọi tính toán tiếp theo. Hiện tại: <span class="font-semibold text-ink">{formatMoney(displayedLimit)}</span>
 	</p>
 
@@ -101,7 +107,7 @@
 		class="mt-4 space-y-3"
 	>
 		{#if limitMsg}
-			<Alert role="status" variant={limitSuccess ? 'success' : 'destructive'} class="rounded-lg px-3 py-2">{limitMsg}</Alert>
+			<Alert role="status" variant={limitSuccess ? 'success' : 'destructive'}>{limitMsg}</Alert>
 		{/if}
 		<div>
 			<MoneyInput
@@ -129,8 +135,11 @@
 </Card.Root>
 
 <Card.Root class="mt-6 md:mt-0">
-	<h2 class="section-title">Vòng chi tiêu (chu kỳ)</h2>
-	<p class="mt-1 text-sm text-muted">
+	<div class="flex items-center gap-3">
+		<span class="grid size-11 shrink-0 place-items-center rounded-pill bg-canvas" aria-hidden="true"><CalendarRange size={20} /></span>
+		<h2 class="section-title">Vòng chi tiêu (chu kỳ)</h2>
+	</div>
+	<p class="mt-3 text-sm text-muted">
 		Mỗi vòng cộng dồn số dư/thiếu sang ngày kế tiếp, rồi reset về hạn mức mặc định ở ngày bắt đầu vòng.
 		Mặc định là <span class="font-semibold text-ink">1</span> (theo tháng dương lịch).
 		Đặt, ví dụ, <span class="font-semibold text-ink">21</span> để vòng chạy từ mùng 21 tháng này đến 20 tháng sau (theo ngày nhận lương).
@@ -149,7 +158,7 @@
 		class="mt-4 space-y-3"
 	>
 		{#if dayStartMsg}
-			<Alert role="status" variant={dayStartSuccess ? 'success' : 'destructive'} class="rounded-lg px-3 py-2">{dayStartMsg}</Alert>
+			<Alert role="status" variant={dayStartSuccess ? 'success' : 'destructive'}>{dayStartMsg}</Alert>
 		{/if}
 		<input type="hidden" name="dayStart" value={dayStartInput} />
 		<div>
@@ -184,12 +193,13 @@
 	<button
 		onclick={logout}
 		disabled={loggingOut}
-		class="ui-button w-full border border-deficit/40 bg-deficit-bg text-deficit"
+		class="ui-button ui-button-secondary w-full !text-deficit"
 	>
 		{#if loggingOut}
 			<Spinner color="deficit" />
 			Đang đăng xuất…
 		{:else}
+			<LogOut size={18} aria-hidden="true" />
 			Đăng xuất
 		{/if}
 	</button>

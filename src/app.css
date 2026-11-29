@@ -344,7 +344,7 @@ a {
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
-	padding: 2rem 1.5rem;
+	padding: 2rem 1rem;
 }
 
 .auth-layout h1 { font-size: 1.75rem; }

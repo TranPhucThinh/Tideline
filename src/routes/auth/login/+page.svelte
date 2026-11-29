@@ -5,6 +5,7 @@
 	import Spinner from '$lib/Spinner.svelte';
 	import { Alert } from '$lib/components/ui/alert';
 	import { Button } from '$lib/components/ui/button';
+	import * as Card from '$lib/components/ui/card';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 
@@ -21,19 +22,21 @@
 </svelte:head>
 
 <div class="auth-layout">
-	<div class="mb-8">
+<Card.Root class="md:p-8">
+	<img src="/icon.svg" alt="Tideline" width="48" height="48" class="mb-6 size-12" />
+	<div class="mb-6">
 		<h1 class="page-title">Đăng nhập</h1>
 		<p class="mt-1 text-sm text-muted">Tiếp tục quản lý chi tiêu hằng ngày của bạn.</p>
 	</div>
 
 	{#if !isSupabaseConfigured()}
-		<Alert variant="destructive" class="rounded-xl">
+		<Alert variant="destructive">
 			Chưa cấu hình Supabase. Xem hướng dẫn tại trang <a href="/setup" class="underline">thiết lập</a>.
 		</Alert>
 	{/if}
 
 	{#if error}
-		<Alert variant="destructive" class="rounded-xl">{error}</Alert>
+		<Alert variant="destructive" class="mt-3">{error}</Alert>
 	{/if}
 
 	<form
@@ -103,4 +106,5 @@
 		Chưa có tài khoản?
 		<a href="/auth/signup" class="font-medium text-ink underline">Đăng ký</a>
 	</p>
+</Card.Root>
 </div>
