@@ -1,28 +1,36 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-/* Tideline: warm surfaces, forest ink, and restrained semantic accents. */
+/* Tideline: mint canvas, white cards, black pill actions and a lemon accent. */
 @theme {
-	/* Màu gốc */
-	--color-canvas: #f1f5f8; /* nền xanh sương */
-	--color-white: #ffffff;
-	--color-ink: #203a56; /* chữ và hành động xanh mực */
+	/* Canvas: soft mint to pale lemon. --color-canvas is the solid fill for trays and bars. */
+	--color-canvas: #dcefe6;
+	--gradient-canvas: linear-gradient(135deg, #cfe9de 0%, #e2f2e8 50%, #f3f5d2 100%);
+
+	/* Surface and text */
+	--color-white: #ffffff; /* card surface */
+	--color-ink: #141414; /* text and primary actions */
+	--color-muted: #5f6664;
+	--color-line: #e4ebe7;
+	--color-input-line: #8a928f;
+
+	/* Accent: highlighted cards and chart emphasis */
+	--color-lemon: #f8f77a;
 
 	/* Surplus (còn lại / dương) */
-	--color-surplus: #16766d;
-	--color-surplus-bg: #e1f1ee;
+	--color-surplus: #1d7a37;
+	--color-surplus-bg: #e4f4e6;
 
 	/* Deficit (vượt hạn mức / âm) */
-	--color-deficit: #a84453;
-	--color-deficit-bg: #f8e9ec;
+	--color-deficit: #a3162a;
+	--color-deficit-bg: #fbe7e8;
 
-	/* Neutrals */
-	--color-muted: #53677a;
-	--color-line: #d9e2e9;
-	--color-input-line: #8193a3;
-	--radius-control: 0.625rem;
-	--radius-panel: 1rem;
-	--shadow-dialog: 0 24px 64px -16px rgb(32 58 86 / 22%);
+	/* Shape and depth */
+	--radius-control: 1rem;
+	--radius-panel: 1.5rem;
+	--radius-pill: 9999px;
+	--shadow-soft: 0 10px 30px -18px rgb(20 20 20 / 18%);
+	--shadow-dialog: 0 24px 64px -16px rgb(20 20 20 / 24%);
 
 	/* Fonts */
 	--font-display: 'Manrope', ui-sans-serif, system-ui, sans-serif;
@@ -56,8 +64,6 @@
 	--color-muted-foreground: var(--muted-foreground);
 }
 
-/* Declared on .app-appearance too so per-theme --color-* overrides resolve. */
-.app-appearance,
 :root {
 	--background: var(--color-canvas);
 	--foreground: var(--color-ink);
@@ -69,7 +75,7 @@
 	--primary-foreground: var(--color-white);
 	--secondary: var(--color-white);
 	--secondary-foreground: var(--color-ink);
-	--accent: var(--color-surplus-bg);
+	--accent: var(--color-lemon);
 	--accent-foreground: var(--color-ink);
 	--destructive: var(--color-deficit);
 	--border: var(--color-line);
@@ -79,296 +85,6 @@
 	--muted-foreground: var(--color-muted);
 }
 
-/* Each style owns four cycle palettes. The first modern palette is the existing UI. */
-.app-appearance {
-	background-color: var(--color-canvas);
-	color: var(--color-ink);
-	box-shadow: 0 0 0 100vmax var(--color-canvas);
-	--material-edge: var(--color-line);
-	--material-shadow: rgb(32 58 86 / 13%);
-}
-
-.app-appearance[data-ui-theme='modern-1'] {
-	--color-canvas: #f8f3eb;
-	--color-white: #fffefa;
-	--color-ink: #473328;
-	--color-muted: #6d5c50;
-	--color-line: #e6d9c9;
-	--color-input-line: #a08a77;
-	--color-surplus: #386d4d;
-	--color-surplus-bg: #e6f0e4;
-	--color-deficit: #a3473d;
-	--color-deficit-bg: #f8e8e3;
-}
-
-.app-appearance[data-ui-theme='modern-2'] {
-	--color-canvas: #eef2f3;
-	--color-white: #ffffff;
-	--color-ink: #293e48;
-	--color-muted: #51636b;
-	--color-line: #d5e0e3;
-	--color-input-line: #7c949d;
-	--color-surplus: #236c60;
-	--color-surplus-bg: #ddede9;
-	--color-deficit: #9d4852;
-	--color-deficit-bg: #f5e8e9;
-}
-
-.app-appearance[data-ui-theme='modern-3'] {
-	--color-canvas: #f6f2f7;
-	--color-white: #fffefe;
-	--color-ink: #44364f;
-	--color-muted: #685b71;
-	--color-line: #e3d9e8;
-	--color-input-line: #9886a2;
-	--color-surplus: #286d62;
-	--color-surplus-bg: #e2f0ea;
-	--color-deficit: #a04456;
-	--color-deficit-bg: #f8e8ee;
-}
-
-.app-appearance[data-ui-theme='skeuomorphic-0'] {
-	--color-canvas: #e6eef5;
-	--color-white: #e6eef5;
-	--color-ink: #293e50;
-	--color-muted: #526578;
-	--color-line: #c5d3df;
-	--color-input-line: #74899c;
-	--color-surplus: #246858;
-	--color-surplus-bg: #d9e9e4;
-	--color-deficit: #a13c45;
-	--color-deficit-bg: #f0dfe3;
-	--material-shadow: rgb(112 140 165 / 30%);
-}
-
-.app-appearance[data-ui-theme='skeuomorphic-1'] {
-	--color-canvas: #eee9e1;
-	--color-white: #eee9e1;
-	--color-ink: #493e34;
-	--color-muted: #6b5f52;
-	--color-line: #d7cdbf;
-	--color-input-line: #8f7e6a;
-	--color-surplus: #396445;
-	--color-surplus-bg: #e0e8da;
-	--color-deficit: #9c4038;
-	--color-deficit-bg: #efded8;
-	--material-shadow: rgb(155 137 112 / 28%);
-}
-
-.app-appearance[data-ui-theme='skeuomorphic-2'] {
-	--color-canvas: #e3ede8;
-	--color-white: #e3ede8;
-	--color-ink: #304b43;
-	--color-muted: #516b60;
-	--color-line: #c2d3ca;
-	--color-input-line: #6f8a7e;
-	--color-surplus: #206551;
-	--color-surplus-bg: #d3e6dc;
-	--color-deficit: #9b4148;
-	--color-deficit-bg: #efdee0;
-	--material-shadow: rgb(111 147 131 / 29%);
-}
-
-.app-appearance[data-ui-theme='skeuomorphic-3'] {
-	--color-canvas: #f0e5e8;
-	--color-white: #f0e5e8;
-	--color-ink: #503c46;
-	--color-muted: #725b67;
-	--color-line: #ddc9d1;
-	--color-input-line: #977b89;
-	--color-surplus: #30674f;
-	--color-surplus-bg: #dce9df;
-	--color-deficit: #a0394c;
-	--color-deficit-bg: #efdae0;
-	--material-shadow: rgb(164 125 141 / 27%);
-}
-
-/* Soft relief: a shared surface, upper-left light, and pressed-in selections. */
-.app-appearance[data-ui-style='skeuomorphic'] {
-	--radius-control: 1rem;
-	--radius-panel: 1.5rem;
-	--material-light: rgb(255 255 255 / 85%);
-	--material-accent: #ee917b;
-	--material-accent-ink: #542b25;
-	--material-raised: 8px 8px 20px var(--material-shadow), -8px -8px 20px var(--material-light);
-	--material-control: 4px 4px 10px var(--material-shadow), -4px -4px 10px var(--material-light);
-	--material-inset: inset 4px 4px 8px var(--material-shadow), inset -4px -4px 8px var(--material-light);
-	--material-pressed: inset 2px 2px 5px var(--material-shadow), inset -2px -2px 5px var(--material-light);
-}
-
-.app-appearance[data-ui-style='skeuomorphic'] .rounded-2xl,
-.app-appearance[data-ui-style='skeuomorphic'] :is(.ledger-surface, .rounded-panel, .entry-surface) {
-	border-color: transparent;
-	border-radius: var(--radius-panel);
-	box-shadow: var(--material-raised);
-}
-
-.app-appearance[data-ui-style='skeuomorphic'] .balance-surface {
-	background: var(--color-white);
-}
-
-.app-appearance[data-ui-style='skeuomorphic'] .entry-surface {
-	border-radius: var(--radius-control);
-	box-shadow: var(--material-control);
-}
-
-.app-appearance[data-ui-style='skeuomorphic'] .ui-input {
-	border-color: var(--color-input-line);
-	box-shadow: var(--material-inset);
-}
-
-.app-appearance[data-ui-style='skeuomorphic'] .ui-dialog {
-	box-shadow: 16px 16px 40px var(--material-shadow), -8px -8px 24px var(--material-light);
-}
-
-.app-appearance[data-ui-style='skeuomorphic'] :is(.ui-button, .app-help) {
-	border: 1px solid transparent;
-	box-shadow: var(--material-control);
-	transition: box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease, opacity 150ms ease;
-}
-
-.app-appearance[data-ui-style='skeuomorphic'] .ui-button-primary {
-	background: var(--material-accent);
-	color: var(--material-accent-ink);
-	box-shadow: 4px 4px 12px var(--material-shadow), -4px -4px 10px var(--material-light), inset 0 1px 0 rgb(255 255 255 / 35%);
-}
-
-.app-appearance[data-ui-style='skeuomorphic'] :is(.ui-button, .app-help):active:not(:disabled) {
-	transform: translateY(1px);
-	box-shadow: var(--material-pressed);
-}
-
-.app-appearance[data-ui-style='skeuomorphic'] .ui-segment {
-	border-color: transparent;
-	gap: 0.5rem;
-	padding: 0.5rem;
-	box-shadow: var(--material-pressed);
-}
-
-.app-appearance[data-ui-style='skeuomorphic'] .ui-segment button {
-	border-radius: 0.75rem;
-	min-width: 0;
-}
-
-.app-appearance[data-ui-style='skeuomorphic'] .ui-segment button:is([aria-selected='true'], [aria-pressed='true'], [data-state='active'], [data-state='on']) {
-	background: var(--color-white);
-	color: var(--color-ink);
-	box-shadow: var(--material-pressed);
-	font-weight: 600;
-}
-
-.app-appearance[data-ui-style='skeuomorphic'] nav a {
-	background: var(--color-white);
-	box-shadow: var(--material-control);
-}
-
-.app-appearance[data-ui-style='skeuomorphic'] nav a[aria-current='page'] {
-	color: var(--color-ink);
-	background: var(--color-white);
-	box-shadow: var(--material-inset);
-}
-
-.app-appearance[data-ui-style='skeuomorphic'] nav a[aria-current='page'] svg {
-	color: var(--material-accent-ink);
-}
-
-.app-appearance[data-ui-style='skeuomorphic'] nav {
-	border-color: transparent;
-}
-
-.app-appearance[data-ui-style='skeuomorphic'] nav > div {
-	gap: 0.75rem;
-	padding: 1rem;
-}
-
-.app-appearance[data-ui-style='skeuomorphic'] .appearance-choice {
-	border-color: transparent;
-	box-shadow: var(--material-control);
-}
-
-.app-appearance[data-ui-style='skeuomorphic'] .appearance-choice-selected {
-	border-color: var(--color-input-line);
-	box-shadow: var(--material-inset);
-}
-
-@media (hover: hover) {
-	.app-appearance[data-ui-style='skeuomorphic'] .ui-button-primary:hover:not(:disabled) {
-		background: color-mix(in srgb, var(--material-accent) 90%, #ffffff);
-	}
-	.app-appearance[data-ui-style='skeuomorphic'] .ui-button-secondary:hover:not(:disabled) {
-		background: var(--color-white);
-		box-shadow: var(--material-pressed);
-	}
-}
-
-@media (min-width: 48rem) {
-	.app-appearance[data-ui-style='skeuomorphic'] nav > div {
-		padding: 0;
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.app-appearance[data-ui-style='skeuomorphic'] :is(.ui-button, .app-help) {
-		transition: none;
-	}
-}
-
-@media (forced-colors: active) {
-	.app-appearance[data-ui-style='skeuomorphic'] :is(.rounded-2xl, .rounded-panel, .ledger-surface, .entry-surface) {
-		border: 1px solid CanvasText;
-		box-shadow: none;
-	}
-	.app-appearance[data-ui-style='skeuomorphic'] :is(.ui-button, .app-help, nav a, .appearance-choice, .ui-segment button) {
-		border: 1px solid ButtonText;
-		box-shadow: none;
-	}
-	.app-appearance[data-ui-style='skeuomorphic'] :is(nav a[aria-current='page'], .appearance-choice-selected, .ui-segment button:is([aria-selected='true'], [aria-pressed='true'], [data-state='active'], [data-state='on'])) {
-		outline: 2px solid Highlight;
-		outline-offset: -3px;
-	}
-}
-
-.appearance-choice {
-	display: flex;
-	gap: 0.75rem;
-	align-items: flex-start;
-	padding: 1rem;
-	border: 1px solid var(--color-line);
-	border-radius: var(--radius-control);
-	background: var(--color-white);
-	cursor: pointer;
-}
-
-.appearance-choice-selected {
-	border-color: var(--color-ink);
-	box-shadow: 0 0 0 1px var(--color-ink);
-}
-
-.appearance-choice:focus-within {
-	outline: 2px solid var(--color-ink);
-	outline-offset: 3px;
-}
-
-.appearance-choice input { margin-top: 0.25rem; accent-color: var(--color-ink); }
-.appearance-choice-content { display: grid; gap: 0.375rem; }
-.appearance-choice-title { font-family: var(--font-display); font-weight: 700; }
-.appearance-choice-desc { color: var(--color-muted); font-size: 0.875rem; }
-.appearance-choice-names { color: var(--color-muted); font-size: 0.75rem; line-height: 1.4; }
-.appearance-sample { display: grid; gap: 0.125rem; width: min(100%, 13rem); margin-block: 0.25rem; padding: 0.625rem 0.75rem; border-radius: 0.75rem; font-size: 0.75rem; }
-.appearance-sample strong { font-family: var(--font-display); font-size: 1.125rem; font-variant-numeric: tabular-nums; }
-.appearance-sample-modern { background: #e1f1ee; color: #16766d; }
-.appearance-sample-skeuo { background: #e6eef5; color: #293e50; box-shadow: 4px 4px 10px rgb(112 140 165 / 30%), -4px -4px 10px rgb(255 255 255 / 85%); }
-.appearance-swatches { display: flex; gap: 0.375rem; margin-top: 0.375rem; }
-.appearance-swatches i { width: 1.125rem; height: 1.125rem; border-radius: 50%; border: 1px solid rgb(0 0 0 / 15%); }
-.swatch-modern-0 { background: #203a56; }
-.swatch-modern-1 { background: #473328; }
-.swatch-modern-2 { background: #293e48; }
-.swatch-modern-3 { background: #44364f; }
-.swatch-skeuo-0 { background: #b5cbdc; }
-.swatch-skeuo-1 { background: #d5c8b6; }
-.swatch-skeuo-2 { background: #b6cebf; }
-.swatch-skeuo-3 { background: #d9bcc7; }
-
 html {
 	scrollbar-gutter: stable;
 	scrollbar-color: var(--color-muted) var(--color-canvas);
@@ -376,7 +92,8 @@ html {
 
 body {
 	margin: 0;
-	background-color: var(--color-canvas);
+	min-height: 100dvh;
+	background: var(--color-canvas) var(--gradient-canvas);
 	color: var(--color-ink);
 	font-family: var(--font-sans);
 	line-height: 1.5;
@@ -391,7 +108,7 @@ body {
 
 /* Shared presentation: quiet surfaces, readable data, and visible focus. */
 ::selection {
-	background: var(--color-surplus-bg);
+	background: var(--color-lemon);
 	color: var(--color-ink);
 }
 
@@ -449,8 +166,8 @@ a {
 	justify-content: center;
 	gap: 0.5rem;
 	min-height: 3rem;
-	padding: 0.625rem 1rem;
-	border-radius: var(--radius-control);
+	padding: 0.625rem 1.25rem;
+	border-radius: var(--radius-pill);
 	font-weight: 600;
 	line-height: 1.5;
 	transition: background-color 150ms ease, opacity 150ms ease;
@@ -474,10 +191,10 @@ a {
 
 @media (hover: hover) {
 	.ui-button-primary:hover:not(:disabled) {
-		background: color-mix(in srgb, var(--color-ink) 88%, #ffffff);
+		background: color-mix(in srgb, var(--color-ink) 85%, #ffffff);
 	}
 	.ui-button-secondary:hover:not(:disabled) {
-		background: var(--color-surplus-bg);
+		background: var(--color-canvas);
 	}
 	.ui-button-danger:hover:not(:disabled) {
 		background: color-mix(in srgb, var(--color-deficit) 85%, #000000);
@@ -488,13 +205,13 @@ a {
 	display: grid;
 	gap: 0.25rem;
 	padding: 0.25rem;
-	border: 1px solid var(--color-line);
-	border-radius: var(--radius-control);
+	border: 1px solid transparent; /* visible in forced-colors mode */
+	border-radius: var(--radius-pill);
 	background: var(--color-canvas);
 }
 
 .ui-segment button {
-	border-radius: 0.5rem;
+	border-radius: var(--radius-pill);
 	padding: 0.5rem;
 	font-size: 0.875rem;
 	font-weight: 500;

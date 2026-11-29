@@ -4,7 +4,7 @@
 	import type { HTMLAnchorAttributes, HTMLButtonAttributes } from "svelte/elements";
 
 	export const buttonVariants = tv({
-		// House classes (app.css) keep the soft-relief styles and global focus/touch-target rules.
+		// House classes (app.css) carry the pill shape and global focus/touch-target rules.
 		base: "[&_svg]:pointer-events-none [&_svg]:shrink-0",
 		variants: {
 			variant: {

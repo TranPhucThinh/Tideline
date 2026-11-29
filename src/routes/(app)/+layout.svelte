@@ -6,7 +6,6 @@
 	import { onMount } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { todayKey } from '$lib/date';
-	import { isVisualStyle, themeName } from '$lib/appearance';
 	import { Button } from '$lib/components/ui/button';
 	import { BitsConfig } from 'bits-ui';
 
@@ -23,9 +22,6 @@
 	];
 
 	const guideSeen = $derived((data.guideSeen as boolean | undefined) ?? false);
-	const visualStyle = $derived(isVisualStyle(data.visualStyle) ? data.visualStyle : 'modern');
-	const themeIndex = $derived(typeof data.themeIndex === 'number' ? data.themeIndex : 0);
-	const activeTheme = $derived(themeName(visualStyle, themeIndex));
 
 	onMount(() => {
 		let lastDay = todayKey();
@@ -83,18 +79,13 @@
 	}
 </script>
 
-<!-- Portal dialogs into the themed shell so data-ui-style/theme tokens apply. -->
+<!-- Portal dialogs into the app shell so they share its stacking context. -->
 <BitsConfig defaultPortalTo=".app-appearance">
 <div
 	class="app-appearance relative mx-auto min-h-dvh w-full max-w-[30rem] md:max-w-5xl"
-	data-ui-style={visualStyle}
-	data-ui-theme={`${visualStyle}-${themeIndex}`}
 >
 	<header class="flex items-center justify-between gap-4 px-5 pt-4 md:border-b md:border-line md:px-8 md:py-6">
-		<div>
-			<span class="font-display text-lg font-semibold">Tideline</span>
-			<span class="sr-only">Giao diện {visualStyle === 'modern' ? 'hiện tại' : 'nổi mềm'}, theme {activeTheme}</span>
-		</div>
+		<span class="font-display text-lg font-semibold">Tideline</span>
 		<nav class="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)] lg:static lg:ml-auto lg:border-0 lg:bg-transparent lg:p-0" aria-label="Điều hướng chính">
 			<div class="mx-auto grid max-w-[30rem] grid-cols-5 gap-1 p-2 lg:flex lg:max-w-none lg:p-0">
 				{#each navItems as item (item.href)}
