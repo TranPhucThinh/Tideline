@@ -37,7 +37,7 @@ let data = $state(${JSON.stringify(fixture)});
 window.__fixtureData = ${JSON.stringify(fixture)};
 window.addEventListener('fixture-refresh', () => { data = structuredClone(window.__fixtureData); });
 </script>
-<div class="app-appearance mx-auto min-h-screen max-w-5xl p-5" data-ui-style="modern" data-ui-theme="modern-0"><Page {data}/></div>`);
+<div class="app-appearance mx-auto min-h-screen max-w-5xl p-5"><Page {data}/></div>`);
 
 const server = await createServer({ root: temp, configFile: false, plugins: [svelte({ configFile: false }), tailwindcss()], resolve: { alias: { '$lib': join(root,'src/lib'), '$app/navigation': join(temp,'navigation.js') } }, server: { host: '127.0.0.1', port: 5198, strictPort: true, fs: { allow: [temp, root] } }, logLevel: 'error' });
 let browser;
@@ -79,12 +79,10 @@ try {
   await page.screenshot({ path: '/private/tmp/tideline-payables-mobile.png', fullPage: true, animations: 'disabled' });
   await page.setViewportSize({ width: 1280, height: 1000 });
   await page.screenshot({ path: '/private/tmp/tideline-payables-desktop.png', animations: 'disabled' });
-  await page.evaluate(() => { const shell = document.querySelector('.app-appearance'); shell.dataset.uiStyle = 'skeuomorphic'; shell.dataset.uiTheme = 'skeuomorphic-0'; });
+  const addButton = page.getByRole('button', { name: '+ Thêm khoản', exact: true });
+  assert.equal(await addButton.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(20, 20, 20)', 'primary actions must use the black ink token');
+  assert.equal(await addButton.evaluate(el => getComputedStyle(el).borderRadius), '9999px', 'primary actions must be pill shaped');
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.screenshot({ path: '/private/tmp/tideline-payables-soft-mobile.png', fullPage: true, animations: 'disabled' });
-  assert.equal(await page.getByRole('button', { name: '+ Thêm khoản', exact: true }).evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(238, 145, 123)', 'soft primary actions must use the existing coral token');
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, 'soft style overflows on mobile');
-  await page.evaluate(() => { const shell = document.querySelector('.app-appearance'); shell.dataset.uiStyle = 'modern'; shell.dataset.uiTheme = 'modern-0'; });
 
   // Closing and reopening a form must preserve a draft without saving anything.
   await page.getByRole('button', { name: '+ Thêm khoản', exact: true }).click();

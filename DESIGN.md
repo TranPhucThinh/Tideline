@@ -1,65 +1,19 @@
 ---
 name: Tideline
-description: Daily spending ledger with modern and soft relief styles and cycle-based themes
+description: Daily spending ledger with one look - mint canvas, white cards, black pill actions and a lemon accent
 colors:
-  tide-canvas: "#f1f5f8"
-  tide-surface: "#ffffff"
-  tide-ink: "#203a56"
-  tide-muted: "#53677a"
-  tide-line: "#d9e2e9"
-  tide-input-line: "#8193a3"
-  tide-surplus: "#16766d"
-  tide-surplus-bg: "#e1f1ee"
-  tide-deficit: "#a84453"
-  tide-deficit-bg: "#f8e9ec"
-  dawn-canvas: "#f8f3eb"
-  dawn-ink: "#473328"
-  slate-canvas: "#eef2f3"
-  slate-ink: "#293e48"
-  bloom-canvas: "#f6f2f7"
-  bloom-ink: "#44364f"
-  soft-coral: "#ee917b"
-  soft-coral-ink: "#542b25"
-  mist-surface: "#e6eef5"
-  mist-ink: "#293e50"
-  mist-muted: "#526578"
-  mist-line: "#c5d3df"
-  mist-input-line: "#74899c"
-  mist-surplus: "#246858"
-  mist-surplus-bg: "#d9e9e4"
-  mist-deficit: "#a13c45"
-  mist-deficit-bg: "#f0dfe3"
-  mist-swatch: "#b5cbdc"
-  sand-surface: "#eee9e1"
-  sand-ink: "#493e34"
-  sand-muted: "#6b5f52"
-  sand-line: "#d7cdbf"
-  sand-input-line: "#8f7e6a"
-  sand-surplus: "#396445"
-  sand-surplus-bg: "#e0e8da"
-  sand-deficit: "#9c4038"
-  sand-deficit-bg: "#efded8"
-  sand-swatch: "#d5c8b6"
-  jade-surface: "#e3ede8"
-  jade-ink: "#304b43"
-  jade-muted: "#516b60"
-  jade-line: "#c2d3ca"
-  jade-input-line: "#6f8a7e"
-  jade-surplus: "#206551"
-  jade-surplus-bg: "#d3e6dc"
-  jade-deficit: "#9b4148"
-  jade-deficit-bg: "#efdee0"
-  jade-swatch: "#b6cebf"
-  rose-surface: "#f0e5e8"
-  rose-ink: "#503c46"
-  rose-muted: "#725b67"
-  rose-line: "#ddc9d1"
-  rose-input-line: "#977b89"
-  rose-surplus: "#30674f"
-  rose-surplus-bg: "#dce9df"
-  rose-deficit: "#a0394c"
-  rose-deficit-bg: "#efdae0"
-  rose-swatch: "#d9bcc7"
+  canvas: "#dcefe6"
+  canvas-gradient: "linear-gradient(135deg, #cfe9de 0%, #e2f2e8 50%, #f3f5d2 100%)"
+  surface: "#ffffff"
+  ink: "#141414"
+  muted: "#5f6664"
+  line: "#e4ebe7"
+  input-line: "#8a928f"
+  lemon: "#f8f77a"
+  surplus: "#1d7a37"
+  surplus-bg: "#e4f4e6"
+  deficit: "#a3162a"
+  deficit-bg: "#fbe7e8"
 typography:
   display:
     fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif"
@@ -81,13 +35,12 @@ typography:
     fontFamily: "Be Vietnam Pro, ui-sans-serif, system-ui, sans-serif"
     lineHeight: 1.5
 rounded:
-  segment: "0.5rem"
-  control: "0.625rem"
-  sample: "0.75rem"
-  panel: "1rem"
-  soft-segment: "0.75rem"
-  soft-control: "1rem"
-  soft-panel: "1.5rem"
+  control: "1rem"
+  panel: "1.5rem"
+  pill: "9999px"
+shadows:
+  soft: "0 10px 30px -18px rgb(20 20 20 / 18%)"
+  dialog: "0 24px 64px -16px rgb(20 20 20 / 24%)"
 spacing:
   xs: "0.25rem"
   sm: "0.5rem"
@@ -98,64 +51,38 @@ spacing:
   page-desktop: "2rem"
 components:
   button-primary:
-    backgroundColor: "{colors.tide-ink}"
-    textColor: "{colors.tide-surface}"
-    rounded: "{rounded.control}"
-    padding: "0.625rem 1rem"
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.surface}"
+    rounded: "{rounded.pill}"
+    padding: "0.625rem 1.25rem"
     height: "3rem"
   button-secondary:
-    backgroundColor: "{colors.tide-surface}"
-    textColor: "{colors.tide-ink}"
-    rounded: "{rounded.control}"
-    padding: "0.625rem 1rem"
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    padding: "0.625rem 1.25rem"
   button-danger:
-    backgroundColor: "{colors.tide-deficit}"
-    textColor: "{colors.tide-surface}"
-    rounded: "{rounded.control}"
-    padding: "0.625rem 1rem"
-  soft-button-primary:
-    backgroundColor: "{colors.soft-coral}"
-    textColor: "{colors.soft-coral-ink}"
-    rounded: "{rounded.soft-control}"
-    padding: "0.625rem 1rem"
-    height: "3rem"
+    backgroundColor: "{colors.deficit}"
+    textColor: "{colors.surface}"
+    rounded: "{rounded.pill}"
+    padding: "0.625rem 1.25rem"
   input:
-    backgroundColor: "{colors.tide-surface}"
-    textColor: "{colors.tide-ink}"
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.control}"
-    padding: "0.75rem 1rem"
-    height: "3rem"
-  soft-input:
-    backgroundColor: "{colors.mist-surface}"
-    textColor: "{colors.mist-ink}"
-    rounded: "{rounded.soft-control}"
     padding: "0.75rem 1rem"
     height: "3rem"
   panel:
-    backgroundColor: "{colors.tide-surface}"
-    textColor: "{colors.tide-ink}"
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.panel}"
+    shadow: "{shadows.soft}"
     padding: "1.25rem"
-  soft-panel:
-    backgroundColor: "{colors.mist-surface}"
-    textColor: "{colors.mist-ink}"
-    rounded: "{rounded.soft-panel}"
-    padding: "1.25rem"
-  soft-navigation:
-    backgroundColor: "{colors.mist-surface}"
-    textColor: "{colors.mist-ink}"
-    rounded: "{rounded.soft-control}"
-    padding: "0.5rem"
-  soft-choice:
-    backgroundColor: "{colors.mist-surface}"
-    textColor: "{colors.mist-ink}"
-    rounded: "{rounded.soft-control}"
-    padding: "1rem"
-  soft-segment:
-    backgroundColor: "{colors.mist-surface}"
-    textColor: "{colors.mist-ink}"
-    rounded: "{rounded.soft-segment}"
-    padding: "0.5rem"
+  segment:
+    backgroundColor: "{colors.canvas}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    padding: "0.25rem"
 ---
 
 # Design System: Tideline
@@ -164,39 +91,35 @@ components:
 
 **Creative North Star: "A dependable daily ledger"**
 
-Tideline is an operating interface for frequent money entries. Numbers, navigation and semantic status colors stay stable across the incumbent **Hiện tại** style and the soft relief **Nổi mềm** style. The style is chosen separately from the palette: each style owns four themes that rotate with the spending cycle, beginning with the cycle containing account creation.
-
-Nổi mềm uses pastel surfaces of one shared color, with upper-left light and lower-right shade. Raised actions press inward; fields and selected controls remain recessed. Manrope and Be Vietnam Pro retain the familiar hierarchy so material depth supports daily entry and reading.
+Tideline is an operating interface for frequent money entries. It has one look, taken from a light fintech dashboard: a mint canvas that drifts towards pale lemon, white cards with large radii and almost no border, black pill-shaped primary actions, and a lemon accent for the highlighted card and chart emphasis. There is no style or theme picker; the old "Hiện tại" / "Nổi mềm" styles and the eight cycle themes were removed.
 
 **Key Characteristics:**
 
-- Numbers and actions stay prominent across styles.
-- Palette changes mark a new cycle without relocating controls.
-- Nổi mềm uses same-color relief and recessed selections.
+- Numbers and actions stay prominent; colour carries meaning, not decoration.
+- One token set in `src/app.css` drives Tailwind utilities, shadcn-svelte components and the house classes.
+- Green means surplus, dark red means deficit, everywhere.
 
 ## Colors
 
-### Primary
+Tokens live in the `@theme` block of `src/app.css` and are exposed as Tailwind utilities (`bg-canvas`, `text-ink`, `bg-lemon`, ...). shadcn-svelte variables (`--primary`, `--accent`, ...) alias them in `:root`.
 
-Modern primary actions use the active palette's ink. Nổi mềm primary actions use soft coral with dark coral ink; hover mixes the accent with white. Tide, Dawn, Slate and Bloom remain the modern cycle themes.
+- **Canvas** `#dcefe6` is the solid mint used for trays, bars and code chips. The page body paints `--gradient-canvas` (mint to pale lemon) over it across the full page height.
+- **Surface** `#ffffff` (`--color-white`, `bg-white`) is every card, field and dialog.
+- **Ink** `#141414` is body text and the primary action fill.
+- **Muted** `#5f6664` is secondary text (5.9:1 on white, 4.9:1 on canvas).
+- **Line** `#e4ebe7` is a quiet divider; **input line** `#8a928f` keeps field boundaries at 3:1.
+- **Lemon** `#f8f77a` is the single accent (`--accent`). Ink, surplus, deficit and muted text all pass AA on it.
+- **Surplus** `#1d7a37` on `#e4f4e6`, **deficit** `#a3162a` on `#fbe7e8`.
 
-### Neutral
-
-Sương xanh uses blue-grey mist, Cát ấm uses warm sand, Ngọc dịu uses pale jade and Hồng phấn uses pastel rose. In Nổi mềm the canvas and panel share the surface token. Each theme has its own readable ink, muted text, divider and stronger input boundary. The four swatch tokens are the actual appearance-preview colors, rather than action colors. Modern maintains separate canvas and light surface colors; its first theme and geometry are unchanged. Runtime companion palettes remain defined in src/app.css.
-
-### Semantic
-
-Surplus and deficit text, fills and validation messages use the active theme's green and red. Nổi mềm balance panels use the shared surface while keeping semantic amount text.
-
-**The Semantic Color Rule.** Positive balance remains green and deficit remains red in all eight themes. Labels, input boundaries and status backgrounds follow the active palette.
+**The Semantic Color Rule.** Positive amounts are green, negative amounts are dark red, labels are muted. Do not reuse surplus/deficit colours for decoration.
 
 ## Typography
 
-Manrope carries headings and numeric emphasis; Be Vietnam Pro carries body copy and form labels. Amounts use tabular figures and wrap on narrow screens. The prominent daily amount uses clamp(2rem, 8vw, 2.625rem), weight 600 and line-height 1.15. Page titles grow from the frontmatter's mobile size to 1.75rem at the desktop breakpoint; section titles retain the recorded size. Labels and context use 0.875rem; ordinary entry text uses 1rem. Appearance-choice titles use weight 700.
+Manrope carries headings and numeric emphasis; Be Vietnam Pro carries body copy and form labels. Amounts use tabular figures and wrap on narrow screens. The prominent daily amount uses clamp(2rem, 8vw, 2.625rem), weight 600 and line-height 1.15. Page titles grow from the frontmatter's mobile size to 1.75rem at the desktop breakpoint; section titles retain the recorded size. Labels and context use 0.875rem; ordinary entry text uses 1rem.
 
 ## Layout
 
-The app is mobile-first, capped at 30rem with fixed bottom navigation and safe-area padding. At 48rem it widens to 64rem and moves navigation into the header; content padding grows from 1.25rem to 2rem. Today uses a 1.2fr/1fr desktop grid, with the entry form beside the balance and transactions. Settings uses two desktop columns with appearance spanning both; choices split at 40rem. Panels use 1.25rem padding, growing to 1.5rem on desktop; recurring major gaps are 1.5rem.
+The app is mobile-first, capped at 30rem with fixed bottom navigation and safe-area padding. At 48rem it widens to 64rem and moves navigation into the header; content padding grows from 1.25rem to 2rem. Today uses a 1.2fr/1fr desktop grid, with the entry form beside the balance and transactions. Settings uses two desktop columns. Panels use 1.25rem padding, growing to 1.5rem on desktop; recurring major gaps are 1.5rem.
 
 Payables places the compact forecast beside the payment schedule from 48rem, stacking them on mobile. Its three view choices share the available width. Forecast breakdown and filters expand on demand; the amount after previous-cycle arrears stays visible whenever arrears exist. Payment details emphasize the earliest unpaid occurrence and disclose the remaining schedule. Primary payment actions use the shared button styles; adjustments are secondary disclosures.
 
@@ -204,48 +127,48 @@ Payables dialogs announce their heading and provide a return path for actions op
 
 ## Elevation & Depth
 
-Hiện tại uses flat surfaces and borders, with a separate dialog shadow. Nổi mềm uses paired diffuse shadows: raised panels at 8px offsets, controls at 4px offsets, inset fields at 4px offsets and pressed controls at 2px offsets. Highlight opacity is 85%; the shadow tint changes with each pastel palette. Dialogs use a larger paired shadow. Primary actions add a small inner highlight. Exact shadow strings are recorded in the sidecar.
-
-**The Shared Surface Rule.** Nổi mềm uses the same color for canvas and surfaces; paired shadows define depth, while selected tabs, navigation and radio choices stay inset.
+Cards are white on the gradient with a transparent one-pixel border (which forced-colors mode turns visible) and the soft shadow `--shadow-soft`. Dialogs use the larger `--shadow-dialog` over an ink scrim. Nothing else casts a shadow.
 
 ## Shapes
 
-Modern controls use the control radius (10px), panels the panel radius (16px), and segmented items the segment radius (8px). Nổi mềm controls and entries use soft-control (16px), panels soft-panel (24px), and segmented items soft-segment (12px). Appearance samples use sample (12px), and palette swatches are circles. Fields retain their visible one-pixel input boundary even when panels use transparent borders.
+Buttons, segmented controls and their items are pills (`--radius-pill`). Fields use the control radius (16px). Cards, panels and dialogs use the panel radius (24px). Swatches and icon wells are circles.
 
 ## Components
 
 ### Buttons
 
-Modern primary, secondary and danger buttons keep their ink, bordered surface and deficit treatments. Nổi mềm primary buttons use coral with dark text, raised control shadows and a light inner edge; secondary buttons use the shared surface. Primary hover is 90% coral plus white; secondary hover becomes pressed. Enabled active buttons move down one pixel and use the pressed inset shadow. Disabled buttons use opacity 0.5 and a not-allowed cursor. Focus is a two-pixel ink outline with three-pixel offset. Soft button transitions use 180ms shadow/background and 150ms opacity; reduced-motion removes these transitions.
+`ui-button` is the shared base: 3rem minimum height, pill radius, weight 600. Primary is ink on white text, hover mixes 15% white in. Secondary is a white pill with the line border; hover fills with canvas. Danger is deficit with white text. Disabled buttons use opacity 0.5 and a not-allowed cursor. shadcn `Button` variants map onto these classes.
 
 ### Cards / Containers
 
-Modern panels use a light surface and divider border. Nổi mềm panels use the canvas color with paired raised relief; transaction entries use the smaller raised-control shadow and radius. Financial figures retain green/red meaning. Desktop and mobile padding follow Layout.
+`Card.Root` and `rounded-panel` surfaces are white, 24px radius, soft shadow, 1.25rem padding growing to 1.5rem on desktop. A highlighted summary card may use `bg-lemon`; status summaries keep the surplus/deficit fills.
 
 ### Inputs / Fields
 
-Fields have a one-pixel active-theme input boundary, shared surface background, minimum height 3rem, and 0.75rem by 1rem padding. Nổi mềm adds the inset field shadow. Focus changes the boundary to ink and keeps the visible outline. Date wrappers receive their own focus outline. Placeholder and caret colors remain readable. Validation uses semantic deficit text and fill outside the field; no dedicated error-border token is introduced.
+`ui-input`: white, one-pixel input-line border, 16px radius, minimum height 3rem, 0.75rem by 1rem padding. Focus darkens the border to ink and shows the global outline. Date wrappers get their own outline. Validation uses deficit text outside the field.
 
 ### Navigation
 
-Mobile links show icons over labels and become horizontal on desktop. Modern current links use the surplus background. Nổi mềm links are raised at rest, with current links inset; the active icon uses dark coral ink. Hover retains the shared surface and readable ink. Focus remains visible.
+Mobile links show icons over labels in a bottom bar on the canvas colour; from the `lg` breakpoint they move into the header. The current link uses the surplus fill. Focus remains visible.
 
-### Segmented tabs and appearance choices
+### Segmented tabs
 
-Modern tabs retain their flat ink-filled selection. Nổi mềm segments have a pressed tray and selected items use the pressed inset shadow, shared surface and weight 600. Native radio appearance choices are raised at rest and inset when selected, with the input boundary color marking selection. Choice focus outlines the full label; native radios retain keyboard behavior. Style names are Hiện tại and Nổi mềm, independently of the cycling palette.
+`ui-segment` is a canvas-coloured pill tray; items are pills and the selected item is ink with white text.
 
-Forced-colors replaces material shadows with visible CanvasText or ButtonText borders and uses Highlight outlines for selected navigation, choices and tabs.
+### Focus and accessibility
+
+Every interactive element shows a two-pixel ink outline with three-pixel offset on `:focus-visible`. Buttons are at least 44px in both directions. Text contrast meets WCAG AA on surface, canvas and lemon.
 
 ## Do's and Don'ts
 
 ### Do:
 
-- Do preserve readable contrast and semantic surplus/deficit meaning in every palette.
-- Do show the style choice separately from the current cycle theme in Settings.
-- Do keep native field boundaries, visible focus and consistent navigation positions across styles.
+- Do add new colours as tokens in `src/app.css` and record them here.
+- Do keep amounts in tabular figures and semantic colours.
+- Do keep focus outlines and 44px touch targets.
 
 ### Don't:
 
-- Don't let material lighting reduce the contrast of amount text or chart data.
-- Don't change the spending calculation or transaction history when the theme changes.
-- Don't replace recessed selected controls with raised shadows in Nổi mềm.
+- Don't reintroduce per-user styles or per-cycle themes.
+- Don't use lemon for text or for anything that must read as status.
+- Don't add borders or heavy shadows to cards; depth comes from the soft shadow.

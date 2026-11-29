@@ -3,7 +3,7 @@
 export interface Profile {
 	id: string;
 	default_limit: number;
-	/** Chọn ngôn ngữ giao diện; bảng màu vẫn tự xoay theo chu kỳ. */
+	// shortcut: visual_style column is unused since the single-look redesign (#1); drop it and save_visual_style in a later migration.
 	visual_style?: 'modern' | 'skeuomorphic';
 	/** Ngày bắt đầu của vòng chi tiêu (1..31); 1 = mặc định (theo tháng dương lịch). */
 	day_start: number;

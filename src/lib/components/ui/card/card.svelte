@@ -15,7 +15,7 @@
 	bind:this={ref}
 	data-slot="card"
 	data-size={size}
-	class={cn("rounded-panel border border-line bg-white p-5 md:p-6", className)}
+	class={cn("rounded-panel border border-transparent bg-white p-5 shadow-soft md:p-6", className)}
 	{...restProps}
 >
 	{@render children?.()}
