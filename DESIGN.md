@@ -119,7 +119,7 @@ Manrope carries headings and numeric emphasis; Be Vietnam Pro carries body copy 
 
 ## Layout
 
-The app is mobile-first, capped at 30rem with fixed bottom navigation and safe-area padding. At 48rem it widens to 64rem and moves navigation into the header; content padding grows from 1.25rem to 2rem. Today uses a 1.2fr/1fr desktop grid, with the entry form beside the balance and transactions. Settings uses two desktop columns. Panels use 1.25rem padding, growing to 1.5rem on desktop; recurring major gaps are 1.5rem.
+The app is mobile-first, capped at 30rem with fixed bottom navigation and safe-area padding. At 48rem it widens to 72rem: a sticky 5.5rem icon rail on the left (logo, nav, account initial) and the content column beside it. Every page sits under a header with the greeting "Chào, <tên>!" (name from user metadata, else the email's local part, else "Chào bạn!") and the round `?` guide button. The main region is a plain slot; content padding grows from 1.25rem to 2rem. Today uses a 1.2fr/1fr desktop grid, with the entry form beside the balance and transactions. Settings uses two desktop columns. Panels use 1.25rem padding, growing to 1.5rem on desktop; recurring major gaps are 1.5rem.
 
 Payables places the compact forecast beside the payment schedule from 48rem, stacking them on mobile. Its three view choices share the available width. Forecast breakdown and filters expand on demand; the amount after previous-cycle arrears stays visible whenever arrears exist. Payment details emphasize the earliest unpaid occurrence and disclose the remaining schedule. Primary payment actions use the shared button styles; adjustments are secondary disclosures.
 
@@ -149,7 +149,7 @@ Buttons, segmented controls and their items are pills (`--radius-pill`). Fields 
 
 ### Navigation
 
-Mobile links show icons over labels in a bottom bar on the canvas colour; from the `lg` breakpoint they move into the header. The current link uses the surplus fill. Focus remains visible.
+Each link is a round white icon well with the soft shadow; the current link (`aria-current="page"`) is an ink circle with a white icon. On mobile the wells sit over short labels in a bottom bar on the canvas colour; from 48rem they stack in the left rail with visually hidden labels (and a `title` tooltip). The rail ends with a lemon circle holding the account initial. Focus remains visible.
 
 ### Segmented tabs
 

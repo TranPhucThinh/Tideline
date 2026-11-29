@@ -21,6 +21,21 @@
 		{ href: '/settings', label: 'Cài đặt', icon: 'settings' }
 	];
 
+	// Lời chào: tên từ user_metadata nếu có, không thì phần trước @ của email, cuối cùng là lời chào chung.
+	const user = $derived(
+		(data.session as { user?: { email?: string; user_metadata?: Record<string, unknown> } } | null | undefined)?.user
+	);
+	const displayName = $derived.by(() => {
+		const meta = user?.user_metadata ?? {};
+		const name = [meta.full_name, meta.name, meta.display_name].find(
+			(v): v is string => typeof v === 'string' && v.trim() !== ''
+		);
+		return name?.trim() ?? user?.email?.split('@')[0] ?? '';
+	});
+	const greeting = $derived(displayName ? `Chào, ${displayName}!` : 'Chào bạn!');
+	const accountLabel = $derived(user?.email ?? (displayName || 'Bạn'));
+	const initial = $derived((displayName || accountLabel).charAt(0).toUpperCase());
+
 	const guideSeen = $derived((data.guideSeen as boolean | undefined) ?? false);
 
 	onMount(() => {
@@ -82,42 +97,69 @@
 <!-- Portal dialogs into the app shell so they share its stacking context. -->
 <BitsConfig defaultPortalTo=".app-appearance">
 <div
-	class="app-appearance relative mx-auto min-h-dvh w-full max-w-[30rem] md:max-w-5xl"
+	class="app-appearance relative mx-auto min-h-dvh w-full max-w-[30rem] md:grid md:max-w-6xl md:grid-cols-[5.5rem_minmax(0,1fr)]"
 >
-	<header class="flex items-center justify-between gap-4 px-5 pt-4 md:border-b md:border-line md:px-8 md:py-6">
-		<span class="font-display text-lg font-semibold">Tideline</span>
-		<nav class="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)] lg:static lg:ml-auto lg:border-0 lg:bg-transparent lg:p-0" aria-label="Điều hướng chính">
-			<div class="mx-auto grid max-w-[30rem] grid-cols-5 gap-1 p-2 lg:flex lg:max-w-none lg:p-0">
-				{#each navItems as item (item.href)}
-					<a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined} class="flex flex-col items-center justify-center gap-1 rounded-control p-2 text-xs text-muted transition-colors aria-[current=page]:bg-surplus-bg aria-[current=page]:font-semibold aria-[current=page]:text-ink hover:not-aria-[current=page]:bg-surplus-bg hover:not-aria-[current=page]:text-ink lg:flex-row lg:gap-2 lg:p-3 lg:text-sm">
-						{@render NavGlyph({ name: item.icon, active: isActive(item.href) })}
-						{item.label}
+	<nav
+		class="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:items-center md:border-0 md:bg-transparent md:py-6 md:pb-6"
+		aria-label="Điều hướng chính"
+	>
+		<img src="/icon.svg" alt="Tideline" width="48" height="48" class="hidden size-12 md:block" />
+		<ul class="mx-auto grid max-w-[30rem] grid-cols-5 gap-1 p-2 md:my-auto md:flex md:flex-col md:gap-3 md:p-0">
+			{#each navItems as item (item.href)}
+				{@const active = isActive(item.href)}
+				<li>
+					<a
+						href={item.href}
+						aria-current={active ? 'page' : undefined}
+						title={item.label}
+						class="group flex min-h-11 flex-col items-center justify-center gap-1 rounded-control p-1 text-xs text-muted aria-[current=page]:font-semibold aria-[current=page]:text-ink md:p-0"
+					>
+						<span
+							class={[
+								'grid size-10 place-items-center rounded-pill shadow-soft transition-colors md:size-12',
+								active ? 'bg-ink text-white' : 'bg-white text-ink group-hover:bg-canvas'
+							]}
+						>
+							{@render NavGlyph(item.icon)}
+						</span>
+						<span class="md:sr-only">{item.label}</span>
 					</a>
-				{/each}
-			</div>
-		</nav>
-		<Button
-			variant="ghost"
-			size="icon"
-			onclick={() => {
-				persistOnClose = false;
-				helpOpen = true;
-			}}
-			aria-label="Mở hướng dẫn sử dụng"
-			disabled={saving}
-			class="app-help shrink-0 rounded-control border border-line bg-white font-semibold hover:bg-white hover:enabled:bg-surplus-bg"
-		>?</Button>
-	</header>
-	<main class="px-5 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:pt-8 lg:pb-12">
-		{@render children()}
-	</main>
+				</li>
+			{/each}
+		</ul>
+		<span
+			class="hidden size-12 place-items-center rounded-pill bg-lemon font-display text-lg font-semibold md:grid"
+			role="img"
+			aria-label={`Tài khoản: ${accountLabel}`}
+			title={accountLabel}
+		>{initial}</span>
+	</nav>
+	<div class="min-w-0">
+		<header class="flex items-center justify-between gap-4 px-5 pt-5 md:px-8 md:pt-8">
+			<p class="min-w-0 truncate font-display text-2xl font-semibold tracking-tight md:text-3xl">{greeting}</p>
+			<Button
+				variant="ghost"
+				size="icon"
+				onclick={() => {
+					persistOnClose = false;
+					helpOpen = true;
+				}}
+				aria-label="Mở hướng dẫn sử dụng"
+				disabled={saving}
+				class="app-help size-11 shrink-0 rounded-pill bg-white font-semibold shadow-soft hover:bg-white hover:enabled:bg-canvas"
+			>?</Button>
+		</header>
+		<main class="px-5 pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))] md:px-8 md:pt-8 md:pb-12">
+			{@render children()}
+		</main>
+	</div>
 	<StepGuide open={helpOpen} onclose={closeGuide} />
 </div>
 </BitsConfig>
 
-{#snippet NavGlyph(opts: { name: string; active: boolean })}
-	{@const { name, active } = opts}
+{#snippet NavGlyph(name: string)}
 	<svg
+		aria-hidden="true"
 		width="22"
 		height="22"
 		viewBox="0 0 24 24"
@@ -126,7 +168,6 @@
 		stroke-width="2"
 		stroke-linecap="round"
 		stroke-linejoin="round"
-		class={active ? 'text-ink' : 'text-muted'}
 	>
 		{#if name === 'today'}
 			<circle cx="12" cy="12" r="9" />
