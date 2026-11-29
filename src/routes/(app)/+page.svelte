@@ -22,6 +22,11 @@
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 	import * as ToggleGroup from '$lib/components/ui/toggle-group';
+	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
+	import ArrowDownLeft from '@lucide/svelte/icons/arrow-down-left';
+	import CalendarClock from '@lucide/svelte/icons/calendar-clock';
+	import Target from '@lucide/svelte/icons/target';
+	import Lightbulb from '@lucide/svelte/icons/lightbulb';
 
 	let { data } = $props();
 
@@ -96,6 +101,17 @@
 	const spentToday = $derived(todayRow?.spent ?? 0);
 	const incomeToday = $derived(todayRow?.income ?? 0);
 	const isSurplus = $derived(balance >= 0);
+	// Chênh lệch trong ngày (thu − chi) cho dòng dưới số dư.
+	const netToday = $derived(incomeToday - spentToday);
+
+	// Thao tác nhanh: chọn loại khoản rồi đưa người dùng tới form "Thêm khoản".
+	function openEntryForm(type: EntryType) {
+		entryType = type;
+		const amount = document.getElementById('amount');
+		const target = amount?.closest('form') ?? amount;
+		target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		amount?.focus({ preventScroll: true });
+	}
 
 	// Gợi ý chi/ngày cho phần còn lại của vòng (từ mai), dựa trên số dư hiện tại
 	// và hạn mức mặc định của các ngày còn lại. Xem `$lib/advice.ts`.
@@ -309,50 +325,61 @@
 	<title>Hôm nay — chi tiêu & thu</title>
 </svelte:head>
 
-<p class="page-context mb-4">Vòng {boundLabel}</p>
-
 <div class="grid gap-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:items-start">
 
-<!-- Hero -->
-<Card.Root
-	class="balance-surface md:col-start-1 md:row-start-1 border-0 px-5 py-6 {isSurplus ? 'bg-surplus-bg' : 'bg-deficit-bg'}"
-	aria-live="polite"
->
-	<p class="text-sm font-medium {isSurplus ? 'text-surplus' : 'text-deficit'}">
-		{isSurplus ? 'Còn lại hôm nay' : 'Đã vượt hạn mức'}
-	</p>
-	<p
-		class="money mt-2 text-[clamp(2rem,8vw,2.625rem)] font-semibold leading-[1.15] tracking-[-0.025em] [overflow-wrap:anywhere] {isSurplus ? 'text-surplus' : 'text-deficit'}"
-	>
-		{formatMoney(Math.abs(balance))}
-	</p>
-
-	{#if !isSurplus}
-		<p class="mt-2 text-sm {isSurplus ? '' : 'text-deficit'}">
-			Vượt {formatMoney(Math.abs(balance))} so với hạn mức hôm nay
-		</p>
-	{/if}
-
-	<div
-		class="grid grid-cols-2 gap-4 mt-5 border-t pt-4 text-sm {isSurplus ? 'border-surplus/20 text-surplus' : 'border-deficit/25 text-deficit'}"
-	>
-		<span>
-			Hạn mức
-			<span class="money mt-1 block font-semibold [overflow-wrap:anywhere]">{formatMoney(limitToday)}</span>
-		</span>
-		<span>
-			Đã chi
-			<span class="money mt-1 block font-semibold [overflow-wrap:anywhere]">{formatMoney(spentToday)}</span>
-		</span>
-	</div>
-
-	{#if incomeToday > 0}
-		<div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-surplus/20 pt-3 text-sm text-surplus">
-			<span>Thu hôm nay</span>
-			<span class="font-display font-semibold tabular-nums">+{formatMoney(incomeToday)}</span>
+<!-- Hero: card số dư + thao tác nhanh + 3 ô chỉ số -->
+<div class="grid min-w-0 gap-4 md:col-start-1 md:row-start-1">
+	<Card.Root class="p-2 md:p-2">
+		<div class="rounded-[1.125rem] bg-lemon px-5 py-6 text-center" aria-live="polite">
+			<p class="text-sm font-semibold">Vòng {boundLabel}</p>
+			<p class="mt-1 text-sm font-medium {isSurplus ? 'text-ink' : 'text-deficit'}">
+				{isSurplus ? 'Còn lại hôm nay' : 'Đã vượt hạn mức'}
+			</p>
+			<p
+				class="money mt-2 text-[clamp(2.25rem,10vw,3rem)] font-semibold leading-[1.1] tracking-[-0.03em] [overflow-wrap:anywhere] {isSurplus ? 'text-ink' : 'text-deficit'}"
+			>
+				{formatMoney(Math.abs(balance))}
+			</p>
+			<p class="money mt-2 text-sm font-semibold {netToday > 0 ? 'text-surplus' : netToday < 0 ? 'text-deficit' : 'text-muted'}">
+				{netToday > 0 ? '+' : netToday < 0 ? '−' : ''}{formatMoney(Math.abs(netToday))}
+				<span class="font-sans font-medium">hôm nay</span>
+			</p>
 		</div>
-	{/if}
-</Card.Root>
+
+		<div class="grid grid-cols-3 pt-2" role="group" aria-label="Thao tác nhanh">
+			<button type="button" class="quick-action" onclick={() => openEntryForm('expense')}>
+				<ArrowUpRight size={20} aria-hidden="true" />
+				Thêm chi
+			</button>
+			<button type="button" class="quick-action" onclick={() => openEntryForm('income')}>
+				<ArrowDownLeft size={20} aria-hidden="true" />
+				Thêm thu
+			</button>
+			<a href="/payables" class="quick-action">
+				<CalendarClock size={20} aria-hidden="true" />
+				Phải trả
+			</a>
+		</div>
+	</Card.Root>
+
+	<ul class="grid grid-cols-3 gap-2 sm:gap-3" aria-label="Chỉ số hôm nay">
+		<li class="stat-tile">
+			<span class="stat-icon bg-canvas"><Target size={18} aria-hidden="true" /></span>
+			<span class="stat-label">Hạn mức</span>
+			<span class="stat-value money">{formatMoney(limitToday)}</span>
+		</li>
+		<li class="stat-tile">
+			<span class="stat-icon bg-deficit-bg text-deficit"><ArrowUpRight size={18} aria-hidden="true" /></span>
+			<span class="stat-label">Đã chi</span>
+			<span class="stat-value money">{formatMoney(spentToday)}</span>
+		</li>
+		<li class="stat-tile">
+			<span class="stat-icon bg-surplus-bg text-surplus"><ArrowDownLeft size={18} aria-hidden="true" /></span>
+			<span class="stat-label">Thu hôm nay</span>
+			<span class="stat-value money {incomeToday > 0 ? 'text-surplus' : ''}">{incomeToday > 0 ? '+' : ''}{formatMoney(incomeToday)}</span>
+		</li>
+	</ul>
+</div>
 
 <!-- Gợi ý chi tiêu cho phần còn lại của vòng -->
 {#if advice}
@@ -363,7 +390,8 @@
 		aria-live="polite"
 	>
 		<div class="flex flex-wrap items-start justify-between gap-3">
-			<div class="min-w-0">
+			<span class="stat-icon bg-lemon"><Lightbulb size={18} aria-hidden="true" /></span>
+			<div class="min-w-0 flex-1">
 				<h2 id="advice-title" class="section-title">Gợi ý chi tiêu</h2>
 				<p class="mt-1 text-sm text-muted">
 					{#if advice.days > 0}
@@ -413,7 +441,7 @@
 			</p>
 		{/if}
 
-		<p class="mt-3 border-t border-line pt-3 text-xs leading-relaxed text-muted">
+		<p class="mt-4 rounded-control bg-canvas px-3 py-2 text-xs leading-relaxed text-muted">
 			Tính từ số dư hiện tại và hạn mức mặc định của các ngày còn lại; chưa gồm khoản phải trả. Gợi ý được làm tròn xuống để an toàn.
 		</p>
 	</Card.Root>
