@@ -1,3 +1,13 @@
+<script module lang="ts">
+	import type { ChartType, TooltipPositionerFunction } from 'chart.js';
+
+	declare module 'chart.js' {
+		interface TooltipPositionerMap {
+			dotTop: TooltipPositionerFunction<ChartType>;
+		}
+	}
+</script>
+
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -12,8 +22,9 @@
 	import { formatMoney, formatSignedMoney } from '$lib/money';
 	import { createLimitLookups } from '$lib/settings';
 	import type { LimitSetting } from '$lib/types';
-	import Chart from 'chart.js/auto';
+	import Chart, { Tooltip } from 'chart.js/auto';
 	import LedgerTable from '$lib/LedgerTable.svelte';
+	import { dotColumn } from '$lib/dot-columns';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import * as Tabs from '$lib/components/ui/tabs';
@@ -170,9 +181,18 @@
 		});
 	}
 
-	// ---- Chart.js ----
+	// ---- Chart.js: cột chấm ("Total Rate") ----
+	const DOT_PITCH = 6; // khoảng cách giữa tâm hai chấm (px)
+	const DOT_RADIUS = 2;
+
+	// Tooltip luôn nằm phía trên đầu trên của cột (kể cả cột âm), trong phần đệm trên của chart.
+	Tooltip.positioners.dotTop = (items) => {
+		const bar = items[0]?.element as unknown as { x: number; y: number; base: number } | undefined;
+		return bar ? { x: bar.x, y: Math.min(bar.y, bar.base) - 12 } : false;
+	};
+
 	let canvas: HTMLCanvasElement | undefined = $state();
-	let chart: Chart | null = null;
+	let chart: Chart<'bar'> | null = null;
 
 	$effect(() => {
 		if (view !== 'chart' || !canvas) return;
@@ -181,16 +201,72 @@
 		const values = metric === 'balance' ? balance : spent;
 
 		const theme = getComputedStyle(document.documentElement);
-		const ink = theme.getPropertyValue('--color-ink').trim();
-		const surplus = theme.getPropertyValue('--color-surplus').trim();
-		const deficit = theme.getPropertyValue('--color-deficit').trim();
-		const muted = theme.getPropertyValue('--color-muted').trim();
-		const line = theme.getPropertyValue('--color-line').trim();
-		const chartFont = { family: theme.getPropertyValue('--font-sans').trim(), size: 12 };
+		const token = (name: string) => theme.getPropertyValue(name).trim();
+		const ink = token('--color-ink');
+		const muted = token('--color-muted');
+		const lemon = token('--color-lemon');
+		const deficit = token('--color-deficit');
+		const line = token('--color-line');
+		const chartFont = { family: token('--font-sans'), size: 12 };
+
+		// Cột đang chọn: mặc định cột cuối, đổi theo hover/chạm. Không phải $state để
+		// việc chọn không dựng lại chart.
+		let selected = values.length - 1;
+		const selectAt = (c: Chart<'bar'>, index: number) => {
+			selected = index;
+			const bar = c.getDatasetMeta(0).data[index];
+			if (!bar) return;
+			const active = [{ datasetIndex: 0, index }];
+			c.setActiveElements(active);
+			c.tooltip?.setActiveElements(active, { x: bar.x, y: bar.y });
+		};
+
+		const dotPlugin = {
+			id: 'dotColumns',
+			afterDatasetsDraw(c: Chart<'bar'>) {
+				const { ctx } = c;
+				const bars = c.getDatasetMeta(0).data;
+				ctx.save();
+				bars.forEach((el, i) => {
+					const { x, y, base, width } = el.getProps(['x', 'y', 'base', 'width'], true) as {
+						x: number;
+						y: number;
+						base: number;
+						width: number;
+					};
+					const isSelected = i === selected;
+					ctx.fillStyle = isSelected ? lemon : metric === 'balance' && values[i] < 0 ? deficit : muted;
+					ctx.beginPath();
+					for (const d of dotColumn(x, y, base, width, DOT_PITCH)) {
+						ctx.moveTo(d.x + DOT_RADIUS, d.y);
+						ctx.arc(d.x, d.y, DOT_RADIUS, 0, Math.PI * 2);
+					}
+					ctx.fill();
+					if (isSelected) {
+						// Điểm tròn ở đỉnh cột đang chọn, viền mực để nổi trên nền trắng.
+						ctx.beginPath();
+						ctx.arc(x, y, 6, 0, Math.PI * 2);
+						ctx.fillStyle = lemon;
+						ctx.fill();
+						ctx.lineWidth = 2;
+						ctx.strokeStyle = ink;
+						ctx.stroke();
+					}
+				});
+				ctx.restore();
+			},
+			afterEvent(c: Chart<'bar'>, args: { event: { type: string }; changed?: boolean }) {
+				// Rời chuột: giữ tooltip ở cột đang chọn thay vì ẩn đi.
+				if (args.event.type === 'mouseout') {
+					selectAt(c, selected);
+					args.changed = true;
+				}
+			}
+		};
 
 		if (chart) chart.destroy();
 
-		chart = new Chart(canvas, {
+		chart = new Chart<'bar'>(canvas, {
 			type: 'bar',
 			data: {
 				labels,
@@ -198,47 +274,78 @@
 					{
 						label: metric === 'balance' ? 'Số dư (đ)' : 'Đã chi (đ)',
 						data: values,
-						backgroundColor: (context) => {
-							if (metric !== 'balance') return ink;
-							const v = context.raw as number;
-							return v < 0 ? deficit : v > 0 ? surplus : line;
-						},
-						borderRadius: 4
+						// Cột thật để trong suốt, plugin vẽ chấm thay vào.
+						backgroundColor: 'transparent',
+						hoverBackgroundColor: 'transparent',
+						borderWidth: 0,
+						categoryPercentage: 0.9,
+						barPercentage: 0.9,
+						maxBarThickness: 32
 					}
 				]
 			},
+			plugins: [dotPlugin],
 			options: {
 				responsive: true,
 				maintainAspectRatio: false,
+				animation: false,
+				layout: { padding: { top: 72 } },
+				interaction: { mode: 'index', intersect: false },
+				onHover: (_e, elements, c) => {
+					if (elements[0] && elements[0].index !== selected) selected = elements[0].index;
+					c.canvas.style.cursor = elements.length ? 'pointer' : 'default';
+				},
 				plugins: {
 					legend: { display: false },
 					tooltip: {
-						backgroundColor: ink,
+						backgroundColor: lemon,
+						titleColor: ink,
+						bodyColor: ink,
+						titleFont: { ...chartFont, family: token('--font-display'), size: 16, weight: 'bold' },
 						bodyFont: chartFont,
-						titleFont: chartFont,
+						padding: 12,
+						cornerRadius: 12,
+						caretSize: 0,
+						displayColors: false,
+						yAlign: 'bottom',
+						position: 'dotTop',
 						callbacks: {
 							title: (items) => {
-								const i = items[0]?.dataIndex;
-								return dateLabels[i] ? fmt(dateLabels[i]) : '';
+								const v = items[0]?.raw as number;
+								return metric === 'balance' ? formatSignedMoney(v) : formatMoney(v);
 							},
 							label: (ctx) => {
-								const v = ctx.raw as number;
-								return formatSignedMoney(v);
+								const i = ctx.dataIndex;
+								const name = metric === 'balance' ? 'Số dư' : 'Đã chi';
+								return dateLabels[i] ? `${name} · ${labels[i]} · ${fmt(dateLabels[i])}` : name;
 							}
 						}
 					}
 				},
 				scales: {
-					x: { ticks: { font: chartFont, color: muted }, grid: { display: false } },
+					x: {
+						border: { display: false },
+						grid: { display: false },
+						ticks: { font: chartFont, color: muted, maxRotation: 0, autoSkipPadding: 12 }
+					},
 					y: {
-						grid: { color: line },
-						ticks: { font: chartFont, color: muted, callback: (value) => formatMoney(Number(value)) }
+						border: { display: false },
+						ticks: { display: false },
+						// Chỉ giữ đường 0 để phân biệt số dư âm/dương.
+						grid: { color: (ctx) => (ctx.tick.value === 0 ? line : 'transparent') }
 					}
 				}
 			}
 		});
 
+		const c = chart;
+		const frame = requestAnimationFrame(() => {
+			selectAt(c, selected);
+			c.update('none');
+		});
+
 		return () => {
+			cancelAnimationFrame(frame);
 			if (chart) {
 				chart.destroy();
 				chart = null;
@@ -322,39 +429,40 @@
 </Tabs.Content>
 <Tabs.Content value="chart">
 	<Card.Root>
-		<div class="mb-3">
-			<div class="flex flex-wrap items-center justify-between gap-3">
+		<div class="mb-4 space-y-3">
+			<div class="flex items-center justify-between gap-3">
 				<h2 class="section-title">
 					Biểu đồ {granularity === 'day' ? 'hàng ngày' : granularity === 'week' ? 'theo tuần' : 'theo tháng'}
 				</h2>
-				<ToggleGroup.Root
-					type="single"
-					bind:value={() => chartMetric, (v) => v && (chartMetric = v as typeof chartMetric)}
-					aria-label="Chỉ số biểu đồ"
-					class="ui-segment grid-cols-2"
+				<!-- Bộ chọn mức gom (ngày / tuần / tháng) -->
+				<select
+					aria-label="Mức gom"
+					bind:value={granularity}
+					class="ui-input min-h-11 shrink-0 border px-3 py-2 text-sm text-muted"
 				>
-					{#each chartMetrics as m}
-						<ToggleGroup.Item value={m.id}>
-							{m.label}
-						</ToggleGroup.Item>
+					{#each granularities as g}
+						<option value={g.id}>{g.label}</option>
 					{/each}
-				</ToggleGroup.Root>
+				</select>
 			</div>
-			<!-- Bộ chọn mức gom (ngày / tuần / tháng) -->
 			<ToggleGroup.Root
 				type="single"
-				bind:value={() => granularity, (v) => v && (granularity = v as Granularity)}
-				aria-label="Mức gom"
-				class="ui-segment mt-4 grid-cols-3"
+				bind:value={() => chartMetric, (v) => v && (chartMetric = v as typeof chartMetric)}
+				aria-label="Chỉ số biểu đồ"
+				class="ui-segment max-w-xs grid-cols-2"
 			>
-				{#each granularities as g}
-					<ToggleGroup.Item value={g.id}>
-						{g.label}
+				{#each chartMetrics as m}
+					<ToggleGroup.Item value={m.id}>
+						{m.label}
 					</ToggleGroup.Item>
 				{/each}
 			</ToggleGroup.Root>
 		</div>
-		<div class="relative h-72">
+		<div
+			class="relative h-80"
+			role="img"
+			aria-label="Biểu đồ cột chấm {chartMetric === 'balance' ? 'số dư' : 'đã chi'}. Số liệu chi tiết ở tab Danh sách."
+		>
 			<canvas bind:this={canvas}></canvas>
 		</div>
 	</Card.Root>
@@ -375,3 +483,4 @@
 		<dd class="money min-w-0 text-right font-semibold [overflow-wrap:anywhere] {accent === 'surplus' ? 'text-surplus' : accent === 'deficit' ? 'text-deficit' : 'text-ink'}">{value}</dd>
 	</div>
 {/snippet}
+
