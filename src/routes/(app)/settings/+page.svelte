@@ -193,7 +193,7 @@
 	<button
 		onclick={logout}
 		disabled={loggingOut}
-		class="ui-button ui-button-secondary w-full text-deficit"
+		class="ui-button ui-button-secondary w-full !text-deficit"
 	>
 		{#if loggingOut}
 			<Spinner color="deficit" />
