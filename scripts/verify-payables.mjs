@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { salaryCycle, monthlyDate, occurrences, summarize, statusOf, simulateSavings, validateItem } from '../src/lib/payables/domain.ts';
+import { salaryCycle, monthlyDate, occurrences, summarize, statusOf, simulateSavings, validateItem, dueNowCount } from '../src/lib/payables/domain.ts';
 
 const settings = [{ effective_from: '2000-01-01', day_start: 25, default_income: 15000000 }];
 const item = { id: 'a', name: 'Trả góp', provider: '', note: '', kind: 'installment', amount: 2200000, first_due: '2026-10-31', count: 6, estimated: false, stop_from: null };
@@ -116,4 +116,17 @@ test('removed one-offs stay absent and subscription removals leave future pricin
   assert.deepEqual(occurrences([{ ...item, kind: 'once', count: null }], [], removed, '2027-03-31'), []);
   const rows = occurrences([{ ...item, kind: 'subscription', count: null }], [{ item_id: 'a', from_sequence: 0, amount: 2500000 }], removed, '2026-12-31');
   assert.deepEqual(rows.map(r => [r.sequence, r.amount]), [[1, 2500000], [2, 2500000]]);
+});
+
+test('Today badge counts unpaid occurrences due today or earlier, across cycles', () => {
+  const rows = [
+    { due: '2026-11-05', paid_on: null },          // overdue from last cycle
+    { due: '2026-12-05', paid_on: null },          // overdue
+    { due: '2026-12-06', paid_on: null },          // due today
+    { due: '2026-12-04', paid_on: '2026-12-04' },  // paid
+    { due: '2026-12-03', paid_on: '2026-12-10' },  // paid later than today: still unpaid now
+    { due: '2026-12-07', paid_on: null }           // upcoming
+  ];
+  assert.equal(dueNowCount(rows, '2026-12-06'), 4);
+  assert.equal(dueNowCount([], '2026-12-06'), 0);
 });
