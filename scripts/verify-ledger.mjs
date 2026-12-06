@@ -1,6 +1,7 @@
 import { computeMonthLedger, addMonths, monthIsAfter, monthKeyToString, parseMonthKey } from '../src/lib/ledger.ts';
 import { formatMoney, formatSignedMoney, parseMoneyInput, pressAmountKey } from '../src/lib/money.ts';
 import { createLimitLookups } from '../src/lib/settings.ts';
+import { recentNotes } from '../src/lib/notes.ts';
 
 // ---- Ví dụ spec mục 3 ----
 const spentByDate = { '2023-02-01': 90000, '2023-02-02': 160000, '2023-02-03': 30000 };
@@ -74,6 +75,23 @@ for (const [name, ok] of [
 ]) {
   if (!ok) fail++;
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name}`);
+}
+
+// ---- Chip ghi chú hay dùng ----
+{
+  const at = (h) => `2026-12-0${h}T08:00:00Z`;
+  const items = [
+    { note: 'Cà phê', created_at: at(1) }, { note: ' cà phê ', created_at: at(3) }, { note: 'Ăn trưa', created_at: at(2) },
+    { note: 'Gửi xe', created_at: at(4) }, { note: null, created_at: at(5) }, { note: '  ', created_at: at(5) }
+  ];
+  for (const [name, ok] of [
+    ['notes: dùng nhiều nhất lên đầu, gộp hoa/thường và khoảng trắng', JSON.stringify(recentNotes(items)) === JSON.stringify(['cà phê', 'Gửi xe', 'Ăn trưa'])],
+    ['notes: giới hạn số chip', recentNotes(items, 1).length === 1],
+    ['notes: không có ghi chú thì rỗng', recentNotes([{ note: null, created_at: at(1) }]).length === 0]
+  ]) {
+    if (!ok) fail++;
+    console.log(`${ok ? 'PASS' : 'FAIL'} ${name}`);
+  }
 }
 
 // ---- NON-RETROACTIVE: đổi default_limit giữa tháng ----

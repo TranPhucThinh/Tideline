@@ -6,6 +6,7 @@
 	import { createLimitLookups } from '$lib/settings';
 	import type { LimitSetting } from '$lib/types';
 	import { formatMoney, parseMoneyInput, pressAmountKey } from '$lib/money';
+	import { recentNotes } from '$lib/notes';
 	import { computeSpendingAdvice } from '$lib/advice';
 	import DotChart from '$lib/DotChart.svelte';
 	import PageHeader from '$lib/PageHeader.svelte';
@@ -49,6 +50,7 @@
 	// Chữ số của số tiền đang nhập qua numpad (không có dấu chấm).
 	let amountDigits = $state('');
 	let noteInput = $state('');
+	const noteChips = $derived(recentNotes(entryType === 'expense' ? cycleExpenses : cycleIncomes));
 	let dateInput = $state(todayKey());
 	let submitting = $state(false);
 	let formError = $state('');
@@ -438,8 +440,14 @@
 					Thu
 				</button>
 				<a href="/payables" class="action-btn border-l border-line">
-					<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="3" /><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4" /></svg>
+					<span class="relative">
+						<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="3" /><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4" /></svg>
+						{#await data.payablesDue then due}
+							{#if due}<span aria-hidden="true" class="absolute -top-1.5 left-[1.125rem] min-w-5 rounded-full bg-deficit px-1.5 text-center text-xs leading-5 font-semibold text-white">{due > 9 ? '9+' : due}</span>{/if}
+						{/await}
+					</span>
 					Phải trả
+					{#await data.payablesDue then due}{#if due}<span class="sr-only">, {due} khoản quá hạn hoặc đến hạn hôm nay</span>{/if}{/await}
 				</a>
 			</div>
 		</section>
@@ -486,6 +494,7 @@
 {#if sheetOpen}
 	<div class="fixed inset-0 z-30 bg-ink/40 backdrop-blur-[2px] lg:hidden" aria-hidden="true" onclick={closeSheet}></div>
 {/if}
+<!-- *:shrink-0: on short phones the height-capped sheet scrolls instead of squashing its rows. -->
 <form
 	id="entry-panel"
 	bind:this={panelEl}
@@ -494,7 +503,7 @@
 	role={isDesktop ? undefined : 'dialog'}
 	aria-modal={isDesktop ? undefined : true}
 	aria-label="Thêm khoản"
-	class="entry-panel fixed inset-x-0 bottom-0 z-40 flex max-h-[92dvh] flex-col gap-4 overflow-y-auto rounded-t-[1.75rem] bg-white px-5 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-12px_40px_rgb(20_40_30/18%)] transition-transform duration-200 lg:inset-y-0 lg:right-0 lg:left-auto lg:z-10 lg:max-h-none lg:w-[25rem] lg:translate-y-0 lg:gap-5 lg:rounded-none lg:px-8 lg:py-7 lg:shadow-none xl:w-[27.5rem] xl:px-10 xl:py-8 {sheetOpen ? 'translate-y-0' : 'translate-y-[105%]'}"
+	class="entry-panel fixed inset-x-0 bottom-0 z-40 flex max-h-[92dvh] flex-col gap-4 overflow-y-auto *:shrink-0 rounded-t-[1.75rem] bg-white px-5 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-12px_40px_rgb(20_40_30/18%)] transition-transform duration-200 lg:inset-y-0 lg:right-0 lg:left-auto lg:z-10 lg:max-h-none lg:w-[25rem] lg:translate-y-0 lg:gap-5 lg:rounded-none lg:px-8 lg:py-7 lg:shadow-none xl:w-[27.5rem] xl:px-10 xl:py-8 {sheetOpen ? 'translate-y-0' : 'translate-y-[105%]'}"
 >
 	<div class="flex items-center justify-between lg:justify-center">
 		<div class="ui-segment grid-cols-2" role="group" aria-label="Loại khoản">
@@ -561,6 +570,20 @@
 			class="min-w-0 flex-1 bg-transparent text-base outline-none focus-visible:outline-none"
 		/>
 	</label>
+
+	{#if noteChips.length}
+		<!-- Fade the right edge so a clipped chip reads as "scroll for more". -->
+		<div class="-mt-1 flex gap-2 overflow-x-auto pr-6 pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none]" role="group" aria-label="Ghi chú hay dùng">
+			{#each noteChips as chip (chip)}
+				<button
+					type="button"
+					aria-pressed={noteInput.trim() === chip}
+					onclick={() => (noteInput = noteInput.trim() === chip ? '' : chip)}
+					class="min-h-9 shrink-0 rounded-full bg-canvas px-3.5 text-sm whitespace-nowrap text-ink hover:bg-[#e8eeec] aria-pressed:bg-ink aria-pressed:text-white"
+				>{chip}</button>
+			{/each}
+		</div>
+	{/if}
 
 	<div class="grid grid-cols-3 gap-2.5" role="group" aria-label="Bàn phím số">
 		{#each ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0'] as key (key)}

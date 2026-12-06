@@ -80,6 +80,9 @@ export function statusOf(row: Pick<Occurrence, 'due' | 'paid_on'>, today: string
 	if (row.due === today) return 'today';
 	return row.due <= shiftDate(today, 7) ? 'soon' : 'pending';
 }
+/** Unpaid occurrences due today or earlier (any cycle): what the Today badge counts. */
+export const dueNowCount = (rows: Pick<Occurrence, 'due' | 'paid_on'>[], today: string): number =>
+	rows.filter(r => r.due <= today && statusOf(r, today) !== 'paid').length;
 export function simulateSavings(rows: Occurrence[], cycle: Pick<SalaryCycle, 'start' | 'end'>, selected: string[]): number {
 	return rows.filter(r => r.kind === 'subscription' && selected.includes(r.item_id) && !r.paid_on && r.due >= cycle.start && r.due <= cycle.end).reduce((sum, r) => sum + r.amount, 0);
 }

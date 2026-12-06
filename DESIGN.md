@@ -133,7 +133,7 @@ Full-bleed, no outer frame.
 - **≥ 96rem (Today):** content splits into two columns.
 - **< 64rem:** fixed bottom navigation with safe-area padding; the help button floats top-right (page headers reserve its space); Today's entry panel becomes a bottom sheet opened by the Chi/Thu buttons.
 
-Every app page starts with `PageHeader` (title, context line, optional tools). History, Stats and Payables put the black `CycleSwitcher` pill in the header tools. Settings uses two cards side by side on desktop. Auth and setup pages are a centered white card with no rail.
+Every app page starts with `PageHeader` (title, context line, optional tools). History, Stats and Payables put the black `CycleSwitcher` pill in the header tools. Settings puts its two cards side by side from 48rem and stacks them on phones. Auth and setup pages are a centered white card with no rail.
 
 Payables keeps its structure: forecast beside the schedule from 48rem, three views in a segment, forecast details and filters on demand, payment adjustments as secondary disclosures. Its dialogs keep drafts while the page is open.
 
