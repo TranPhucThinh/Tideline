@@ -1,5 +1,5 @@
 import { computeMonthLedger, addMonths, monthIsAfter, monthKeyToString, parseMonthKey } from '../src/lib/ledger.ts';
-import { formatMoney, formatSignedMoney, parseMoneyInput } from '../src/lib/money.ts';
+import { formatMoney, formatSignedMoney, parseMoneyInput, pressAmountKey } from '../src/lib/money.ts';
 import { createLimitLookups } from '../src/lib/settings.ts';
 
 // ---- Ví dụ spec mục 3 ----
@@ -63,6 +63,18 @@ console.log(`${okP0 ? 'PASS' : 'FAIL'} parseMoneyInput chặn 0/âm`);
 const pNeg = parseMoneyInput('-5'); const okNeg = pNeg === null;
 if (!okNeg) fail++;
 console.log(`${okNeg ? 'PASS' : 'FAIL'} parseMoneyInput chặn âm`);
+
+// ---- Numpad nhập số tiền ----
+for (const [name, ok] of [
+  ['numpad: 5 rồi 000 thành 5000', pressAmountKey(pressAmountKey('', '5'), '000') === '5000'],
+  ['numpad: bỏ số 0 ở đầu', pressAmountKey('', '000') === '' && pressAmountKey('', '0') === ''],
+  ['numpad: xoá một chữ số', pressAmountKey('1250', 'back') === '125' && pressAmountKey('', 'back') === ''],
+  ['numpad: chặn quá 12 chữ số', pressAmountKey('123456789012', '3') === '123456789012' && pressAmountKey('1234567890', '000') === '1234567890'],
+  ['numpad: bỏ qua phím lạ', pressAmountKey('12', 'x') === '12' && pressAmountKey('12', '00') === '12']
+]) {
+  if (!ok) fail++;
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${name}`);
+}
 
 // ---- NON-RETROACTIVE: đổi default_limit giữa tháng ----
 // default 100k từ đầu tháng 2; đổi lên 150k có hiệu lực từ 2023-02-05.

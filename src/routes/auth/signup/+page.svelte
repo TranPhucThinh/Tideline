@@ -61,19 +61,21 @@
 </svelte:head>
 
 <div class="auth-layout">
-	<div class="mb-8">
+<div class="ui-card p-6 sm:p-8">
+	<img src="/icon.svg" alt="" width="48" height="48" class="mb-6" />
+	<div class="mb-6">
 		<h1 class="page-title">Tạo tài khoản</h1>
 		<p class="mt-1 text-sm text-muted">Bắt đầu kiểm soát chi tiêu hằng ngày ngay hôm nay.</p>
 	</div>
 
 	{#if !isSupabaseConfigured()}
-		<div class="rounded-xl bg-deficit-bg px-4 py-3 text-sm text-deficit">
+		<div class="rounded-control bg-deficit-bg px-4 py-3 text-sm text-deficit">
 			Chưa cấu hình Supabase. Xem hướng dẫn tại trang <a href="/setup" class="underline">thiết lập</a>.
 		</div>
 	{/if}
 
 	{#if error}
-		<p role="status" class="mt-3 rounded-xl px-4 py-3 text-sm {confirmationSent ? 'bg-surplus-bg text-surplus' : 'bg-deficit-bg text-deficit'}">{error}</p>
+		<p role="status" class="mt-3 rounded-control px-4 py-3 text-sm {confirmationSent ? 'bg-surplus-bg text-surplus' : 'bg-deficit-bg text-deficit'}">{error}</p>
 	{/if}
 
 	<form onsubmit={signUp} class="mt-4 space-y-4">
@@ -85,7 +87,7 @@
 				required
 				bind:value={email}
 				autocomplete="email"
-				class="mt-1 w-full border px-4 py-3 text-base ui-input"
+				class="mt-1 w-full px-4 py-3 text-base ui-input"
 			/>
 		</div>
 		<div>
@@ -97,7 +99,7 @@
 				minlength="6"
 				bind:value={password}
 				autocomplete="new-password"
-				class="mt-1 w-full border px-4 py-3 text-base ui-input"
+				class="mt-1 w-full px-4 py-3 text-base ui-input"
 			/>
 		</div>
 		<div>
@@ -109,7 +111,7 @@
 				minlength="6"
 				bind:value={confirm}
 				autocomplete="new-password"
-				class="mt-1 w-full border px-4 py-3 text-base ui-input"
+				class="mt-1 w-full px-4 py-3 text-base ui-input"
 			/>
 		</div>
 		<button
@@ -130,4 +132,5 @@
 		Đã có tài khoản?
 		<a href="/auth/login" class="font-medium text-ink underline">Đăng nhập</a>
 	</p>
+</div>
 </div>

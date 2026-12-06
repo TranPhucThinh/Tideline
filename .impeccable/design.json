@@ -1,1046 +1,428 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-09T07:50:28.260Z",
+  "generatedAt": "2026-12-06T04:18:40.395159Z",
   "title": "Design System: Tideline",
   "extensions": {
     "colorMeta": {
-      "tide-canvas": {
+      "gradient-start": {
         "role": "neutral",
-        "displayName": "tide canvas",
+        "displayName": "Mint gradient start",
+        "canonical": "oklch(0.9177 0.02657 179.02)",
         "tonalRamp": [
-          "oklch(0.1500 0.00587 239.82)",
-          "oklch(0.2643 0.00587 239.82)",
-          "oklch(0.3786 0.00587 239.82)",
-          "oklch(0.4929 0.00587 239.82)",
-          "oklch(0.6071 0.00587 239.82)",
-          "oklch(0.7214 0.00587 239.82)",
-          "oklch(0.8357 0.00587 239.82)",
-          "oklch(0.9500 0.00587 239.82)"
+          "oklch(0.1500 0.00886 179.02)",
+          "oklch(0.2643 0.01392 179.02)",
+          "oklch(0.3786 0.01898 179.02)",
+          "oklch(0.4929 0.02404 179.02)",
+          "oklch(0.6071 0.02404 179.02)",
+          "oklch(0.7214 0.01898 179.02)",
+          "oklch(0.8357 0.01392 179.02)",
+          "oklch(0.9500 0.00886 179.02)"
         ]
       },
-      "tide-surface": {
+      "gradient-mid": {
         "role": "neutral",
-        "displayName": "tide surface",
+        "displayName": "Sage gradient middle",
+        "canonical": "oklch(0.9345 0.02653 155.95)",
         "tonalRamp": [
-          "oklch(0.1500 0.00000 0.00)",
-          "oklch(0.2643 0.00000 0.00)",
-          "oklch(0.3786 0.00000 0.00)",
-          "oklch(0.4929 0.00000 0.00)",
-          "oklch(0.6071 0.00000 0.00)",
-          "oklch(0.7214 0.00000 0.00)",
-          "oklch(0.8357 0.00000 0.00)",
-          "oklch(0.9500 0.00000 0.00)"
+          "oklch(0.1500 0.00884 155.95)",
+          "oklch(0.2643 0.01390 155.95)",
+          "oklch(0.3786 0.01895 155.95)",
+          "oklch(0.4929 0.02400 155.95)",
+          "oklch(0.6071 0.02400 155.95)",
+          "oklch(0.7214 0.01895 155.95)",
+          "oklch(0.8357 0.01390 155.95)",
+          "oklch(0.9500 0.00884 155.95)"
         ]
       },
-      "tide-ink": {
+      "gradient-end": {
         "role": "neutral",
-        "displayName": "tide ink",
+        "displayName": "Lime gradient end",
+        "canonical": "oklch(0.9453 0.04697 119.02)",
         "tonalRamp": [
-          "oklch(0.1500 0.05905 251.54)",
-          "oklch(0.2643 0.05905 251.54)",
-          "oklch(0.3786 0.05905 251.54)",
-          "oklch(0.4929 0.05905 251.54)",
-          "oklch(0.6071 0.05905 251.54)",
-          "oklch(0.7214 0.05905 251.54)",
-          "oklch(0.8357 0.05905 251.54)",
-          "oklch(0.9500 0.05905 251.54)"
+          "oklch(0.1500 0.01566 119.02)",
+          "oklch(0.2643 0.02461 119.02)",
+          "oklch(0.3786 0.03355 119.02)",
+          "oklch(0.4929 0.04250 119.02)",
+          "oklch(0.6071 0.04250 119.02)",
+          "oklch(0.7214 0.03355 119.02)",
+          "oklch(0.8357 0.02461 119.02)",
+          "oklch(0.9500 0.01566 119.02)"
         ]
       },
-      "tide-muted": {
+      "canvas": {
         "role": "neutral",
-        "displayName": "tide muted",
+        "displayName": "Pale canvas",
+        "canonical": "oklch(0.9706 0.00344 174.48)",
         "tonalRamp": [
-          "oklch(0.1500 0.03880 247.26)",
-          "oklch(0.2643 0.03880 247.26)",
-          "oklch(0.3786 0.03880 247.26)",
-          "oklch(0.4929 0.03880 247.26)",
-          "oklch(0.6071 0.03880 247.26)",
-          "oklch(0.7214 0.03880 247.26)",
-          "oklch(0.8357 0.03880 247.26)",
-          "oklch(0.9500 0.03880 247.26)"
+          "oklch(0.1500 0.00115 174.48)",
+          "oklch(0.2643 0.00180 174.48)",
+          "oklch(0.3786 0.00246 174.48)",
+          "oklch(0.4929 0.00312 174.48)",
+          "oklch(0.6071 0.00312 174.48)",
+          "oklch(0.7214 0.00246 174.48)",
+          "oklch(0.8357 0.00180 174.48)",
+          "oklch(0.9500 0.00115 174.48)"
         ]
       },
-      "tide-line": {
+      "surface": {
         "role": "neutral",
-        "displayName": "tide line",
+        "displayName": "Card white",
+        "canonical": "oklch(1.0000 0.00000 89.88)",
         "tonalRamp": [
-          "oklch(0.1500 0.01363 240.97)",
-          "oklch(0.2643 0.01363 240.97)",
-          "oklch(0.3786 0.01363 240.97)",
-          "oklch(0.4929 0.01363 240.97)",
-          "oklch(0.6071 0.01363 240.97)",
-          "oklch(0.7214 0.01363 240.97)",
-          "oklch(0.8357 0.01363 240.97)",
-          "oklch(0.9500 0.01363 240.97)"
+          "oklch(0.1500 0.00000 89.88)",
+          "oklch(0.2643 0.00000 89.88)",
+          "oklch(0.3786 0.00000 89.88)",
+          "oklch(0.4929 0.00000 89.88)",
+          "oklch(0.6071 0.00000 89.88)",
+          "oklch(0.7214 0.00000 89.88)",
+          "oklch(0.8357 0.00000 89.88)",
+          "oklch(0.9500 0.00000 89.88)"
         ]
       },
-      "tide-input-line": {
-        "role": "neutral",
-        "displayName": "tide input line",
-        "tonalRamp": [
-          "oklch(0.1500 0.03160 245.12)",
-          "oklch(0.2643 0.03160 245.12)",
-          "oklch(0.3786 0.03160 245.12)",
-          "oklch(0.4929 0.03160 245.12)",
-          "oklch(0.6071 0.03160 245.12)",
-          "oklch(0.7214 0.03160 245.12)",
-          "oklch(0.8357 0.03160 245.12)",
-          "oklch(0.9500 0.03160 245.12)"
-        ]
-      },
-      "tide-surplus": {
-        "role": "semantic",
-        "displayName": "tide surplus",
-        "tonalRamp": [
-          "oklch(0.1500 0.08437 185.20)",
-          "oklch(0.2643 0.08437 185.20)",
-          "oklch(0.3786 0.08437 185.20)",
-          "oklch(0.4929 0.08437 185.20)",
-          "oklch(0.6071 0.08437 185.20)",
-          "oklch(0.7214 0.08437 185.20)",
-          "oklch(0.8357 0.08437 185.20)",
-          "oklch(0.9500 0.08437 185.20)"
-        ]
-      },
-      "tide-surplus-bg": {
-        "role": "semantic",
-        "displayName": "tide surplus bg",
-        "tonalRamp": [
-          "oklch(0.1500 0.01737 183.53)",
-          "oklch(0.2643 0.01737 183.53)",
-          "oklch(0.3786 0.01737 183.53)",
-          "oklch(0.4929 0.01737 183.53)",
-          "oklch(0.6071 0.01737 183.53)",
-          "oklch(0.7214 0.01737 183.53)",
-          "oklch(0.8357 0.01737 183.53)",
-          "oklch(0.9500 0.01737 183.53)"
-        ]
-      },
-      "tide-deficit": {
-        "role": "semantic",
-        "displayName": "tide deficit",
-        "tonalRamp": [
-          "oklch(0.1500 0.13191 13.73)",
-          "oklch(0.2643 0.13191 13.73)",
-          "oklch(0.3786 0.13191 13.73)",
-          "oklch(0.4929 0.13191 13.73)",
-          "oklch(0.6071 0.13191 13.73)",
-          "oklch(0.7214 0.13191 13.73)",
-          "oklch(0.8357 0.13191 13.73)",
-          "oklch(0.9500 0.13191 13.73)"
-        ]
-      },
-      "tide-deficit-bg": {
-        "role": "semantic",
-        "displayName": "tide deficit bg",
-        "tonalRamp": [
-          "oklch(0.1500 0.01674 3.66)",
-          "oklch(0.2643 0.01674 3.66)",
-          "oklch(0.3786 0.01674 3.66)",
-          "oklch(0.4929 0.01674 3.66)",
-          "oklch(0.6071 0.01674 3.66)",
-          "oklch(0.7214 0.01674 3.66)",
-          "oklch(0.8357 0.01674 3.66)",
-          "oklch(0.9500 0.01674 3.66)"
-        ]
-      },
-      "dawn-canvas": {
-        "role": "neutral",
-        "displayName": "dawn canvas",
-        "tonalRamp": [
-          "oklch(0.1500 0.01190 79.78)",
-          "oklch(0.2643 0.01190 79.78)",
-          "oklch(0.3786 0.01190 79.78)",
-          "oklch(0.4929 0.01190 79.78)",
-          "oklch(0.6071 0.01190 79.78)",
-          "oklch(0.7214 0.01190 79.78)",
-          "oklch(0.8357 0.01190 79.78)",
-          "oklch(0.9500 0.01190 79.78)"
-        ]
-      },
-      "dawn-ink": {
-        "role": "neutral",
-        "displayName": "dawn ink",
-        "tonalRamp": [
-          "oklch(0.1500 0.03452 49.98)",
-          "oklch(0.2643 0.03452 49.98)",
-          "oklch(0.3786 0.03452 49.98)",
-          "oklch(0.4929 0.03452 49.98)",
-          "oklch(0.6071 0.03452 49.98)",
-          "oklch(0.7214 0.03452 49.98)",
-          "oklch(0.8357 0.03452 49.98)",
-          "oklch(0.9500 0.03452 49.98)"
-        ]
-      },
-      "slate-canvas": {
-        "role": "neutral",
-        "displayName": "slate canvas",
-        "tonalRamp": [
-          "oklch(0.1500 0.00449 214.33)",
-          "oklch(0.2643 0.00449 214.33)",
-          "oklch(0.3786 0.00449 214.33)",
-          "oklch(0.4929 0.00449 214.33)",
-          "oklch(0.6071 0.00449 214.33)",
-          "oklch(0.7214 0.00449 214.33)",
-          "oklch(0.8357 0.00449 214.33)",
-          "oklch(0.9500 0.00449 214.33)"
-        ]
-      },
-      "slate-ink": {
-        "role": "neutral",
-        "displayName": "slate ink",
-        "tonalRamp": [
-          "oklch(0.1500 0.03173 229.21)",
-          "oklch(0.2643 0.03173 229.21)",
-          "oklch(0.3786 0.03173 229.21)",
-          "oklch(0.4929 0.03173 229.21)",
-          "oklch(0.6071 0.03173 229.21)",
-          "oklch(0.7214 0.03173 229.21)",
-          "oklch(0.8357 0.03173 229.21)",
-          "oklch(0.9500 0.03173 229.21)"
-        ]
-      },
-      "bloom-canvas": {
-        "role": "neutral",
-        "displayName": "bloom canvas",
-        "tonalRamp": [
-          "oklch(0.1500 0.00784 319.45)",
-          "oklch(0.2643 0.00784 319.45)",
-          "oklch(0.3786 0.00784 319.45)",
-          "oklch(0.4929 0.00784 319.45)",
-          "oklch(0.6071 0.00784 319.45)",
-          "oklch(0.7214 0.00784 319.45)",
-          "oklch(0.8357 0.00784 319.45)",
-          "oklch(0.9500 0.00784 319.45)"
-        ]
-      },
-      "bloom-ink": {
-        "role": "neutral",
-        "displayName": "bloom ink",
-        "tonalRamp": [
-          "oklch(0.1500 0.04595 309.67)",
-          "oklch(0.2643 0.04595 309.67)",
-          "oklch(0.3786 0.04595 309.67)",
-          "oklch(0.4929 0.04595 309.67)",
-          "oklch(0.6071 0.04595 309.67)",
-          "oklch(0.7214 0.04595 309.67)",
-          "oklch(0.8357 0.04595 309.67)",
-          "oklch(0.9500 0.04595 309.67)"
-        ]
-      },
-      "soft-coral": {
+      "ink": {
         "role": "primary",
-        "displayName": "soft coral",
+        "displayName": "Ink",
+        "canonical": "oklch(0.2020 0.00367 164.66)",
         "tonalRamp": [
-          "oklch(0.1500 0.11786 34.12)",
-          "oklch(0.2643 0.11786 34.12)",
-          "oklch(0.3786 0.11786 34.12)",
-          "oklch(0.4929 0.11786 34.12)",
-          "oklch(0.6071 0.11786 34.12)",
-          "oklch(0.7214 0.11786 34.12)",
-          "oklch(0.8357 0.11786 34.12)",
-          "oklch(0.9500 0.11786 34.12)"
+          "oklch(0.1500 0.00122 164.66)",
+          "oklch(0.2643 0.00192 164.66)",
+          "oklch(0.3786 0.00262 164.66)",
+          "oklch(0.4929 0.00332 164.66)",
+          "oklch(0.6071 0.00332 164.66)",
+          "oklch(0.7214 0.00262 164.66)",
+          "oklch(0.8357 0.00192 164.66)",
+          "oklch(0.9500 0.00122 164.66)"
         ]
       },
-      "soft-coral-ink": {
-        "role": "primary",
-        "displayName": "soft coral ink",
-        "tonalRamp": [
-          "oklch(0.1500 0.06203 29.41)",
-          "oklch(0.2643 0.06203 29.41)",
-          "oklch(0.3786 0.06203 29.41)",
-          "oklch(0.4929 0.06203 29.41)",
-          "oklch(0.6071 0.06203 29.41)",
-          "oklch(0.7214 0.06203 29.41)",
-          "oklch(0.8357 0.06203 29.41)",
-          "oklch(0.9500 0.06203 29.41)"
-        ]
-      },
-      "mist-surface": {
+      "muted": {
         "role": "neutral",
-        "displayName": "mist surface",
+        "displayName": "Muted text",
+        "canonical": "oklch(0.5229 0.01142 181.08)",
         "tonalRamp": [
-          "oklch(0.1500 0.01276 244.26)",
-          "oklch(0.2643 0.01276 244.26)",
-          "oklch(0.3786 0.01276 244.26)",
-          "oklch(0.4929 0.01276 244.26)",
-          "oklch(0.6071 0.01276 244.26)",
-          "oklch(0.7214 0.01276 244.26)",
-          "oklch(0.8357 0.01276 244.26)",
-          "oklch(0.9500 0.01276 244.26)"
+          "oklch(0.1500 0.00381 181.08)",
+          "oklch(0.2643 0.00598 181.08)",
+          "oklch(0.3786 0.00816 181.08)",
+          "oklch(0.4929 0.01033 181.08)",
+          "oklch(0.6071 0.01033 181.08)",
+          "oklch(0.7214 0.00816 181.08)",
+          "oklch(0.8357 0.00598 181.08)",
+          "oklch(0.9500 0.00381 181.08)"
         ]
       },
-      "mist-ink": {
+      "line": {
         "role": "neutral",
-        "displayName": "mist ink",
+        "displayName": "Divider",
+        "canonical": "oklch(0.9357 0.00597 170.44)",
         "tonalRamp": [
-          "oklch(0.1500 0.04124 245.19)",
-          "oklch(0.2643 0.04124 245.19)",
-          "oklch(0.3786 0.04124 245.19)",
-          "oklch(0.4929 0.04124 245.19)",
-          "oklch(0.6071 0.04124 245.19)",
-          "oklch(0.7214 0.04124 245.19)",
-          "oklch(0.8357 0.04124 245.19)",
-          "oklch(0.9500 0.04124 245.19)"
+          "oklch(0.1500 0.00199 170.44)",
+          "oklch(0.2643 0.00312 170.44)",
+          "oklch(0.3786 0.00426 170.44)",
+          "oklch(0.4929 0.00540 170.44)",
+          "oklch(0.6071 0.00540 170.44)",
+          "oklch(0.7214 0.00426 170.44)",
+          "oklch(0.8357 0.00312 170.44)",
+          "oklch(0.9500 0.00199 170.44)"
         ]
       },
-      "mist-muted": {
+      "input-line": {
         "role": "neutral",
-        "displayName": "mist muted",
+        "displayName": "Field boundary",
+        "canonical": "oklch(0.6600 0.01342 177.80)",
         "tonalRamp": [
-          "oklch(0.1500 0.03821 248.60)",
-          "oklch(0.2643 0.03821 248.60)",
-          "oklch(0.3786 0.03821 248.60)",
-          "oklch(0.4929 0.03821 248.60)",
-          "oklch(0.6071 0.03821 248.60)",
-          "oklch(0.7214 0.03821 248.60)",
-          "oklch(0.8357 0.03821 248.60)",
-          "oklch(0.9500 0.03821 248.60)"
+          "oklch(0.1500 0.00447 177.80)",
+          "oklch(0.2643 0.00703 177.80)",
+          "oklch(0.3786 0.00959 177.80)",
+          "oklch(0.4929 0.01215 177.80)",
+          "oklch(0.6071 0.01215 177.80)",
+          "oklch(0.7214 0.00959 177.80)",
+          "oklch(0.8357 0.00703 177.80)",
+          "oklch(0.9500 0.00447 177.80)"
         ]
       },
-      "mist-line": {
-        "role": "neutral",
-        "displayName": "mist line",
+      "yellow": {
+        "role": "accent",
+        "displayName": "Lemon",
+        "canonical": "oklch(0.9458 0.14554 108.89)",
         "tonalRamp": [
-          "oklch(0.1500 0.02257 243.84)",
-          "oklch(0.2643 0.02257 243.84)",
-          "oklch(0.3786 0.02257 243.84)",
-          "oklch(0.4929 0.02257 243.84)",
-          "oklch(0.6071 0.02257 243.84)",
-          "oklch(0.7214 0.02257 243.84)",
-          "oklch(0.8357 0.02257 243.84)",
-          "oklch(0.9500 0.02257 243.84)"
+          "oklch(0.1500 0.04851 108.89)",
+          "oklch(0.2643 0.07624 108.89)",
+          "oklch(0.3786 0.10396 108.89)",
+          "oklch(0.4929 0.13168 108.89)",
+          "oklch(0.6071 0.13168 108.89)",
+          "oklch(0.7214 0.10396 108.89)",
+          "oklch(0.8357 0.07624 108.89)",
+          "oklch(0.9500 0.04851 108.89)"
         ]
       },
-      "mist-input-line": {
-        "role": "neutral",
-        "displayName": "mist input line",
+      "yellow-strong": {
+        "role": "accent",
+        "displayName": "Lemon strong",
+        "canonical": "oklch(0.8969 0.17970 109.53)",
         "tonalRamp": [
-          "oklch(0.1500 0.03767 245.76)",
-          "oklch(0.2643 0.03767 245.76)",
-          "oklch(0.3786 0.03767 245.76)",
-          "oklch(0.4929 0.03767 245.76)",
-          "oklch(0.6071 0.03767 245.76)",
-          "oklch(0.7214 0.03767 245.76)",
-          "oklch(0.8357 0.03767 245.76)",
-          "oklch(0.9500 0.03767 245.76)"
+          "oklch(0.1500 0.05990 109.53)",
+          "oklch(0.2643 0.09413 109.53)",
+          "oklch(0.3786 0.12836 109.53)",
+          "oklch(0.4929 0.16258 109.53)",
+          "oklch(0.6071 0.16258 109.53)",
+          "oklch(0.7214 0.12836 109.53)",
+          "oklch(0.8357 0.09413 109.53)",
+          "oklch(0.9500 0.05990 109.53)"
         ]
       },
-      "mist-surplus": {
+      "today-row": {
+        "role": "accent",
+        "displayName": "Today row",
+        "canonical": "oklch(0.9787 0.04800 107.25)",
+        "tonalRamp": [
+          "oklch(0.1500 0.01600 107.25)",
+          "oklch(0.2643 0.02515 107.25)",
+          "oklch(0.3786 0.03429 107.25)",
+          "oklch(0.4929 0.04343 107.25)",
+          "oklch(0.6071 0.04343 107.25)",
+          "oklch(0.7214 0.03429 107.25)",
+          "oklch(0.8357 0.02515 107.25)",
+          "oklch(0.9500 0.01600 107.25)"
+        ]
+      },
+      "surplus": {
         "role": "semantic",
-        "displayName": "mist surplus",
+        "displayName": "Surplus green",
+        "canonical": "oklch(0.5097 0.13193 150.00)",
         "tonalRamp": [
-          "oklch(0.1500 0.07301 174.61)",
-          "oklch(0.2643 0.07301 174.61)",
-          "oklch(0.3786 0.07301 174.61)",
-          "oklch(0.4929 0.07301 174.61)",
-          "oklch(0.6071 0.07301 174.61)",
-          "oklch(0.7214 0.07301 174.61)",
-          "oklch(0.8357 0.07301 174.61)",
-          "oklch(0.9500 0.07301 174.61)"
+          "oklch(0.1500 0.04398 150.00)",
+          "oklch(0.2643 0.06911 150.00)",
+          "oklch(0.3786 0.09423 150.00)",
+          "oklch(0.4929 0.11936 150.00)",
+          "oklch(0.6071 0.11936 150.00)",
+          "oklch(0.7214 0.09423 150.00)",
+          "oklch(0.8357 0.06911 150.00)",
+          "oklch(0.9500 0.04398 150.00)"
         ]
       },
-      "mist-surplus-bg": {
+      "surplus-bg": {
         "role": "semantic",
-        "displayName": "mist surplus bg",
+        "displayName": "Surplus fill",
+        "canonical": "oklch(0.9512 0.02397 155.15)",
         "tonalRamp": [
-          "oklch(0.1500 0.01827 175.29)",
-          "oklch(0.2643 0.01827 175.29)",
-          "oklch(0.3786 0.01827 175.29)",
-          "oklch(0.4929 0.01827 175.29)",
-          "oklch(0.6071 0.01827 175.29)",
-          "oklch(0.7214 0.01827 175.29)",
-          "oklch(0.8357 0.01827 175.29)",
-          "oklch(0.9500 0.01827 175.29)"
+          "oklch(0.1500 0.00799 155.15)",
+          "oklch(0.2643 0.01256 155.15)",
+          "oklch(0.3786 0.01712 155.15)",
+          "oklch(0.4929 0.02169 155.15)",
+          "oklch(0.6071 0.02169 155.15)",
+          "oklch(0.7214 0.01712 155.15)",
+          "oklch(0.8357 0.01256 155.15)",
+          "oklch(0.9500 0.00799 155.15)"
         ]
       },
-      "mist-deficit": {
+      "deficit": {
         "role": "semantic",
-        "displayName": "mist deficit",
+        "displayName": "Deficit red",
+        "canonical": "oklch(0.5003 0.18205 29.51)",
         "tonalRamp": [
-          "oklch(0.1500 0.13389 18.13)",
-          "oklch(0.2643 0.13389 18.13)",
-          "oklch(0.3786 0.13389 18.13)",
-          "oklch(0.4929 0.13389 18.13)",
-          "oklch(0.6071 0.13389 18.13)",
-          "oklch(0.7214 0.13389 18.13)",
-          "oklch(0.8357 0.13389 18.13)",
-          "oklch(0.9500 0.13389 18.13)"
+          "oklch(0.1500 0.06068 29.51)",
+          "oklch(0.2643 0.09536 29.51)",
+          "oklch(0.3786 0.13004 29.51)",
+          "oklch(0.4929 0.16471 29.51)",
+          "oklch(0.6071 0.16471 29.51)",
+          "oklch(0.7214 0.13004 29.51)",
+          "oklch(0.8357 0.09536 29.51)",
+          "oklch(0.9500 0.06068 29.51)"
         ]
       },
-      "mist-deficit-bg": {
+      "deficit-bg": {
         "role": "semantic",
-        "displayName": "mist deficit bg",
+        "displayName": "Deficit fill",
+        "canonical": "oklch(0.9478 0.01986 25.17)",
         "tonalRamp": [
-          "oklch(0.1500 0.01934 1.41)",
-          "oklch(0.2643 0.01934 1.41)",
-          "oklch(0.3786 0.01934 1.41)",
-          "oklch(0.4929 0.01934 1.41)",
-          "oklch(0.6071 0.01934 1.41)",
-          "oklch(0.7214 0.01934 1.41)",
-          "oklch(0.8357 0.01934 1.41)",
-          "oklch(0.9500 0.01934 1.41)"
-        ]
-      },
-      "mist-swatch": {
-        "role": "neutral",
-        "displayName": "mist swatch",
-        "tonalRamp": [
-          "oklch(0.1500 0.03377 241.15)",
-          "oklch(0.2643 0.03377 241.15)",
-          "oklch(0.3786 0.03377 241.15)",
-          "oklch(0.4929 0.03377 241.15)",
-          "oklch(0.6071 0.03377 241.15)",
-          "oklch(0.7214 0.03377 241.15)",
-          "oklch(0.8357 0.03377 241.15)",
-          "oklch(0.9500 0.03377 241.15)"
-        ]
-      },
-      "sand-surface": {
-        "role": "neutral",
-        "displayName": "sand surface",
-        "tonalRamp": [
-          "oklch(0.1500 0.01199 79.78)",
-          "oklch(0.2643 0.01199 79.78)",
-          "oklch(0.3786 0.01199 79.78)",
-          "oklch(0.4929 0.01199 79.78)",
-          "oklch(0.6071 0.01199 79.78)",
-          "oklch(0.7214 0.01199 79.78)",
-          "oklch(0.8357 0.01199 79.78)",
-          "oklch(0.9500 0.01199 79.78)"
-        ]
-      },
-      "sand-ink": {
-        "role": "neutral",
-        "displayName": "sand ink",
-        "tonalRamp": [
-          "oklch(0.1500 0.02255 64.33)",
-          "oklch(0.2643 0.02255 64.33)",
-          "oklch(0.3786 0.02255 64.33)",
-          "oklch(0.4929 0.02255 64.33)",
-          "oklch(0.6071 0.02255 64.33)",
-          "oklch(0.7214 0.02255 64.33)",
-          "oklch(0.8357 0.02255 64.33)",
-          "oklch(0.9500 0.02255 64.33)"
-        ]
-      },
-      "sand-muted": {
-        "role": "neutral",
-        "displayName": "sand muted",
-        "tonalRamp": [
-          "oklch(0.1500 0.02537 69.43)",
-          "oklch(0.2643 0.02537 69.43)",
-          "oklch(0.3786 0.02537 69.43)",
-          "oklch(0.4929 0.02537 69.43)",
-          "oklch(0.6071 0.02537 69.43)",
-          "oklch(0.7214 0.02537 69.43)",
-          "oklch(0.8357 0.02537 69.43)",
-          "oklch(0.9500 0.02537 69.43)"
-        ]
-      },
-      "sand-line": {
-        "role": "neutral",
-        "displayName": "sand line",
-        "tonalRamp": [
-          "oklch(0.1500 0.02208 76.51)",
-          "oklch(0.2643 0.02208 76.51)",
-          "oklch(0.3786 0.02208 76.51)",
-          "oklch(0.4929 0.02208 76.51)",
-          "oklch(0.6071 0.02208 76.51)",
-          "oklch(0.7214 0.02208 76.51)",
-          "oklch(0.8357 0.02208 76.51)",
-          "oklch(0.9500 0.02208 76.51)"
-        ]
-      },
-      "sand-input-line": {
-        "role": "neutral",
-        "displayName": "sand input line",
-        "tonalRamp": [
-          "oklch(0.1500 0.03590 71.59)",
-          "oklch(0.2643 0.03590 71.59)",
-          "oklch(0.3786 0.03590 71.59)",
-          "oklch(0.4929 0.03590 71.59)",
-          "oklch(0.6071 0.03590 71.59)",
-          "oklch(0.7214 0.03590 71.59)",
-          "oklch(0.8357 0.03590 71.59)",
-          "oklch(0.9500 0.03590 71.59)"
-        ]
-      },
-      "sand-surplus": {
-        "role": "semantic",
-        "displayName": "sand surplus",
-        "tonalRamp": [
-          "oklch(0.1500 0.06986 151.82)",
-          "oklch(0.2643 0.06986 151.82)",
-          "oklch(0.3786 0.06986 151.82)",
-          "oklch(0.4929 0.06986 151.82)",
-          "oklch(0.6071 0.06986 151.82)",
-          "oklch(0.7214 0.06986 151.82)",
-          "oklch(0.8357 0.06986 151.82)",
-          "oklch(0.9500 0.06986 151.82)"
-        ]
-      },
-      "sand-surplus-bg": {
-        "role": "semantic",
-        "displayName": "sand surplus bg",
-        "tonalRamp": [
-          "oklch(0.1500 0.02055 131.46)",
-          "oklch(0.2643 0.02055 131.46)",
-          "oklch(0.3786 0.02055 131.46)",
-          "oklch(0.4929 0.02055 131.46)",
-          "oklch(0.6071 0.02055 131.46)",
-          "oklch(0.7214 0.02055 131.46)",
-          "oklch(0.8357 0.02055 131.46)",
-          "oklch(0.9500 0.02055 131.46)"
-        ]
-      },
-      "sand-deficit": {
-        "role": "semantic",
-        "displayName": "sand deficit",
-        "tonalRamp": [
-          "oklch(0.1500 0.12479 27.50)",
-          "oklch(0.2643 0.12479 27.50)",
-          "oklch(0.3786 0.12479 27.50)",
-          "oklch(0.4929 0.12479 27.50)",
-          "oklch(0.6071 0.12479 27.50)",
-          "oklch(0.7214 0.12479 27.50)",
-          "oklch(0.8357 0.12479 27.50)",
-          "oklch(0.9500 0.12479 27.50)"
-        ]
-      },
-      "sand-deficit-bg": {
-        "role": "semantic",
-        "displayName": "sand deficit bg",
-        "tonalRamp": [
-          "oklch(0.1500 0.02048 40.53)",
-          "oklch(0.2643 0.02048 40.53)",
-          "oklch(0.3786 0.02048 40.53)",
-          "oklch(0.4929 0.02048 40.53)",
-          "oklch(0.6071 0.02048 40.53)",
-          "oklch(0.7214 0.02048 40.53)",
-          "oklch(0.8357 0.02048 40.53)",
-          "oklch(0.9500 0.02048 40.53)"
-        ]
-      },
-      "sand-swatch": {
-        "role": "neutral",
-        "displayName": "sand swatch",
-        "tonalRamp": [
-          "oklch(0.1500 0.02852 76.17)",
-          "oklch(0.2643 0.02852 76.17)",
-          "oklch(0.3786 0.02852 76.17)",
-          "oklch(0.4929 0.02852 76.17)",
-          "oklch(0.6071 0.02852 76.17)",
-          "oklch(0.7214 0.02852 76.17)",
-          "oklch(0.8357 0.02852 76.17)",
-          "oklch(0.9500 0.02852 76.17)"
-        ]
-      },
-      "jade-surface": {
-        "role": "neutral",
-        "displayName": "jade surface",
-        "tonalRamp": [
-          "oklch(0.1500 0.01254 164.79)",
-          "oklch(0.2643 0.01254 164.79)",
-          "oklch(0.3786 0.01254 164.79)",
-          "oklch(0.4929 0.01254 164.79)",
-          "oklch(0.6071 0.01254 164.79)",
-          "oklch(0.7214 0.01254 164.79)",
-          "oklch(0.8357 0.01254 164.79)",
-          "oklch(0.9500 0.01254 164.79)"
-        ]
-      },
-      "jade-ink": {
-        "role": "neutral",
-        "displayName": "jade ink",
-        "tonalRamp": [
-          "oklch(0.1500 0.03564 173.84)",
-          "oklch(0.2643 0.03564 173.84)",
-          "oklch(0.3786 0.03564 173.84)",
-          "oklch(0.4929 0.03564 173.84)",
-          "oklch(0.6071 0.03564 173.84)",
-          "oklch(0.7214 0.03564 173.84)",
-          "oklch(0.8357 0.03564 173.84)",
-          "oklch(0.9500 0.03564 173.84)"
-        ]
-      },
-      "jade-muted": {
-        "role": "neutral",
-        "displayName": "jade muted",
-        "tonalRamp": [
-          "oklch(0.1500 0.03536 167.15)",
-          "oklch(0.2643 0.03536 167.15)",
-          "oklch(0.3786 0.03536 167.15)",
-          "oklch(0.4929 0.03536 167.15)",
-          "oklch(0.6071 0.03536 167.15)",
-          "oklch(0.7214 0.03536 167.15)",
-          "oklch(0.8357 0.03536 167.15)",
-          "oklch(0.9500 0.03536 167.15)"
-        ]
-      },
-      "jade-line": {
-        "role": "neutral",
-        "displayName": "jade line",
-        "tonalRamp": [
-          "oklch(0.1500 0.02211 162.97)",
-          "oklch(0.2643 0.02211 162.97)",
-          "oklch(0.3786 0.02211 162.97)",
-          "oklch(0.4929 0.02211 162.97)",
-          "oklch(0.6071 0.02211 162.97)",
-          "oklch(0.7214 0.02211 162.97)",
-          "oklch(0.8357 0.02211 162.97)",
-          "oklch(0.9500 0.02211 162.97)"
-        ]
-      },
-      "jade-input-line": {
-        "role": "neutral",
-        "displayName": "jade input line",
-        "tonalRamp": [
-          "oklch(0.1500 0.03574 166.37)",
-          "oklch(0.2643 0.03574 166.37)",
-          "oklch(0.3786 0.03574 166.37)",
-          "oklch(0.4929 0.03574 166.37)",
-          "oklch(0.6071 0.03574 166.37)",
-          "oklch(0.7214 0.03574 166.37)",
-          "oklch(0.8357 0.03574 166.37)",
-          "oklch(0.9500 0.03574 166.37)"
-        ]
-      },
-      "jade-surplus": {
-        "role": "semantic",
-        "displayName": "jade surplus",
-        "tonalRamp": [
-          "oklch(0.1500 0.07618 170.19)",
-          "oklch(0.2643 0.07618 170.19)",
-          "oklch(0.3786 0.07618 170.19)",
-          "oklch(0.4929 0.07618 170.19)",
-          "oklch(0.6071 0.07618 170.19)",
-          "oklch(0.7214 0.07618 170.19)",
-          "oklch(0.8357 0.07618 170.19)",
-          "oklch(0.9500 0.07618 170.19)"
-        ]
-      },
-      "jade-surplus-bg": {
-        "role": "semantic",
-        "displayName": "jade surplus bg",
-        "tonalRamp": [
-          "oklch(0.1500 0.02427 163.10)",
-          "oklch(0.2643 0.02427 163.10)",
-          "oklch(0.3786 0.02427 163.10)",
-          "oklch(0.4929 0.02427 163.10)",
-          "oklch(0.6071 0.02427 163.10)",
-          "oklch(0.7214 0.02427 163.10)",
-          "oklch(0.8357 0.02427 163.10)",
-          "oklch(0.9500 0.02427 163.10)"
-        ]
-      },
-      "jade-deficit": {
-        "role": "semantic",
-        "displayName": "jade deficit",
-        "tonalRamp": [
-          "oklch(0.1500 0.12045 17.86)",
-          "oklch(0.2643 0.12045 17.86)",
-          "oklch(0.3786 0.12045 17.86)",
-          "oklch(0.4929 0.12045 17.86)",
-          "oklch(0.6071 0.12045 17.86)",
-          "oklch(0.7214 0.12045 17.86)",
-          "oklch(0.8357 0.12045 17.86)",
-          "oklch(0.9500 0.12045 17.86)"
-        ]
-      },
-      "jade-deficit-bg": {
-        "role": "semantic",
-        "displayName": "jade deficit bg",
-        "tonalRamp": [
-          "oklch(0.1500 0.01885 9.33)",
-          "oklch(0.2643 0.01885 9.33)",
-          "oklch(0.3786 0.01885 9.33)",
-          "oklch(0.4929 0.01885 9.33)",
-          "oklch(0.6071 0.01885 9.33)",
-          "oklch(0.7214 0.01885 9.33)",
-          "oklch(0.8357 0.01885 9.33)",
-          "oklch(0.9500 0.01885 9.33)"
-        ]
-      },
-      "jade-swatch": {
-        "role": "neutral",
-        "displayName": "jade swatch",
-        "tonalRamp": [
-          "oklch(0.1500 0.03316 158.18)",
-          "oklch(0.2643 0.03316 158.18)",
-          "oklch(0.3786 0.03316 158.18)",
-          "oklch(0.4929 0.03316 158.18)",
-          "oklch(0.6071 0.03316 158.18)",
-          "oklch(0.7214 0.03316 158.18)",
-          "oklch(0.8357 0.03316 158.18)",
-          "oklch(0.9500 0.03316 158.18)"
-        ]
-      },
-      "rose-surface": {
-        "role": "neutral",
-        "displayName": "rose surface",
-        "tonalRamp": [
-          "oklch(0.1500 0.01257 358.78)",
-          "oklch(0.2643 0.01257 358.78)",
-          "oklch(0.3786 0.01257 358.78)",
-          "oklch(0.4929 0.01257 358.78)",
-          "oklch(0.6071 0.01257 358.78)",
-          "oklch(0.7214 0.01257 358.78)",
-          "oklch(0.8357 0.01257 358.78)",
-          "oklch(0.9500 0.01257 358.78)"
-        ]
-      },
-      "rose-ink": {
-        "role": "neutral",
-        "displayName": "rose ink",
-        "tonalRamp": [
-          "oklch(0.1500 0.03208 347.22)",
-          "oklch(0.2643 0.03208 347.22)",
-          "oklch(0.3786 0.03208 347.22)",
-          "oklch(0.4929 0.03208 347.22)",
-          "oklch(0.6071 0.03208 347.22)",
-          "oklch(0.7214 0.03208 347.22)",
-          "oklch(0.8357 0.03208 347.22)",
-          "oklch(0.9500 0.03208 347.22)"
-        ]
-      },
-      "rose-muted": {
-        "role": "neutral",
-        "displayName": "rose muted",
-        "tonalRamp": [
-          "oklch(0.1500 0.03484 345.72)",
-          "oklch(0.2643 0.03484 345.72)",
-          "oklch(0.3786 0.03484 345.72)",
-          "oklch(0.4929 0.03484 345.72)",
-          "oklch(0.6071 0.03484 345.72)",
-          "oklch(0.7214 0.03484 345.72)",
-          "oklch(0.8357 0.03484 345.72)",
-          "oklch(0.9500 0.03484 345.72)"
-        ]
-      },
-      "rose-line": {
-        "role": "neutral",
-        "displayName": "rose line",
-        "tonalRamp": [
-          "oklch(0.1500 0.02475 351.43)",
-          "oklch(0.2643 0.02475 351.43)",
-          "oklch(0.3786 0.02475 351.43)",
-          "oklch(0.4929 0.02475 351.43)",
-          "oklch(0.6071 0.02475 351.43)",
-          "oklch(0.7214 0.02475 351.43)",
-          "oklch(0.8357 0.02475 351.43)",
-          "oklch(0.9500 0.02475 351.43)"
-        ]
-      },
-      "rose-input-line": {
-        "role": "neutral",
-        "displayName": "rose input line",
-        "tonalRamp": [
-          "oklch(0.1500 0.03979 346.76)",
-          "oklch(0.2643 0.03979 346.76)",
-          "oklch(0.3786 0.03979 346.76)",
-          "oklch(0.4929 0.03979 346.76)",
-          "oklch(0.6071 0.03979 346.76)",
-          "oklch(0.7214 0.03979 346.76)",
-          "oklch(0.8357 0.03979 346.76)",
-          "oklch(0.9500 0.03979 346.76)"
-        ]
-      },
-      "rose-surplus": {
-        "role": "semantic",
-        "displayName": "rose surplus",
-        "tonalRamp": [
-          "oklch(0.1500 0.07103 163.09)",
-          "oklch(0.2643 0.07103 163.09)",
-          "oklch(0.3786 0.07103 163.09)",
-          "oklch(0.4929 0.07103 163.09)",
-          "oklch(0.6071 0.07103 163.09)",
-          "oklch(0.7214 0.07103 163.09)",
-          "oklch(0.8357 0.07103 163.09)",
-          "oklch(0.9500 0.07103 163.09)"
-        ]
-      },
-      "rose-surplus-bg": {
-        "role": "semantic",
-        "displayName": "rose surplus bg",
-        "tonalRamp": [
-          "oklch(0.1500 0.01925 152.80)",
-          "oklch(0.2643 0.01925 152.80)",
-          "oklch(0.3786 0.01925 152.80)",
-          "oklch(0.4929 0.01925 152.80)",
-          "oklch(0.6071 0.01925 152.80)",
-          "oklch(0.7214 0.01925 152.80)",
-          "oklch(0.8357 0.01925 152.80)",
-          "oklch(0.9500 0.01925 152.80)"
-        ]
-      },
-      "rose-deficit": {
-        "role": "semantic",
-        "displayName": "rose deficit",
-        "tonalRamp": [
-          "oklch(0.1500 0.13673 12.55)",
-          "oklch(0.2643 0.13673 12.55)",
-          "oklch(0.3786 0.13673 12.55)",
-          "oklch(0.4929 0.13673 12.55)",
-          "oklch(0.6071 0.13673 12.55)",
-          "oklch(0.7214 0.13673 12.55)",
-          "oklch(0.8357 0.13673 12.55)",
-          "oklch(0.9500 0.13673 12.55)"
-        ]
-      },
-      "rose-deficit-bg": {
-        "role": "semantic",
-        "displayName": "rose deficit bg",
-        "tonalRamp": [
-          "oklch(0.1500 0.02442 358.32)",
-          "oklch(0.2643 0.02442 358.32)",
-          "oklch(0.3786 0.02442 358.32)",
-          "oklch(0.4929 0.02442 358.32)",
-          "oklch(0.6071 0.02442 358.32)",
-          "oklch(0.7214 0.02442 358.32)",
-          "oklch(0.8357 0.02442 358.32)",
-          "oklch(0.9500 0.02442 358.32)"
-        ]
-      },
-      "rose-swatch": {
-        "role": "neutral",
-        "displayName": "rose swatch",
-        "tonalRamp": [
-          "oklch(0.1500 0.03606 353.04)",
-          "oklch(0.2643 0.03606 353.04)",
-          "oklch(0.3786 0.03606 353.04)",
-          "oklch(0.4929 0.03606 353.04)",
-          "oklch(0.6071 0.03606 353.04)",
-          "oklch(0.7214 0.03606 353.04)",
-          "oklch(0.8357 0.03606 353.04)",
-          "oklch(0.9500 0.03606 353.04)"
+          "oklch(0.1500 0.00662 25.17)",
+          "oklch(0.2643 0.01040 25.17)",
+          "oklch(0.3786 0.01419 25.17)",
+          "oklch(0.4929 0.01797 25.17)",
+          "oklch(0.6071 0.01797 25.17)",
+          "oklch(0.7214 0.01419 25.17)",
+          "oklch(0.8357 0.01040 25.17)",
+          "oklch(0.9500 0.00662 25.17)"
         ]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Manrope display",
-        "purpose": "Headings and numeric emphasis, with tabular figures for amounts."
-      },
-      "body": {
-        "displayName": "Be Vietnam Pro body",
-        "purpose": "Body copy and form labels, shared by both styles."
+        "purpose": "Headings, amounts (tabular figures) and the hero figure."
       },
       "page-title": {
         "displayName": "Page title",
-        "purpose": "Responsive route heading."
+        "purpose": "1.625rem, 2.25rem from 64rem."
       },
       "section-title": {
         "displayName": "Section title",
-        "purpose": "Panel headings."
+        "purpose": "Card and section headings."
+      },
+      "body": {
+        "displayName": "Be Vietnam Pro body",
+        "purpose": "Body copy, labels and form text."
       }
     },
     "shadows": [
       {
+        "name": "card",
+        "value": "0 1px 2px rgb(20 40 30 / 4%), 0 8px 24px rgb(20 40 30 / 5%)",
+        "purpose": "Every white card; replaces borders."
+      },
+      {
         "name": "dialog",
-        "value": "0 24px 64px -16px rgb(32 58 86 / 22%)",
-        "purpose": "Modern dialog separation; the production token has a fixed Tide tint."
+        "value": "0 24px 64px -16px rgb(20 40 30 / 28%)",
+        "purpose": "Dialogs and the mobile entry sheet."
       },
       {
-        "name": "soft-raised",
-        "value": "8px 8px 20px var(--material-shadow), -8px -8px 20px var(--material-light)",
-        "purpose": "Nổi mềm same-color relief."
-      },
-      {
-        "name": "soft-control",
-        "value": "4px 4px 10px var(--material-shadow), -4px -4px 10px var(--material-light)",
-        "purpose": "Nổi mềm same-color relief."
-      },
-      {
-        "name": "soft-inset",
-        "value": "inset 4px 4px 8px var(--material-shadow), inset -4px -4px 8px var(--material-light)",
-        "purpose": "Nổi mềm same-color relief."
-      },
-      {
-        "name": "soft-pressed",
-        "value": "inset 2px 2px 5px var(--material-shadow), inset -2px -2px 5px var(--material-light)",
-        "purpose": "Nổi mềm same-color relief."
-      },
-      {
-        "name": "soft-dialog",
-        "value": "16px 16px 40px var(--material-shadow), -8px -8px 24px var(--material-light)",
-        "purpose": "Nổi mềm same-color relief."
-      },
-      {
-        "name": "soft-primary",
-        "value": "4px 4px 12px var(--material-shadow), -4px -4px 10px var(--material-light), inset 0 1px 0 rgb(255 255 255 / 35%)",
-        "purpose": "Nổi mềm same-color relief."
-      },
-      {
-        "name": "mist",
-        "value": "8px 8px 20px rgb(112 140 165 / 30%), -8px -8px 20px rgb(255 255 255 / 85%)",
-        "purpose": "Complete raised-panel shadow using this theme's production tint."
-      },
-      {
-        "name": "sand",
-        "value": "8px 8px 20px rgb(155 137 112 / 28%), -8px -8px 20px rgb(255 255 255 / 85%)",
-        "purpose": "Complete raised-panel shadow using this theme's production tint."
-      },
-      {
-        "name": "jade",
-        "value": "8px 8px 20px rgb(111 147 131 / 29%), -8px -8px 20px rgb(255 255 255 / 85%)",
-        "purpose": "Complete raised-panel shadow using this theme's production tint."
-      },
-      {
-        "name": "rose",
-        "value": "8px 8px 20px rgb(164 125 141 / 27%), -8px -8px 20px rgb(255 255 255 / 85%)",
-        "purpose": "Complete raised-panel shadow using this theme's production tint."
-      },
-      {
-        "name": "highlight",
-        "value": "4px 4px 12px var(--material-shadow), -4px -4px 10px rgb(255 255 255 / 85%), inset 0 1px 0 rgb(255 255 255 / 35%)",
-        "purpose": "Complete primary-action shadow with production paired highlight and inner edge."
+        "name": "input-focus",
+        "value": "0 0 0 3px rgb(21 23 22 / 10%)",
+        "purpose": "Soft ring added when a field is focused."
       }
     ],
     "motion": [
       {
         "name": "button-state",
         "value": "background-color 150ms ease, opacity 150ms ease",
-        "purpose": "Production button transitions."
+        "purpose": "Button hover and disabled transitions."
       },
       {
         "name": "input-state",
-        "value": "border-color 150ms ease, background-color 150ms ease",
-        "purpose": "Production field transitions."
+        "value": "border-color 150ms ease, box-shadow 150ms ease",
+        "purpose": "Field focus."
       },
       {
-        "name": "soft-button-state",
-        "value": "box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease, opacity 150ms ease",
-        "purpose": "Nổi mềm controls; transition:none under prefers-reduced-motion."
+        "name": "segment-state",
+        "value": "background-color 150ms ease, color 150ms ease",
+        "purpose": "Segment selection."
       },
       {
-        "name": "soft-pressed",
-        "value": "translateY(1px)",
-        "purpose": "Immediate enabled active button movement."
+        "name": "tooltip-move",
+        "value": "left 150ms",
+        "purpose": "Dot chart tooltip following the active day."
       }
     ],
     "breakpoints": [
       {
-        "name": "sm",
-        "value": "40rem"
-      },
-      {
         "name": "md",
         "value": "48rem"
+      },
+      {
+        "name": "lg",
+        "value": "64rem"
+      },
+      {
+        "name": "xl",
+        "value": "80rem"
+      },
+      {
+        "name": "2xl",
+        "value": "96rem"
       }
     ]
   },
   "components": [
     {
-      "name": "Modern Primary Button",
+      "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Main action using the active palette's ink; hover matches the production color mix.",
-      "html": "<button class=\"ds-button ds-primary\" type=\"button\">Lưu giao diện</button>",
-      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;min-width:2.75rem;padding:.625rem 1rem;border:0;border-radius:var(--radius-control,.625rem);font-family:var(--font-sans,'Be Vietnam Pro',ui-sans-serif,system-ui,sans-serif);font-size:1rem;font-weight:600;line-height:1.5;cursor:pointer;transition:background-color 150ms ease,opacity 150ms ease}.ds-button:disabled{cursor:not-allowed;opacity:.5}.ds-button:focus-visible{outline:2px solid var(--color-ink,#203a56);outline-offset:3px}.ds-primary{background:var(--color-ink,#203a56);color:var(--color-white,#ffffff)}@media(hover:hover){.ds-primary:hover:not(:disabled){background:color-mix(in srgb,var(--color-ink,#203a56) 88%,#ffffff)}}"
+      "description": "Main action: ink pill with white text.",
+      "html": "<button class=\"ds-btn ds-primary\" type=\"button\">Thêm khoản chi</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;padding:.625rem 1.25rem;border:1px solid transparent;border-radius:999px;font-family:var(--font-sans,'Be Vietnam Pro',ui-sans-serif,system-ui,sans-serif);font-size:1rem;font-weight:500;line-height:1.5;cursor:pointer;transition:background-color 150ms ease,opacity 150ms ease}.ds-btn:active:not(:disabled){transform:translateY(1px)}.ds-btn:disabled{cursor:not-allowed;opacity:.5}.ds-btn:focus-visible{outline:2px solid var(--color-ink,#151716);outline-offset:3px}.ds-primary{background:var(--color-ink,#151716);color:#fff}@media(hover:hover){.ds-primary:hover:not(:disabled){background:color-mix(in srgb,var(--color-ink,#151716) 85%,#fff)}}"
     },
     {
-      "name": "Modern Secondary Button",
+      "name": "Secondary Button",
       "kind": "button",
-      "description": "Bordered supporting action used for cycle navigation and cancellation.",
-      "html": "<button class=\"ds-button ds-secondary\" type=\"button\">Hủy</button>",
-      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;min-width:2.75rem;padding:.625rem 1rem;border:0;border-radius:var(--radius-control,.625rem);font-family:var(--font-sans,'Be Vietnam Pro',ui-sans-serif,system-ui,sans-serif);font-size:1rem;font-weight:600;line-height:1.5;cursor:pointer;transition:background-color 150ms ease,opacity 150ms ease}.ds-button:disabled{cursor:not-allowed;opacity:.5}.ds-button:focus-visible{outline:2px solid var(--color-ink,#203a56);outline-offset:3px}.ds-secondary{border:1px solid var(--color-line,#d9e2e9);background:var(--color-white,#ffffff);color:var(--color-ink,#203a56)}@media(hover:hover){.ds-secondary:hover:not(:disabled){background:var(--color-surplus-bg,#e1f1ee)}}",
-      "refersTo": "button-secondary"
+      "refersTo": "button-secondary",
+      "description": "Supporting action: white pill with a divider border.",
+      "html": "<button class=\"ds-btn ds-secondary\" type=\"button\">Hủy</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;padding:.625rem 1.25rem;border:1px solid transparent;border-radius:999px;font-family:var(--font-sans,'Be Vietnam Pro',ui-sans-serif,system-ui,sans-serif);font-size:1rem;font-weight:500;line-height:1.5;cursor:pointer;transition:background-color 150ms ease,opacity 150ms ease}.ds-btn:active:not(:disabled){transform:translateY(1px)}.ds-btn:disabled{cursor:not-allowed;opacity:.5}.ds-btn:focus-visible{outline:2px solid var(--color-ink,#151716);outline-offset:3px}.ds-secondary{border-color:var(--color-line,#e6ebe9);background:#fff;color:var(--color-ink,#151716)}@media(hover:hover){.ds-secondary:hover:not(:disabled){background:var(--color-canvas,#f3f6f5)}}"
     },
     {
-      "name": "Modern Danger Button",
+      "name": "Danger Button",
       "kind": "button",
-      "description": "Destructive confirmation action using the semantic deficit color.",
-      "html": "<button class=\"ds-button ds-danger\" type=\"button\">Xóa</button>",
-      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;min-width:2.75rem;padding:.625rem 1rem;border:0;border-radius:var(--radius-control,.625rem);font-family:var(--font-sans,'Be Vietnam Pro',ui-sans-serif,system-ui,sans-serif);font-size:1rem;font-weight:600;line-height:1.5;cursor:pointer;transition:background-color 150ms ease,opacity 150ms ease}.ds-button:disabled{cursor:not-allowed;opacity:.5}.ds-button:focus-visible{outline:2px solid var(--color-ink,#203a56);outline-offset:3px}.ds-danger{background:var(--color-deficit,#a84453);color:var(--color-white,#ffffff)}@media(hover:hover){.ds-danger:hover:not(:disabled){background:color-mix(in srgb,var(--color-deficit,#a84453) 85%,#000000)}}",
-      "refersTo": "button-danger"
+      "refersTo": "button-danger",
+      "description": "Destructive confirmation in deficit red.",
+      "html": "<button class=\"ds-btn ds-danger\" type=\"button\">Xóa</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;padding:.625rem 1.25rem;border:1px solid transparent;border-radius:999px;font-family:var(--font-sans,'Be Vietnam Pro',ui-sans-serif,system-ui,sans-serif);font-size:1rem;font-weight:500;line-height:1.5;cursor:pointer;transition:background-color 150ms ease,opacity 150ms ease}.ds-btn:active:not(:disabled){transform:translateY(1px)}.ds-btn:disabled{cursor:not-allowed;opacity:.5}.ds-btn:focus-visible{outline:2px solid var(--color-ink,#151716);outline-offset:3px}.ds-danger{background:var(--color-deficit,#b42318);color:#fff}@media(hover:hover){.ds-danger:hover:not(:disabled){background:color-mix(in srgb,var(--color-deficit,#b42318) 85%,#000)}}"
     },
     {
-      "name": "Modern Panel",
-      "kind": "card",
-      "description": "Flat content surface with a palette-bound border and responsive padding.",
-      "html": "<section class=\"ds-panel\"><h2>Giao diện</h2><p>Chọn kiểu bạn thích.</p></section>",
-      "css": ".ds-panel{border:1px solid var(--color-line,#d9e2e9);border-radius:var(--radius-panel,1rem);background:var(--color-white,#ffffff);color:var(--color-ink,#203a56);padding:1.25rem;font-family:var(--font-sans,'Be Vietnam Pro',ui-sans-serif,system-ui,sans-serif);line-height:1.5}.ds-panel h2{font-family:var(--font-display,'Manrope',ui-sans-serif,system-ui,sans-serif);font-size:1.0625rem;font-weight:600;line-height:1.4;letter-spacing:-.015em;margin:0}.ds-panel p{margin:.25rem 0 0;color:var(--color-muted,#53677a);font-size:.875rem}@media(min-width:48rem){.ds-panel{padding:1.5rem}}",
-      "refersTo": "panel"
-    },
-    {
-      "name": "Nổi mềm Primary Button",
-      "kind": "button",
-      "refersTo": "soft-button-primary",
-      "description": "Coral action with recessed active state.",
-      "html": "<div class=\"ds-soft\"><button class=\"ds-button ds-primary\" type=\"button\">Lưu giao diện</button></div>",
-      "css": ".ds-soft{--color-canvas:#e6eef5;--color-white:#e6eef5;--color-ink:#293e50;--color-muted:#526578;--color-line:#c5d3df;--color-input-line:#74899c;--color-surplus-bg:#d9e9e4;--radius-control:1rem;--radius-panel:1.5rem;--material-accent:#ee917b;--material-accent-ink:#542b25;--material-shadow:rgb(112 140 165 / 30%);--material-light:rgb(255 255 255 / 85%);--material-raised:8px 8px 20px var(--material-shadow), -8px -8px 20px var(--material-light);--material-control:4px 4px 10px var(--material-shadow), -4px -4px 10px var(--material-light);--material-inset:inset 4px 4px 8px var(--material-shadow), inset -4px -4px 8px var(--material-light);--material-pressed:inset 2px 2px 5px var(--material-shadow), inset -2px -2px 5px var(--material-light);background:var(--color-canvas);color:var(--color-ink);padding:1.5rem;font-family:var(--font-sans,'Be Vietnam Pro',ui-sans-serif,system-ui,sans-serif)}.ds-button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;min-width:2.75rem;padding:.625rem 1rem;border:0;border-radius:var(--radius-control,.625rem);font-family:var(--font-sans,'Be Vietnam Pro',ui-sans-serif,system-ui,sans-serif);font-size:1rem;font-weight:600;line-height:1.5;cursor:pointer;transition:background-color 150ms ease,opacity 150ms ease}.ds-button:disabled{cursor:not-allowed;opacity:.5}.ds-button:focus-visible{outline:2px solid var(--color-ink,#203a56);outline-offset:3px}.ds-primary{background:var(--material-accent);color:var(--material-accent-ink);border:1px solid transparent;box-shadow:4px 4px 12px var(--material-shadow), -4px -4px 10px var(--material-light), inset 0 1px 0 rgb(255 255 255 / 35%);transition:box-shadow 180ms cubic-bezier(.16,1,.3,1),background-color 180ms ease,opacity 150ms ease}.ds-primary:active:not(:disabled){transform:translateY(1px);box-shadow:var(--material-pressed)}@media(hover:hover){.ds-primary:hover:not(:disabled){background:color-mix(in srgb,var(--material-accent) 90%,#ffffff)}}@media(prefers-reduced-motion:reduce){.ds-primary{transition:none}}@media(forced-colors:active){.ds-soft button,.ds-soft a,.ds-soft label,.ds-soft section{border:1px solid ButtonText;box-shadow:none}.ds-soft [aria-selected=true],.ds-soft [aria-current=page],.ds-soft label:has(input:checked){outline:2px solid Highlight;outline-offset:-3px}}"
-    },
-    {
-      "name": "Nổi mềm Money Input",
+      "name": "Text Field",
       "kind": "input",
-      "refersTo": "soft-input",
-      "description": "Native amount input with visible boundary and inset relief.",
-      "html": "<div class=\"ds-soft\"><label class=\"ds-input-label\">Số tiền (đ)<input class=\"ds-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" value=\"100.000\" placeholder=\"0\"></label></div>",
-      "css": ".ds-soft{--color-canvas:#e6eef5;--color-white:#e6eef5;--color-ink:#293e50;--color-muted:#526578;--color-line:#c5d3df;--color-input-line:#74899c;--color-surplus-bg:#d9e9e4;--radius-control:1rem;--radius-panel:1.5rem;--material-accent:#ee917b;--material-accent-ink:#542b25;--material-shadow:rgb(112 140 165 / 30%);--material-light:rgb(255 255 255 / 85%);--material-raised:8px 8px 20px var(--material-shadow), -8px -8px 20px var(--material-light);--material-control:4px 4px 10px var(--material-shadow), -4px -4px 10px var(--material-light);--material-inset:inset 4px 4px 8px var(--material-shadow), inset -4px -4px 8px var(--material-light);--material-pressed:inset 2px 2px 5px var(--material-shadow), inset -2px -2px 5px var(--material-light);background:var(--color-canvas);color:var(--color-ink);padding:1.5rem;font-family:var(--font-sans,'Be Vietnam Pro',ui-sans-serif,system-ui,sans-serif)}.ds-input-label{display:block;font-family:var(--font-sans,'Be Vietnam Pro',ui-sans-serif,system-ui,sans-serif);font-size:.875rem;font-weight:500;color:var(--color-muted,#53677a)}.ds-input{display:block;width:100%;box-sizing:border-box;margin-top:.25rem;border:1px solid var(--color-input-line,#8193a3);background:var(--color-white,#ffffff);color:var(--color-ink,#203a56);border-radius:var(--radius-control,.625rem);min-height:3rem;padding:.75rem 1rem;font-family:var(--font-display,'Manrope',ui-sans-serif,system-ui,sans-serif);font-size:1.125rem;font-weight:600;line-height:1.5;font-variant-numeric:tabular-nums;caret-color:var(--color-ink,#203a56);transition:border-color 150ms ease,background-color 150ms ease}.ds-input::placeholder{color:var(--color-muted,#53677a);opacity:1}.ds-input:focus-visible{border-color:var(--color-ink,#203a56);outline:2px solid var(--color-ink,#203a56);outline-offset:3px}.ds-input{box-shadow:var(--material-inset)}@media(forced-colors:active){.ds-soft button,.ds-soft a,.ds-soft label,.ds-soft section{border:1px solid ButtonText;box-shadow:none}.ds-soft [aria-selected=true],.ds-soft [aria-current=page],.ds-soft label:has(input:checked){outline:2px solid Highlight;outline-offset:-3px}}"
+      "refersTo": "input",
+      "description": "White field with a 3:1 boundary; focus turns it ink with a soft ring.",
+      "html": "<label class=\"ds-field\"><span>Ghi chú</span><input class=\"ds-input\" placeholder=\"Cà phê sáng\"></label>",
+      "css": ".ds-field{display:grid;gap:.25rem;font-family:var(--font-sans,'Be Vietnam Pro',sans-serif);font-size:.875rem;color:var(--color-muted,#636c6a)}.ds-input{min-height:3rem;padding:.75rem 1rem;border:1px solid var(--color-input-line,#8a9592);border-radius:var(--radius-control,.875rem);background:#fff;color:var(--color-ink,#151716);font:inherit;font-size:1rem;transition:border-color 150ms ease,box-shadow 150ms ease}.ds-input::placeholder{color:var(--color-muted,#636c6a)}.ds-input:focus-visible{outline:2px solid var(--color-ink,#151716);outline-offset:3px;border-color:var(--color-ink,#151716);box-shadow:0 0 0 3px rgb(21 23 22/10%)}"
     },
     {
-      "name": "Nổi mềm Panel",
+      "name": "Card",
       "kind": "card",
-      "refersTo": "soft-panel",
-      "description": "Shared pastel surface with raised paired shadows.",
-      "html": "<div class=\"ds-soft\"><section class=\"ds-panel\"><h2>Giao diện</h2><p>Chọn kiểu bạn thích.</p></section></div>",
-      "css": ".ds-soft{--color-canvas:#e6eef5;--color-white:#e6eef5;--color-ink:#293e50;--color-muted:#526578;--color-line:#c5d3df;--color-input-line:#74899c;--color-surplus-bg:#d9e9e4;--radius-control:1rem;--radius-panel:1.5rem;--material-accent:#ee917b;--material-accent-ink:#542b25;--material-shadow:rgb(112 140 165 / 30%);--material-light:rgb(255 255 255 / 85%);--material-raised:8px 8px 20px var(--material-shadow), -8px -8px 20px var(--material-light);--material-control:4px 4px 10px var(--material-shadow), -4px -4px 10px var(--material-light);--material-inset:inset 4px 4px 8px var(--material-shadow), inset -4px -4px 8px var(--material-light);--material-pressed:inset 2px 2px 5px var(--material-shadow), inset -2px -2px 5px var(--material-light);background:var(--color-canvas);color:var(--color-ink);padding:1.5rem;font-family:var(--font-sans,'Be Vietnam Pro',ui-sans-serif,system-ui,sans-serif)}.ds-panel{border:1px solid var(--color-line,#d9e2e9);border-radius:var(--radius-panel,1rem);background:var(--color-white,#ffffff);color:var(--color-ink,#203a56);padding:1.25rem;font-family:var(--font-sans,'Be Vietnam Pro',ui-sans-serif,system-ui,sans-serif);line-height:1.5}.ds-panel h2{font-family:var(--font-display,'Manrope',ui-sans-serif,system-ui,sans-serif);font-size:1.0625rem;font-weight:600;line-height:1.4;letter-spacing:-.015em;margin:0}.ds-panel p{margin:.25rem 0 0;color:var(--color-muted,#53677a);font-size:.875rem}@media(min-width:48rem){.ds-panel{padding:1.5rem}}.ds-panel{border-color:transparent;box-shadow:var(--material-raised)}@media(forced-colors:active){.ds-soft button,.ds-soft a,.ds-soft label,.ds-soft section{border:1px solid ButtonText;box-shadow:none}.ds-soft [aria-selected=true],.ds-soft [aria-current=page],.ds-soft label:has(input:checked){outline:2px solid Highlight;outline-offset:-3px}}"
+      "refersTo": "card",
+      "description": "White surface with a large radius and soft two-layer shadow; no border.",
+      "html": "<section class=\"ds-card\"><h2>Hạn mức</h2><p class=\"ds-money\">150.000 đ</p></section>",
+      "css": ".ds-card{padding:1.25rem;border-radius:var(--radius-panel,1.5rem);background:#fff;box-shadow:0 1px 2px rgb(20 40 30/4%),0 8px 24px rgb(20 40 30/5%);color:var(--color-ink,#151716);font-family:var(--font-sans,'Be Vietnam Pro',sans-serif)}.ds-card h2{margin:0;font:600 .875rem/1.5 var(--font-sans,'Be Vietnam Pro',sans-serif);color:var(--color-muted,#636c6a)}.ds-money{margin:.25rem 0 0;font:600 1.5rem/1.2 var(--font-display,Manrope,sans-serif);font-variant-numeric:tabular-nums;letter-spacing:-.02em}"
     },
     {
-      "name": "Nổi mềm Navigation",
+      "name": "Hero Card",
+      "kind": "card",
+      "refersTo": "hero-card",
+      "description": "The one lemon card per screen for the figure that matters most.",
+      "html": "<section class=\"ds-hero\"><p>Còn lại hôm nay</p><strong>86.000 đ</strong><span>Đã cộng 12.000 đ dư từ hôm qua</span></section>",
+      "css": ".ds-hero{display:grid;gap:.25rem;padding:1.25rem;border-radius:var(--radius-panel,1.5rem);background:var(--color-yellow,#f5f57a);color:var(--color-ink,#151716);font-family:var(--font-sans,'Be Vietnam Pro',sans-serif)}.ds-hero p{margin:0;font-size:.875rem;font-weight:500}.ds-hero strong{font:600 clamp(2rem,8vw,2.75rem)/1.1 var(--font-display,Manrope,sans-serif);font-variant-numeric:tabular-nums;letter-spacing:-.03em}.ds-hero span{font-size:.8125rem}"
+    },
+    {
+      "name": "Segment",
+      "kind": "chip",
+      "refersTo": "segment",
+      "description": "Ink pill tray; the selected option turns lemon.",
+      "html": "<div class=\"ds-seg\" role=\"group\" aria-label=\"Loại\"><button type=\"button\" aria-pressed=\"true\">Chi</button><button type=\"button\" aria-pressed=\"false\">Thu</button></div>",
+      "css": ".ds-seg{display:grid;grid-template-columns:1fr 1fr;gap:.25rem;padding:.3125rem;border-radius:999px;background:var(--color-ink,#151716);max-width:16rem}.ds-seg button{min-height:2.75rem;border:0;border-radius:999px;padding:.5rem .75rem;background:transparent;color:rgb(255 255 255/78%);font:500 .875rem var(--font-sans,'Be Vietnam Pro',sans-serif);cursor:pointer;transition:background-color 150ms ease,color 150ms ease}.ds-seg button[aria-pressed=true]{background:var(--color-yellow,#f5f57a);color:var(--color-ink,#151716);font-weight:600}.ds-seg button[aria-pressed=false]:hover{color:#fff;background:rgb(255 255 255/10%)}.ds-seg button:focus-visible{outline:2px solid var(--color-yellow,#f5f57a);outline-offset:3px}"
+    },
+    {
+      "name": "Cycle Switcher",
+      "kind": "custom",
+      "description": "Ink pill with round arrow buttons and a live cycle label; sits in page headers.",
+      "html": "<div class=\"ds-cycle\" role=\"group\" aria-label=\"Chuyển vòng\"><button type=\"button\" aria-label=\"Vòng trước\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m14 6-6 6 6 6\"/></svg></button><span aria-live=\"polite\">21/11 – 20/12/2026</span><button type=\"button\" aria-label=\"Vòng sau\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m10 6 6 6-6 6\"/></svg></button></div>",
+      "css": ".ds-cycle{display:inline-flex;align-items:center;gap:.25rem;padding:.375rem;border-radius:999px;background:var(--color-ink,#151716);color:#fff}.ds-cycle button{display:flex;align-items:center;justify-content:center;width:2.5rem;height:2.5rem;border:0;border-radius:999px;background:rgb(255 255 255/10%);color:inherit;cursor:pointer}.ds-cycle button:hover{background:rgb(255 255 255/20%)}.ds-cycle button:focus-visible{outline:2px solid var(--color-yellow,#f5f57a);outline-offset:3px}.ds-cycle span{padding:0 .75rem;font:600 .9375rem var(--font-display,Manrope,sans-serif);font-variant-numeric:tabular-nums;white-space:nowrap}"
+    },
+    {
+      "name": "Navigation Rail",
       "kind": "nav",
-      "refersTo": "soft-navigation",
-      "description": "Current page is recessed; other links remain raised.",
-      "html": "<div class=\"ds-soft\"><nav class=\"ds-nav\" aria-label=\"Điều hướng chính\"><a class=\"ds-nav-link\" href=\"/\" aria-current=\"page\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>Hôm nay</a><a class=\"ds-nav-link\" href=\"/history\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 3-6.7M3 5v4h4M12 8v4l2.5 2.5\"/></svg>Lịch sử</a></nav></div>",
-      "css": ".ds-soft{--color-canvas:#e6eef5;--color-white:#e6eef5;--color-ink:#293e50;--color-muted:#526578;--color-line:#c5d3df;--color-input-line:#74899c;--color-surplus-bg:#d9e9e4;--radius-control:1rem;--radius-panel:1.5rem;--material-accent:#ee917b;--material-accent-ink:#542b25;--material-shadow:rgb(112 140 165 / 30%);--material-light:rgb(255 255 255 / 85%);--material-raised:8px 8px 20px var(--material-shadow), -8px -8px 20px var(--material-light);--material-control:4px 4px 10px var(--material-shadow), -4px -4px 10px var(--material-light);--material-inset:inset 4px 4px 8px var(--material-shadow), inset -4px -4px 8px var(--material-light);--material-pressed:inset 2px 2px 5px var(--material-shadow), inset -2px -2px 5px var(--material-light);background:var(--color-canvas);color:var(--color-ink);padding:1.5rem;font-family:var(--font-sans,'Be Vietnam Pro',ui-sans-serif,system-ui,sans-serif)}.ds-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem;background:var(--color-white,#ffffff);font-family:var(--font-sans,'Be Vietnam Pro',ui-sans-serif,system-ui,sans-serif)}.ds-nav-link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;padding:.5rem;border-radius:var(--radius-control,.625rem);color:var(--color-muted,#53677a);font-size:.75rem;line-height:1.5;text-decoration:none;transition:color 150ms cubic-bezier(.4,0,.2,1),background-color 150ms cubic-bezier(.4,0,.2,1)}.ds-nav-link[aria-current=page]{background:var(--color-surplus-bg,#e1f1ee);font-weight:600;color:var(--color-ink,#203a56)}.ds-nav-link:hover:not([aria-current=page]){background:var(--color-surplus-bg,#e1f1ee);color:var(--color-ink,#203a56)}.ds-nav-link:focus-visible{outline:2px solid var(--color-ink,#203a56);outline-offset:3px}@media(min-width:48rem){.ds-nav-link{flex-direction:row;gap:.5rem;padding:.75rem;font-size:.875rem}}.ds-nav{gap:.75rem;background:var(--color-canvas)}.ds-nav-link{background:var(--color-white);box-shadow:var(--material-control)}.ds-nav-link[aria-current=page]{background:var(--color-white);box-shadow:var(--material-inset)}.ds-nav-link[aria-current=page] svg{color:var(--material-accent-ink)}.ds-nav-link:hover:not([aria-current=page]){background:var(--color-white)}@media(forced-colors:active){.ds-soft button,.ds-soft a,.ds-soft label,.ds-soft section{border:1px solid ButtonText;box-shadow:none}.ds-soft [aria-selected=true],.ds-soft [aria-current=page],.ds-soft label:has(input:checked){outline:2px solid Highlight;outline-offset:-3px}}"
-    },
-    {
-      "name": "Nổi mềm Style Choice",
-      "kind": "custom",
-      "refersTo": "soft-choice",
-      "description": "Native radio selection stays inset; style choice is separate from cycle palette.",
-      "html": "<div class=\"ds-soft\"><fieldset class=\"ds-choices\"><legend>Kiểu giao diện</legend><label class=\"ds-choice\"><input type=\"radio\" name=\"ds-visualStyle\" value=\"modern\" checked><span class=\"ds-choice-content\"><strong>Hiện tại</strong><span>Thoáng, phẳng, dễ tập trung vào số liệu.</span></span></label><label class=\"ds-choice\"><input type=\"radio\" name=\"ds-visualStyle\" value=\"skeuomorphic\"><span class=\"ds-choice-content\"><strong>Nổi mềm</strong><span>Bề mặt pastel, bóng nổi mềm và nút bấm lõm nhẹ.</span></span></label></fieldset></div>",
-      "css": ".ds-soft{--color-canvas:#e6eef5;--color-white:#e6eef5;--color-ink:#293e50;--color-muted:#526578;--color-line:#c5d3df;--color-input-line:#74899c;--color-surplus-bg:#d9e9e4;--radius-control:1rem;--radius-panel:1.5rem;--material-accent:#ee917b;--material-accent-ink:#542b25;--material-shadow:rgb(112 140 165 / 30%);--material-light:rgb(255 255 255 / 85%);--material-raised:8px 8px 20px var(--material-shadow), -8px -8px 20px var(--material-light);--material-control:4px 4px 10px var(--material-shadow), -4px -4px 10px var(--material-light);--material-inset:inset 4px 4px 8px var(--material-shadow), inset -4px -4px 8px var(--material-light);--material-pressed:inset 2px 2px 5px var(--material-shadow), inset -2px -2px 5px var(--material-light);background:var(--color-canvas);color:var(--color-ink);padding:1.5rem;font-family:var(--font-sans,'Be Vietnam Pro',ui-sans-serif,system-ui,sans-serif)}.ds-choices{display:grid;gap:.75rem;border:0;padding:0;margin:0;font-family:var(--font-sans,'Be Vietnam Pro',ui-sans-serif,system-ui,sans-serif);color:var(--color-ink,#203a56)}.ds-choices legend{padding:0;margin-bottom:.75rem}.ds-choice{display:flex;gap:.75rem;align-items:flex-start;padding:1rem;border:1px solid var(--color-line,#d9e2e9);border-radius:var(--radius-control,.625rem);background:var(--color-white,#ffffff);cursor:pointer}.ds-choice:has(input:checked){border-color:var(--color-ink,#203a56);box-shadow:0 0 0 1px var(--color-ink,#203a56)}.ds-choice:focus-within{outline:2px solid var(--color-ink,#203a56);outline-offset:3px}.ds-choice input{margin-top:.25rem;accent-color:var(--color-ink,#203a56)}.ds-choice-content{display:grid;gap:.375rem;line-height:1.5}.ds-choice-content strong{font-family:var(--font-display,'Manrope',ui-sans-serif,system-ui,sans-serif);font-weight:700}.ds-choice-content span{color:var(--color-muted,#53677a);font-size:.875rem}@media(min-width:40rem){.ds-choices{grid-template-columns:repeat(2,minmax(0,1fr))}}.ds-choice{border-color:transparent;box-shadow:var(--material-control)}.ds-choice:has(input:checked){border-color:var(--color-input-line);box-shadow:var(--material-inset)}@media(forced-colors:active){.ds-soft button,.ds-soft a,.ds-soft label,.ds-soft section{border:1px solid ButtonText;box-shadow:none}.ds-soft [aria-selected=true],.ds-soft [aria-current=page],.ds-soft label:has(input:checked){outline:2px solid Highlight;outline-offset:-3px}}"
-    },
-    {
-      "name": "Nổi mềm Segmented Tabs",
-      "kind": "custom",
-      "refersTo": "soft-segment",
-      "description": "Pressed tray and recessed selected tab.",
-      "html": "<div class=\"ds-soft\"><div class=\"ds-segment\" role=\"tablist\" aria-label=\"Loại giao dịch\"><button type=\"button\" role=\"tab\" aria-selected=\"true\">Chi</button><button type=\"button\" role=\"tab\" aria-selected=\"false\">Thu</button></div></div>",
-      "css": ".ds-soft{--color-canvas:#e6eef5;--color-white:#e6eef5;--color-ink:#293e50;--color-muted:#526578;--color-line:#c5d3df;--color-input-line:#74899c;--color-surplus-bg:#d9e9e4;--radius-control:1rem;--radius-panel:1.5rem;--material-accent:#ee917b;--material-accent-ink:#542b25;--material-shadow:rgb(112 140 165 / 30%);--material-light:rgb(255 255 255 / 85%);--material-raised:8px 8px 20px var(--material-shadow), -8px -8px 20px var(--material-light);--material-control:4px 4px 10px var(--material-shadow), -4px -4px 10px var(--material-light);--material-inset:inset 4px 4px 8px var(--material-shadow), inset -4px -4px 8px var(--material-light);--material-pressed:inset 2px 2px 5px var(--material-shadow), inset -2px -2px 5px var(--material-light);background:var(--color-canvas);color:var(--color-ink);padding:1.5rem;font-family:var(--font-sans,'Be Vietnam Pro',ui-sans-serif,system-ui,sans-serif)}.ds-segment{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;padding:.5rem;border-radius:1rem;background:var(--color-canvas);box-shadow:var(--material-pressed)}.ds-segment button{min-height:2.75rem;min-width:0;padding:.5rem;border:0;border-radius:.75rem;background:transparent;color:var(--color-muted);font:500 .875rem/1.5 var(--font-sans,'Be Vietnam Pro',sans-serif);cursor:pointer}.ds-segment button[aria-selected=true]{background:var(--color-white);color:var(--color-ink);font-weight:600;box-shadow:var(--material-pressed)}.ds-segment button:hover{color:var(--color-ink)}.ds-segment button:focus-visible{outline:2px solid var(--color-ink);outline-offset:3px}.ds-segment button:disabled{opacity:.5;cursor:not-allowed}@media(forced-colors:active){.ds-soft button,.ds-soft a,.ds-soft label,.ds-soft section{border:1px solid ButtonText;box-shadow:none}.ds-soft [aria-selected=true],.ds-soft [aria-current=page],.ds-soft label:has(input:checked){outline:2px solid Highlight;outline-offset:-3px}}"
+      "refersTo": "nav-current",
+      "description": "Desktop icon rail: 3.25rem circles, the current page in ink.",
+      "html": "<nav class=\"ds-rail\" aria-label=\"Điều hướng\"><a href=\"#\" aria-current=\"page\" aria-label=\"Hôm nay\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 8v4l3 2\"/></svg></a><a href=\"#\" aria-label=\"Lịch sử\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 3-6.7\"/><path d=\"M3 5v4h4\"/></svg></a><a href=\"#\" aria-label=\"Thống kê\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" aria-hidden=\"true\"><path d=\"M4 20V10M9 20V4M14 20v-7M19 20V8\"/></svg></a></nav>",
+      "css": ".ds-rail{display:inline-flex;flex-direction:column;gap:.75rem;padding:.75rem;border-radius:999px;background:rgb(255 255 255/55%)}.ds-rail a{display:flex;align-items:center;justify-content:center;width:3.25rem;height:3.25rem;border-radius:999px;background:#fff;color:var(--color-ink,#151716)}.ds-rail a:hover{background:var(--color-canvas,#f3f6f5)}.ds-rail a[aria-current=page]{background:var(--color-ink,#151716);color:#fff}.ds-rail a:focus-visible{outline:2px solid var(--color-ink,#151716);outline-offset:3px}"
     }
   ],
   "narrative": {
-    "northStar": "A dependable daily ledger",
-    "overview": "Tideline is an operating interface for frequent money entries. Numbers, navigation and semantic status colors stay stable across the incumbent **Hiện tại** style and the soft relief **Nổi mềm** style. The style is chosen separately from the palette: each style owns four themes that rotate with the spending cycle, beginning with the cycle containing account creation.\n\nNổi mềm uses pastel surfaces of one shared color, with upper-left light and lower-right shade. Raised actions press inward; fields and selected controls remain recessed. Manrope and Be Vietnam Pro retain the familiar hierarchy so material depth supports daily entry and reading.",
+    "northStar": "A calm money desk",
+    "overview": "Tideline is a daily ledger used several times a day. One visual style, no theme switching: a fixed mint-to-lime gradient canvas, white cards with large radii, one lemon-yellow card per screen for the number that matters most, and black pill controls. Manrope carries headings and amounts; Be Vietnam Pro carries body copy.",
     "keyCharacteristics": [
-      "Numbers and actions stay prominent across styles.",
-      "Palette changes mark a new cycle without relocating controls.",
-      "Nổi mềm uses same-color relief and recessed selections."
+      "One highlighted (yellow) figure per screen: today's remaining amount, end-of-cycle balance or the payables forecast.",
+      "Black pills for actions, segments and the cycle switcher; yellow marks the selected option.",
+      "Surplus green and deficit red keep their meaning everywhere."
     ],
     "rules": [
       {
-        "name": "The Semantic Color Rule",
-        "body": "Positive balance remains green and deficit remains red in all eight themes. Labels, input boundaries and status backgrounds follow the active palette.",
+        "name": "The Yellow Rule",
+        "body": "`yellow` is reserved for the hero figure, the selected segment, chart tooltips and the active chart column (`yellow-strong`). Never use it for body text or as a large background behind several figures. Today's ledger row uses the paler `today-row`.",
         "section": "colors"
       },
       {
-        "name": "The Shared Surface Rule",
-        "body": "Nổi mềm uses the same color for canvas and surfaces; paired shadows define depth, while selected tabs, navigation and radio choices stay inset.",
-        "section": "elevation"
+        "name": "The Semantic Color Rule",
+        "body": "Positive balances are `surplus`, negative ones `deficit`, with their `-bg` fills for status chips and messages.",
+        "section": "colors"
       }
     ],
     "dos": [
-      "Do preserve readable contrast and semantic surplus/deficit meaning in every palette.",
-      "Do show the style choice separately from the current cycle theme in Settings.",
-      "Do keep native field boundaries, visible focus and consistent navigation positions across styles."
+      "Do keep one yellow hero figure per screen.",
+      "Do keep the contrast of amounts, focus outlines and field boundaries readable.",
+      "Do reuse `PageHeader`, `CycleSwitcher`, `DotChart`, `ui-card`, `ui-button` and `ui-segment` before writing new styles."
     ],
     "donts": [
-      "Don't let material lighting reduce the contrast of amount text or chart data.",
-      "Don't change the spending calculation or transaction history when the theme changes.",
-      "Don't replace recessed selected controls with raised shadows in Nổi mềm."
+      "Don't add themes, style choices or dark mode without a design decision.",
+      "Don't put borders on cards or square corners on buttons.",
+      "Don't change spending calculations to fit a visual."
     ]
   }
 }

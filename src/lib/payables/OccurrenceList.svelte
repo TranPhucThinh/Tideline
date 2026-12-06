@@ -4,10 +4,10 @@
 	let { rows, today, onaction, onitem, busy = false, historical = false, removalCycle }: { rows: Occurrence[]; today: string; onaction: (action: string, row: Occurrence) => void; onitem?: (id: string) => void; busy?: boolean; historical?: boolean; removalCycle?: { start: string; end: string } } = $props();
 </script>
 
-<ul class="divide-y divide-line">
+<ul class="grid gap-2.5">
 	{#each rows as row (row.id)}
 		{@const status = statusOf(row, today)}
-		<li class="py-4 first:pt-0 last:pb-0">
+		<li class="min-w-0 rounded-[1.25rem] bg-canvas p-4">
 			<div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
 				<div class="min-w-0">
 					{#if onitem}<button class="break-words text-left font-semibold underline-offset-4 hover:underline" onclick={() => onitem?.(row.item_id)}>{row.name}</button>{:else}<p class="break-words font-semibold">{row.name}</p>{/if}
@@ -17,7 +17,7 @@
 			</div>
 			<div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
 				<span class="text-muted">Hạn {row.due.split('-').reverse().join('/')}</span>
-				<span class="rounded-full px-2 py-1 {status === 'overdue' || status === 'today' ? 'bg-deficit-bg text-deficit' : status === 'paid' ? 'bg-surplus-bg text-surplus' : 'bg-canvas text-muted'}">{statusLabels[status]}</span>
+				<span class="rounded-full px-2 py-1 {status === 'overdue' || status === 'today' ? 'bg-deficit-bg text-deficit' : status === 'paid' ? 'bg-surplus-bg text-surplus' : 'bg-white text-muted'}">{statusLabels[status]}</span>
 				{#if row.paid_on}<span class="text-muted">Đã trả ngày {row.paid_on.split('-').reverse().join('/')}</span>{/if}
 			</div>
 			{#if !historical}
