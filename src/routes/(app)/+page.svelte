@@ -601,7 +601,7 @@
 	<div class="ui-card flex min-h-[7.5rem] min-w-0 flex-col justify-between p-3.5 lg:min-h-[9.5rem] lg:p-4">
 		<span class="flex h-10 w-10 items-center justify-center rounded-full {tone === 'limit' ? 'bg-yellow/40' : tone === 'out' ? 'bg-deficit-bg text-deficit' : 'bg-surplus-bg text-surplus'}" aria-hidden="true">
 			<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-				{#if tone === 'limit'}<path d="M4 18a8 8 0 1 1 16 0" /><path d="m12 18 3.5-5" />{:else if tone === 'out'}<path d="M7 17 17 7M8 7h9v9" />{:else}<path d="M17 7 7 17M16 17H7V8" />{/if}
+				{#if tone === 'limit'}<path d="M3.34 19a10 10 0 1 1 17.32 0" /><path d="m12 14 4-4" />{:else if tone === 'out'}<path d="M7 17 17 7M8 7h9v9" />{:else}<path d="M17 7 7 17M16 17H7V8" />{/if}
 			</svg>
 		</span>
 		<div class="min-w-0">
