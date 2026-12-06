@@ -72,6 +72,8 @@ body {
 		min-height: 2.75rem;
 		min-width: 2.75rem;
 		cursor: pointer;
+		/* Chặn double-tap zoom của iOS khi bấm nhanh (numpad), vẫn cho pinch zoom. */
+		touch-action: manipulation;
 	}
 
 	button:disabled {
