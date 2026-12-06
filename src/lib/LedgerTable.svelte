@@ -2,11 +2,12 @@
 	import type { CycleLedgerRow } from '$lib/cycle';
 	import { formatMoney, formatSignedMoney } from '$lib/money';
 
-	let { rows, cycleDays = false, compactRows = false, label }: {
+	let { rows, compactRows = false, label, today }: {
 		rows: CycleLedgerRow[];
-		cycleDays?: boolean;
 		compactRows?: boolean;
 		label: string;
+		/** Ngày được tô nổi bật (hôm nay). */
+		today?: string;
 	} = $props();
 
 	function compactMoney(amount: number, signed = false): string {
@@ -35,8 +36,8 @@
 		</thead>
 		<tbody>
 			{#each rows as row (row.date)}
-				<tr>
-					<th scope="row"><span class="mobile-label" aria-hidden="true">Ngày </span>{cycleDays ? `N${row.cycleDay}` : row.day}</th>
+				<tr class:today={row.date === today} aria-current={row.date === today ? 'date' : undefined}>
+					<th scope="row"><span class="mobile-label" aria-hidden="true">Ngày </span>{row.day}/{Number(row.date.slice(5, 7))}{#if row.date === today}<span class="today-tag">Hôm nay</span>{/if}</th>
 					<td><span class="mobile-label" aria-hidden="true">Hạn mức</span><span class="money text-muted"><span class="full-value">{formatMoney(row.limit)}</span><span class="compact-value" aria-hidden="true" title={formatMoney(row.limit)}>{compactMoney(row.limit)}</span></span></td>
 					<td><span class="mobile-label" aria-hidden="true">Đã chi</span><span class="money"><span class="full-value">{formatMoney(row.spent)}</span><span class="compact-value" aria-hidden="true" title={formatMoney(row.spent)}>{compactMoney(row.spent)}</span></span></td>
 					<td><span class="mobile-label" aria-hidden="true">Thu</span><span class="money {row.income > 0 ? 'text-surplus' : 'text-muted'}"><span class="full-value">{row.income > 0 ? '+' + formatMoney(row.income) : '—'}</span><span class="compact-value" aria-hidden="true" title={row.income > 0 ? '+' + formatMoney(row.income) : '—'}>{row.income > 0 ? compactMoney(row.income, true) : '—'}</span></span></td>
@@ -49,11 +50,25 @@
 
 <style>
 	.ledger-surface {
-		border: 1px solid var(--color-line);
+		padding: 0.5rem;
 		border-radius: var(--radius-panel);
 		background: var(--color-white);
+		box-shadow: var(--shadow-card);
 		/* Clip header and final-row backgrounds to the rounded table frame. */
 		overflow: hidden;
+	}
+	tr.today > * { background: #fbfbd6; }
+	tr.today > :first-child { border-radius: 0.875rem 0 0 0.875rem; }
+	tr.today > :last-child { border-radius: 0 0.875rem 0.875rem 0; }
+	.today-tag {
+		margin-left: 0.5rem;
+		padding: 0.125rem 0.5rem;
+		border-radius: 999px;
+		background: var(--color-ink);
+		color: var(--color-white);
+		font-size: 0.6875rem;
+		font-weight: 600;
+		vertical-align: 1px;
 	}
 	.ledger-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
 	/* Keep column headers available to assistive technology in the stacked view. */
@@ -89,7 +104,6 @@
 			overflow: visible;
 			clip-path: none;
 			white-space: normal;
-			background: var(--color-canvas);
 		}
 		.compact-rows tbody { display: table-row-group; }
 		.compact-rows tbody tr { display: table-row; }
@@ -103,7 +117,8 @@
 		.compact-rows tbody tr:last-child > th,
 		.compact-rows tbody tr:last-child > td { border-bottom: 0; }
 		.compact-rows thead th { color: var(--color-muted); font-weight: 500; }
-		.compact-rows th:first-child { width: 3rem; padding-left: 0.75rem; text-align: left; }
+		.compact-rows th:first-child { width: 3.25rem; padding-left: 0.5rem; text-align: left; }
+		.compact-rows .today-tag { display: none; }
 		.compact-rows th:last-child, .compact-rows td:last-child { padding-right: 0.5rem; }
 		.compact-rows td { display: table-cell; }
 		.compact-rows .mobile-label { display: none; }
@@ -129,10 +144,10 @@
 		tbody { display: table-row-group; }
 		tbody tr { display: table-row; }
 		th, td { padding: 1rem; text-align: right; }
-		thead { background: var(--color-canvas); }
-		thead th:first-child { border-top-left-radius: var(--radius-panel); }
-		thead th:last-child { border-top-right-radius: var(--radius-panel); }
-		thead th { color: var(--color-muted); font-weight: 500; border-bottom: 1px solid var(--color-line); }
+		thead th { color: var(--color-muted); font-size: 0.8125rem; font-weight: 500; border-bottom: 1px solid var(--color-line); }
+		th, td { padding: 0.8125rem 1rem; }
+		tbody th { font-weight: 500; }
+		tbody td { font-family: var(--font-display); font-weight: 500; }
 		th:first-child { text-align: left; }
 		td { display: table-cell; white-space: nowrap; }
 		.mobile-label { display: none; }

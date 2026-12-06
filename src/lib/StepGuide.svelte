@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Hướng dẫn từng bước cho người dùng mới, hiển thị dạng modal 1 lần đầu.
-	// Mở lại bất cứ lúc nào qua nút (?) ở góc trên phải của các trang (app).
+	// Mở lại bất cứ lúc nào qua nút (?) cuối thanh điều hướng (góc trên phải trên mobile).
 
 	let { open = false, onclose }: { open?: boolean; onclose?: () => void } = $props();
 
@@ -18,22 +18,22 @@
 		},
 		{
 			title: 'Trang “Hôm nay”',
-			body: 'Số lớn màu xanh cho biết còn bao nhiêu để chi hôm nay. Nếu chi vượt, số sẽ chuyển đỏ và báo “Đã vượt hạn mức” — bạn thấy ngay hôm nay còn dư hay đã vượt, cùng hạn mức và số đã chi ở phía dưới. Khối “Gợi ý chi tiêu” ngay bên dưới tính mức chi/ngày cho các ngày còn lại để cuối vòng không bị âm: đang dư thì gợi ý cao hơn mục tiêu, đang âm thì thấp hơn.',
+			body: 'Thẻ vàng “Còn lại hôm nay” cho biết còn bao nhiêu để chi hôm nay; nếu chi vượt, số sẽ chuyển đỏ. Dòng gợi ý ngay dưới tiêu đề tính mức chi/ngày cho các ngày còn lại để cuối vòng không bị âm. Biểu đồ chấm cho thấy chi tiêu từng ngày của vòng: bấm vào một cột để ghi khoản cho ngày đó.',
 			icon: 'today'
 		},
 		{
 			title: 'Thêm khoản chi',
-			body: 'Nhập số tiền (kèm ghi chú tuỳ ý, ví dụ “cà phê sáng”) rồi bấm “Thêm khoản chi”. Nhấn vào một khoản chi để sửa lại số tiền/ghi chú hoặc xoá (có hỏi xác nhận trước khi xoá).',
+			body: 'Chọn Chi hoặc Thu, nhập số tiền bằng bàn phím số (hoặc gõ phím số), thêm ghi chú tuỳ ý rồi bấm nút thêm. Trên điện thoại, bấm “Chi” hoặc “Thu” để mở bảng nhập. Nhấn vào một khoản để sửa số tiền/ghi chú hoặc xoá (có hỏi xác nhận).',
 			icon: 'plus'
 		},
 		{
 			title: 'Xem lịch sử',
-			body: 'Trang “Lịch sử” liệt kê hạn mức, số đã chi và số dư của từng ngày trong vòng. Dùng nút “Vòng trước / Vòng sau” để xem vòng chi tiêu khác.',
+			body: 'Trang “Lịch sử” liệt kê hạn mức, số đã chi và số dư của từng ngày trong vòng, mới nhất ở trên. Dùng hai mũi tên trên thanh đen để xem vòng chi tiêu khác.',
 			icon: 'history'
 		},
 		{
 			title: 'Thống kê',
-			body: 'Trang “Thống kê” tóm tắt tổng chi, số ngày tiết kiệm/vượt hạn mức. Phần biểu đồ cho phép xem theo ngày, tuần hoặc tháng để nhìn nhanh xu hướng chi tiêu của cả vòng.',
+			body: 'Trang “Thống kê” tóm tắt số dư cuối kỳ, tổng chi, số ngày tiết kiệm/vượt hạn mức, kèm biểu đồ chấm theo ngày và những ngày chi cao nhất của vòng.',
 			icon: 'stats'
 		},
 		{
@@ -143,7 +143,7 @@
 				<button
 					type="button"
 					onclick={close}
-					class="rounded-xl px-2 py-3 text-sm font-medium text-muted hover:text-ink"
+					class="rounded-full px-3 py-3 text-sm font-medium text-muted hover:text-ink"
 				>
 					Bỏ qua
 				</button>
@@ -154,7 +154,7 @@
 
 {#snippet StepIcon(opts: { name: string })}
 	{@const { name } = opts}
-	<span class="rounded-xl bg-ink p-2.5 text-white">
+	<span class="rounded-full bg-yellow p-3 text-ink">
 		<svg
 			width="24"
 			height="24"

@@ -2,23 +2,23 @@
 version: 1
 slug: "src-app-css"
 primary_target: "src/app.css"
-related_targets: ["src/routes/(app)/settings/+page.svelte","src/routes/(app)/+layout.svelte"]
+related_targets: ["src/routes/(app)/+layout.svelte","src/routes/(app)/+page.svelte","src/lib/DotChart.svelte","src/lib/PageHeader.svelte","src/lib/CycleSwitcher.svelte"]
 ---
 
-# Soft UI appearance
+# Tideline single style
 
-Mode: Operate. Scope: the existing skeuomorphic style across Today, Settings, History and Stats; modern styling and accounting behavior stay established. Reference: the user-supplied blue-grey neumorphic banking UI, not a pixel-identical new banking product. Four cycle palettes remain; use distinct pastels unless the user steers otherwise.
+Mode: Operate. Scope: the whole app (Today, History, Stats, Payables, Settings, auth and setup) in one visual style; spending calculations and data stay as they are. Reference: the user-supplied fintech dashboard (mint gradient, white cards, lemon hero card, black pills, icon rail, dotted bar chart, numpad entry panel), used for layout and visual language, not copied pixel for pixel. The earlier style choice and cycle-based themes are removed.
 
 ## Direction contract
 
-THESIS: A familiar spending app made tactile through soft, same-color relief, replacing the paper-and-brass treatment the user rejected.
+THESIS: A calm money desk: today's remaining amount in one lemon card, everything else quiet white on a mint gradient.
 
-OWN-WORLD: Blue-grey first, warm sand, jade and rose companion palettes. Manrope and Be Vietnam Pro remain. Diffuse light from the upper left and shade to the lower right define raised surfaces; paired inset shadows define fields and selected controls. Coral marks the primary action, with dark readable text.
+OWN-WORLD: Fixed mint-to-lime gradient canvas, white cards with 24px radii and soft shadows, ink text and black pill controls, lemon for the single hero figure and selected options. Manrope for headings and amounts, Be Vietnam Pro for body. No dark mode.
 
-STORY: Read today's balance, enter an amount, then review transactions. Green and red keep their financial meanings. Native radio, date, input and button behavior remains recognizable.
+STORY: See what is left today, enter an amount on the numpad, glance at the dotted chart, move to another cycle with the black switcher. Green and red keep their financial meaning.
 
-FIRST VIEWPORT: The existing Tideline header and navigation above the current-cycle label; a raised balance panel and entry form lead on desktop, stacked on mobile. The entry form retains its standard tabs, date, money and note fields. Mobile navigation has four raised controls, with the current item pressed in.
+FIRST VIEWPORT: Desktop: icon rail, greeting header with advice strip, the yellow "Còn lại hôm nay" card with Chi/Thu/Phải trả actions, stat cards, entries and the dotted chart, with the entry panel fixed on the right. Mobile: stacked content, bottom navigation, the entry panel as a bottom sheet.
 
-FORM: User-pinned reference, code-led. No concept tournament: reference selection and Operate limits settle the visual world. Signature interaction: a raised button presses into the shared surface while selected tabs remain recessed.
+FORM: User-pinned reference, mockup-approved (previews/mockup-today.html, previews/mockup-pages.html). Signature interaction: tapping a chart column picks the entry date; the numpad also follows the keyboard.
 
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+FINISH: DESIGN.md rewritten for the single style; screenshots at 1440, 1100 and 375 pixels checked before shipping.

@@ -17,19 +17,21 @@
 </svelte:head>
 
 <div class="auth-layout">
-	<div class="mb-8">
+<div class="ui-card p-6 sm:p-8">
+	<img src="/icon.svg" alt="" width="48" height="48" class="mb-6" />
+	<div class="mb-6">
 		<h1 class="page-title">Đăng nhập</h1>
 		<p class="mt-1 text-sm text-muted">Tiếp tục quản lý chi tiêu hằng ngày của bạn.</p>
 	</div>
 
 	{#if !isSupabaseConfigured()}
-		<div class="rounded-xl bg-deficit-bg px-4 py-3 text-sm text-deficit">
+		<div class="rounded-control bg-deficit-bg px-4 py-3 text-sm text-deficit">
 			Chưa cấu hình Supabase. Xem hướng dẫn tại trang <a href="/setup" class="underline">thiết lập</a>.
 		</div>
 	{/if}
 
 	{#if error}
-		<p class="rounded-xl bg-deficit-bg px-4 py-3 text-sm text-deficit">{error}</p>
+		<p class="rounded-control bg-deficit-bg px-4 py-3 text-sm text-deficit">{error}</p>
 	{/if}
 
 	<form
@@ -65,7 +67,7 @@
 				required
 				bind:value={email}
 				autocomplete="email"
-				class="mt-1 w-full border px-4 py-3 text-base ui-input"
+				class="mt-1 w-full px-4 py-3 text-base ui-input"
 				placeholder="example@gmail.com"
 			/>
 		</div>
@@ -77,7 +79,7 @@
 				required
 				bind:value={password}
 				autocomplete="current-password"
-				class="mt-1 w-full border px-4 py-3 text-base ui-input"
+				class="mt-1 w-full px-4 py-3 text-base ui-input"
 				placeholder="*******"
 			/>
 		</div>
@@ -99,4 +101,5 @@
 		Chưa có tài khoản?
 		<a href="/auth/signup" class="font-medium text-ink underline">Đăng ký</a>
 	</p>
+</div>
 </div>

@@ -30,3 +30,14 @@ export function parseMoneyInput(raw: string): number | null {
 	if (!Number.isFinite(value) || value <= 0) return null;
 	return Math.round(value);
 }
+
+/**
+ * Áp một phím numpad vào chuỗi chữ số của số tiền đang nhập.
+ * key: '0'–'9', '000' hoặc 'back'. Bỏ số 0 ở đầu và chặn quá 12 chữ số.
+ */
+export function pressAmountKey(digits: string, key: string): string {
+	if (key === 'back') return digits.slice(0, -1);
+	if (!/^(\d|000)$/.test(key)) return digits;
+	const next = (digits + key).replace(/^0+/, '');
+	return next.length > 12 ? digits : next;
+}

@@ -9,6 +9,8 @@
 	} from '$lib/cycle';
 	import { formatMoney } from '$lib/money';
 	import LedgerTable from '$lib/LedgerTable.svelte';
+	import PageHeader from '$lib/PageHeader.svelte';
+	import CycleSwitcher from '$lib/CycleSwitcher.svelte';
 	import { createLimitLookups } from '$lib/settings';
 	import type { LimitSetting } from '$lib/types';
 
@@ -48,49 +50,50 @@
 		});
 	}
 
-	function fmt(s: string): string {
+	function fmt(s: string, withYear = false): string {
 		const [y, m, d] = s.split('-').map(Number);
-		return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
+		return withYear ? `${d}/${m}/${y}` : `${d}/${m}`;
 	}
 
-	const header = $derived.by(() => {
-		return isCurrent ? `${fmt(bound.start)} – hôm nay` : `${fmt(bound.start)} – ${fmt(bound.end)}`;
-	});
+	const cycleLabel = $derived(`${fmt(bound.start)} – ${fmt(bound.end, true)}`);
+	// Mới nhất lên đầu.
+	const tableRows = $derived([...visibleRows].reverse());
 </script>
 
 <svelte:head>
 	<title>Lịch sử — chi tiêu</title>
 </svelte:head>
 
-<!-- Tiêu đề + chuyển vòng -->
-<div class="mb-6">
-	<h1 class="page-title">Lịch sử</h1>
-	<p class="page-context mt-2">{header}</p>
-	<p class="page-context mt-1"><span class="money">{formatMoney(totalSpent)}</span> chi · <span class="money">+{formatMoney(totalIncome)}</span> thu</p>
-	<div class="cycle-controls">
-		<button
-			onclick={() => goCycle(-1)}
-			class="ui-button ui-button-secondary text-sm"
-		>
-			&larr; Vòng trước
-		</button>
-		<button
-			onclick={() => goCycle(1)}
-			disabled={isCurrent}
-			class="ui-button ui-button-secondary text-sm"
-		>
-			Vòng sau &rarr;
-		</button>
-	</div>
-</div>
+<div class="grid gap-4 lg:gap-5">
+	<PageHeader title="Lịch sử" context={isCurrent ? 'Vòng hiện tại · hiển thị đến hôm nay' : 'Vòng đã qua'}>
+		<CycleSwitcher label={cycleLabel} onprev={() => goCycle(-1)} onnext={() => goCycle(1)} nextDisabled={isCurrent} />
+	</PageHeader>
 
-<!-- Bảng chi tiết từng ngày -->
-<section>
-	<LedgerTable rows={visibleRows} compactRows label="Lịch sử chi tiêu" />
+	<div class="grid grid-cols-2 gap-3 sm:max-w-[31rem]" role="group" aria-label="Tổng của vòng">
+		{@render Total({ label: 'Tổng chi', value: formatMoney(totalSpent), tone: 'out' })}
+		{@render Total({ label: 'Tổng thu', value: totalIncome > 0 ? `+${formatMoney(totalIncome)}` : formatMoney(0), tone: 'in' })}
+	</div>
 
 	{#if visibleRows.length === 0}
-		<p class="mt-4 rounded-xl border border-dashed border-line bg-white/60 px-4 py-6 text-center text-sm text-muted">
+		<p class="rounded-panel border border-dashed border-input-line/50 bg-white/50 px-4 py-6 text-center text-sm text-muted">
 			Vòng này chưa có dữ liệu.
 		</p>
+	{:else}
+		<LedgerTable rows={tableRows} compactRows label="Lịch sử chi tiêu" {today} />
 	{/if}
-</section>
+</div>
+
+{#snippet Total(opts: { label: string; value: string; tone: 'out' | 'in' })}
+	{@const { label, value, tone } = opts}
+	<div class="ui-card flex min-w-0 items-center gap-2.5 p-3.5 lg:gap-3.5 lg:px-4.5 lg:py-4">
+		<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full lg:h-11 lg:w-11 {tone === 'out' ? 'bg-deficit-bg text-deficit' : 'bg-surplus-bg text-surplus'}" aria-hidden="true">
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+				{#if tone === 'out'}<path d="M7 17 17 7M8 7h9v9" />{:else}<path d="M17 7 7 17M16 17H7V8" />{/if}
+			</svg>
+		</span>
+		<div class="min-w-0">
+			<span class="block text-sm text-muted">{label}</span>
+			<span class="money block text-[1.0625rem] font-semibold [overflow-wrap:anywhere] lg:text-xl {tone === 'in' ? 'text-surplus' : ''}">{value}</span>
+		</div>
+	</div>
+{/snippet}

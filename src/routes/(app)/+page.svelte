@@ -5,9 +5,12 @@
 	import { cycleOf, computeCycleLedger, type CycleBound } from '$lib/cycle';
 	import { createLimitLookups } from '$lib/settings';
 	import type { LimitSetting } from '$lib/types';
-	import { formatMoney, parseMoneyInput } from '$lib/money';
+	import { formatMoney, parseMoneyInput, pressAmountKey } from '$lib/money';
 	import { computeSpendingAdvice } from '$lib/advice';
-	import DateField from '$lib/DateField.svelte';
+	import DotChart from '$lib/DotChart.svelte';
+	import PageHeader from '$lib/PageHeader.svelte';
+	import { APP_TIMEZONE } from '$lib/date';
+	import { onMount, tick } from 'svelte';
 	import Spinner from '$lib/Spinner.svelte';
 	import ConfirmDialog from '$lib/ConfirmDialog.svelte';
 	import MoneyInput from '$lib/MoneyInput.svelte';
@@ -43,7 +46,8 @@
 
 	// Form state — "type" phân khoản chi (expense) vs khoản thu (income).
 	let entryType = $state<EntryType>('expense');
-	let amountInput = $state('');
+	// Chữ số của số tiền đang nhập qua numpad (không có dấu chấm).
+	let amountDigits = $state('');
 	let noteInput = $state('');
 	let dateInput = $state(todayKey());
 	let submitting = $state(false);
@@ -150,7 +154,7 @@
 			formError = 'Không thể nhập khoản cho ngày trong tương lai.';
 			return;
 		}
-		const amount = parseMoneyInput(amountInput);
+		const amount = Number(amountDigits) || null;
 		if (amount === null) {
 			formError = 'Nhập số tiền hợp lệ (số dương).';
 			return;
@@ -180,8 +184,9 @@
 				} else {
 					cycleIncomes = [...cycleIncomes, row as ExpenseItem];
 				}
-				amountInput = '';
+				amountDigits = '';
 				noteInput = '';
+				closeSheet();
 			}
 		} catch (err) {
 			formError = err instanceof Error ? err.message : 'Không thể lưu khoản chi.';
@@ -276,207 +281,307 @@
 		}
 		savingId = null;
 	}
+
+	// ---- Tiêu đề: lời chào theo giờ của múi giờ nghiệp vụ ----
+	const greeting = $derived.by(() => {
+		void today; // tính lại khi layout invalidate (sang ngày mới)
+		const hour = Number(
+			new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: APP_TIMEZONE }).format(new Date())
+		);
+		if (hour < 11) return 'Chào buổi sáng!';
+		if (hour < 13) return 'Chào buổi trưa!';
+		if (hour < 18) return 'Chào buổi chiều!';
+		return 'Chào buổi tối!';
+	});
+
+	function longDate(key: string): string {
+		const [y, m, d] = key.split('-').map(Number);
+		const text = new Date(y, m - 1, d).toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
+		return text.charAt(0).toUpperCase() + text.slice(1);
+	}
+
+	// Phần dư/thiếu mang sang từ hôm qua (ngày đầu vòng không có).
+	const carry = $derived(todayRow && todayRow.cycleDay > 1 ? limitToday - defaultLimitForDate(today) : null);
+	const heroNote = $derived.by(() => {
+		if (!isSurplus) return { text: `Vượt ${formatMoney(-balance)} so với hạn mức hôm nay`, bad: true };
+		if (carry === null) return { text: 'Ngày đầu vòng chi tiêu', bad: false };
+		if (carry > 0) return { text: `+${formatMoney(carry)} mang sang từ hôm qua`, bad: false };
+		if (carry < 0) return { text: `Trừ ${formatMoney(-carry)} thiếu từ hôm qua`, bad: true };
+		return { text: 'Hôm qua chi vừa đúng hạn mức', bad: false };
+	});
+
+	// ---- Biểu đồ chấm: chi tiêu từng ngày của vòng, bấm cột để chọn ngày ----
+	const chartDays = $derived(rows.map((r) => ({ date: r.date, value: r.date <= today ? r.spent : null })));
+
+	// ---- Panel nhập khoản ----
+	const selectedRow = $derived(rows.find((r) => r.date === dateInput) ?? null);
+	const amountValue = $derived(Number(amountDigits) || 0);
+	const afterEntry = $derived(
+		selectedRow ? selectedRow.balance + (entryType === 'expense' ? -amountValue : amountValue) : null
+	);
+	const dayWord = $derived(dateInput === today ? 'hôm nay' : 'ngày này');
+
+	// Cột phải trên desktop; bottom sheet trên mobile (mở bằng nút Chi/Thu).
+	let isDesktop = $state(true);
+	let sheetOpen = $state(false);
+	let sheetOpener: HTMLElement | null = null;
+	let panelEl: HTMLFormElement | undefined = $state();
+	let dateEl: HTMLInputElement | undefined = $state();
+	const panelHidden = $derived(!isDesktop && !sheetOpen);
+
+	onMount(() => {
+		const mq = window.matchMedia('(min-width: 64rem)');
+		const sync = () => {
+			isDesktop = mq.matches;
+			if (isDesktop) sheetOpen = false;
+		};
+		sync();
+		mq.addEventListener('change', sync);
+		return () => mq.removeEventListener('change', sync);
+	});
+
+	async function openEntry(type: EntryType, opener: HTMLElement) {
+		entryType = type;
+		if (!isDesktop) {
+			sheetOpener = opener;
+			sheetOpen = true;
+			await tick();
+		}
+		panelEl?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
+	}
+
+	function closeSheet() {
+		if (!sheetOpen) return;
+		sheetOpen = false;
+		sheetOpener?.focus();
+	}
+
+	function openDatePicker() {
+		try {
+			dateEl?.showPicker();
+		} catch {
+			dateEl?.focus();
+		}
+	}
+
+	// Gõ phím số / Backspace / Enter khi không đứng trong ô nhập nào.
+	function onKeydown(e: KeyboardEvent) {
+		if (e.key === 'Escape' && sheetOpen) {
+			closeSheet();
+			return;
+		}
+		if (panelHidden || e.metaKey || e.ctrlKey || e.altKey || confirmTarget || editingTarget) return;
+		if (document.querySelector('[aria-modal="true"]:not(#entry-panel)')) return;
+		const target = e.target as HTMLElement;
+		if (target.closest('input, textarea, select, [contenteditable="true"]')) return;
+		if (/^\d$/.test(e.key)) {
+			amountDigits = pressAmountKey(amountDigits, e.key);
+			e.preventDefault();
+		} else if (e.key === 'Backspace') {
+			amountDigits = pressAmountKey(amountDigits, 'back');
+			e.preventDefault();
+		} else if (e.key === 'Enter' && target === document.body && amountValue > 0) {
+			panelEl?.requestSubmit();
+		}
+	}
 </script>
 
 <svelte:head>
 	<title>Hôm nay — chi tiêu & thu</title>
 </svelte:head>
 
-<p class="page-context mb-4">Vòng {boundLabel}</p>
+<svelte:window onkeydown={onKeydown} />
 
-<div class="grid gap-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:items-start">
-
-<!-- Hero -->
-<section
-	class="balance-surface md:col-start-1 md:row-start-1 rounded-2xl px-5 py-6 md:p-6 {isSurplus ? 'bg-surplus-bg' : 'bg-deficit-bg'}"
-	aria-live="polite"
->
-	<p class="text-sm font-medium {isSurplus ? 'text-surplus' : 'text-deficit'}">
-		{isSurplus ? 'Còn lại hôm nay' : 'Đã vượt hạn mức'}
-	</p>
-	<p
-		class="money mt-2 text-[clamp(2rem,8vw,2.625rem)] font-semibold leading-[1.15] tracking-[-0.025em] [overflow-wrap:anywhere] {isSurplus ? 'text-surplus' : 'text-deficit'}"
-	>
-		{formatMoney(Math.abs(balance))}
-	</p>
-
-	{#if !isSurplus}
-		<p class="mt-2 text-sm {isSurplus ? '' : 'text-deficit'}">
-			Vượt {formatMoney(Math.abs(balance))} so với hạn mức hôm nay
-		</p>
-	{/if}
-
-	<div
-		class="grid grid-cols-2 gap-4 mt-5 border-t pt-4 text-sm {isSurplus ? 'border-surplus/20 text-surplus' : 'border-deficit/25 text-deficit'}"
-	>
-		<span>
-			Hạn mức
-			<span class="money mt-1 block font-semibold [overflow-wrap:anywhere]">{formatMoney(limitToday)}</span>
-		</span>
-		<span>
-			Đã chi
-			<span class="money mt-1 block font-semibold [overflow-wrap:anywhere]">{formatMoney(spentToday)}</span>
-		</span>
+<div class="grid gap-4 lg:mr-[25rem] lg:gap-5 xl:mr-[27.5rem] 2xl:grid-cols-2">
+	<div class="2xl:col-span-2">
+		<PageHeader title={greeting} context={`Vòng ${boundLabel}${todayRow ? ` · ngày ${todayRow.cycleDay}/${rows.length}` : ''}`} />
 	</div>
 
-	{#if incomeToday > 0}
-		<div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-surplus/20 pt-3 text-sm text-surplus">
-			<span>Thu hôm nay</span>
-			<span class="font-display font-semibold tabular-nums">+{formatMoney(incomeToday)}</span>
-		</div>
-	{/if}
-</section>
-
-<!-- Gợi ý chi tiêu cho phần còn lại của vòng -->
-{#if advice}
-	<section
-		class="rounded-2xl border border-line bg-white p-5 md:col-start-1 md:row-start-2 md:p-6"
-		aria-labelledby="advice-title"
-		aria-live="polite"
-	>
-		<div class="flex flex-wrap items-start justify-between gap-3">
-			<div class="min-w-0">
-				<h2 id="advice-title" class="section-title">Gợi ý chi tiêu</h2>
-				<p class="mt-1 text-sm text-muted">
-					{#if advice.days > 0}
-						{advice.days} ngày còn lại (từ mai) · mục tiêu {formatMoney(advice.target)}/ngày
-					{:else}
-						Kế hoạch cho phần còn lại của vòng
-					{/if}
-				</p>
-			</div>
-			<span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold {adviceBadge.className}">
-				{adviceBadge.label}
+	<!-- Gợi ý chi tiêu cho phần còn lại của vòng -->
+	{#if advice}
+		<section class="flex flex-wrap items-start gap-3 rounded-[1.25rem] bg-white/62 p-3 pr-4 text-sm lg:flex-nowrap lg:items-center lg:rounded-full lg:text-[0.9375rem] 2xl:col-span-2" aria-label="Gợi ý chi tiêu" aria-live="polite">
+			<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-yellow" aria-hidden="true">
+				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" /></svg>
 			</span>
-		</div>
-
-		{#if advice.days === 0}
-			<p class="mt-4 text-sm leading-relaxed {advice.balance < 0 ? 'text-deficit' : 'text-muted'}">
-				Hôm nay là ngày cuối vòng.
-				{#if advice.balance >= 0}
-					Còn lại {formatMoney(advice.balance)} cho hôm nay.
+			<p class="min-w-0 flex-[1_1_calc(100%-3rem)] text-muted lg:flex-1">
+				{#if advice.days === 0}
+					Hôm nay là ngày cuối vòng.
+					{#if advice.balance >= 0}Còn lại <strong class="font-semibold text-ink">{formatMoney(advice.balance)}</strong> cho hôm nay.{:else}Đang vượt <strong class="font-semibold text-deficit">{formatMoney(-advice.balance)}</strong> so với hạn mức hôm nay.{/if}
+				{:else if advice.status === 'over-budget'}
+					Kể cả không chi thêm, cuối vòng vẫn thiếu <strong class="font-semibold text-deficit">{formatMoney(advice.shortfall)}</strong>. Cần bổ sung thu nhập hoặc cắt giảm các khoản khác.
 				{:else}
-					Đang vượt {formatMoney(-advice.balance)} so với hạn mức hôm nay.
+					Chi tối đa <strong class="font-semibold whitespace-nowrap text-ink">{formatMoney(advice.suggested)}/ngày</strong> trong {advice.days} ngày còn lại (mục tiêu {formatMoney(advice.target)}), cuối vòng còn khoảng <strong class="font-semibold whitespace-nowrap text-ink">{formatMoney(advice.endBalance)}</strong>. Chưa gồm khoản phải trả.
 				{/if}
 			</p>
-		{:else if advice.status === 'over-budget'}
-			<p class="money mt-4 text-[clamp(1.75rem,6vw,2.25rem)] font-semibold leading-[1.15] tracking-[-0.025em] text-deficit">
-				0 đ<span class="text-base font-medium">/ngày</span>
-			</p>
-			<p class="mt-2 text-sm leading-relaxed text-deficit">
-				Kể cả không chi thêm, cuối vòng vẫn thiếu {formatMoney(advice.shortfall)}. Cần bổ sung thu nhập hoặc cắt giảm các khoản khác.
+			<span class="ml-12 shrink-0 rounded-full px-2.5 py-1 text-[0.8125rem] font-semibold lg:ml-0 {adviceBadge.className}">{adviceBadge.label}</span>
+		</section>
+	{/if}
+
+	<div class="grid content-start gap-4 lg:gap-5">
+		<!-- Card vàng: còn lại hôm nay -->
+		<section class="ui-card p-2.5" aria-live="polite" aria-labelledby="hero-label">
+			<div class="rounded-[1.25rem] bg-yellow px-5 pt-6 pb-6.5 text-center">
+				<p id="hero-label" class="font-display text-lg font-semibold">{isSurplus ? 'Còn lại hôm nay' : 'Đã vượt hạn mức'}</p>
+				<p class="mt-1.5 text-[0.8125rem] text-ink/70">{longDate(today)}</p>
+				<p class="money mt-3 text-[clamp(2.25rem,11vw,3rem)] leading-[1.05] font-bold [overflow-wrap:anywhere] lg:text-[clamp(2.5rem,4.4vw,3.5rem)] {isSurplus ? '' : 'text-deficit'}">
+					{isSurplus ? '' : '−'}{formatMoney(Math.abs(balance)).replace(' đ', '')}<small class="ml-1 text-[0.6em] font-semibold">đ</small>
+				</p>
+				<p class="mt-2.5 font-display font-semibold {heroNote.bad ? 'text-deficit' : 'text-surplus'}">{heroNote.text}</p>
+			</div>
+			<div class="grid grid-cols-3 pt-4 pb-2">
+				<button type="button" onclick={(e) => openEntry('expense', e.currentTarget)} class="action-btn">
+					<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M9.5 14.5 14.5 9.5M10 9.5h4.5V14" /></svg>
+					Chi
+				</button>
+				<button type="button" onclick={(e) => openEntry('income', e.currentTarget)} class="action-btn border-l border-line">
+					<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M14.5 9.5 9.5 14.5M14 14.5H9.5V10" /></svg>
+					Thu
+				</button>
+				<a href="/payables" class="action-btn border-l border-line">
+					<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="3" /><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4" /></svg>
+					Phải trả
+				</a>
+			</div>
+		</section>
+
+		<!-- 3 card số của hôm nay -->
+		<div class="grid grid-cols-3 gap-3" role="group" aria-label="Tóm tắt hôm nay">
+			{@render StatCard({ label: 'Hạn mức', value: limitToday, tone: 'limit' })}
+			{@render StatCard({ label: 'Đã chi', value: spentToday, tone: 'out' })}
+			{@render StatCard({ label: 'Đã thu', value: incomeToday, tone: 'in' })}
+		</div>
+	</div>
+
+	<!-- Danh sách khoản chi & thu cho ngày đang chọn -->
+	<section class="min-w-0" aria-labelledby="entries-title">
+		<div class="mb-3.5 flex items-baseline justify-between gap-4">
+			<h2 id="entries-title" class="section-title">Khoản {selectedDateLabel}</h2>
+			<a href="/history" class="text-[0.9375rem] text-muted hover:text-ink hover:underline">Xem tất cả</a>
+		</div>
+
+		{#if selectedExpenses.length === 0 && selectedIncomes.length === 0}
+			<p class="rounded-panel border border-dashed border-input-line/50 bg-white/50 px-4 py-6 text-center text-sm text-muted">
+				Ngày này chưa có khoản.
 			</p>
 		{:else}
-			<p class="money mt-4 text-[clamp(1.75rem,6vw,2.25rem)] font-semibold leading-[1.15] tracking-[-0.025em] {advice.status === 'deficit' ? 'text-deficit' : 'text-surplus'}">
-				{formatMoney(advice.suggested)}<span class="text-base font-medium">/ngày</span>
-			</p>
-			<p class="mt-2 text-sm font-medium {advice.status === 'deficit' ? 'text-deficit' : advice.status === 'surplus' ? 'text-surplus' : 'text-muted'}">
-				{#if advice.delta > 0}
-					Cao hơn mục tiêu {formatMoney(advice.delta)}/ngày
-				{:else if advice.delta < 0}
-					Thấp hơn mục tiêu {formatMoney(-advice.delta)}/ngày
-				{:else}
-					Ngang mục tiêu
-				{/if}
-			</p>
-			<p class="mt-2 text-sm leading-relaxed text-muted">
-				Nếu giữ mức này, cuối vòng còn khoảng {formatMoney(advice.endBalance)}.
-				Số dư hiện tại: {formatMoney(advice.balance)}.
-			</p>
+			<ul class="grid gap-2.5">
+				{#each selectedIncomes as inc (inc.id)}
+					{@const isEditing = editingType() === 'income' && editingTarget?.id === inc.id}
+					{@render EntryRow({ type: 'income', item: inc, isEditing })}
+				{/each}
+				{#each selectedExpenses as exp (exp.id)}
+					{@const isEditing = editingType() === 'expense' && editingTarget?.id === exp.id}
+					{@render EntryRow({ type: 'expense', item: exp, isEditing })}
+				{/each}
+			</ul>
 		{/if}
-
-		<p class="mt-3 border-t border-line pt-3 text-xs leading-relaxed text-muted">
-			Tính từ số dư hiện tại và hạn mức mặc định của các ngày còn lại; chưa gồm khoản phải trả. Gợi ý được làm tròn xuống để an toàn.
-		</p>
 	</section>
+
+	<div class="min-w-0 2xl:col-span-2">
+		<DotChart days={chartDays} selected={dateInput} onselect={(d) => (dateInput = d)} />
+	</div>
+</div>
+
+<!-- Panel nhập khoản: cột phải cố định trên desktop, bottom sheet trên mobile -->
+{#if sheetOpen}
+	<div class="fixed inset-0 z-30 bg-ink/40 backdrop-blur-[2px] lg:hidden" aria-hidden="true" onclick={closeSheet}></div>
 {/if}
-
-<!-- Form thêm khoản chi / thu -->
-<form onsubmit={addEntry} class="md:col-start-2 md:row-span-3 md:row-start-1 rounded-2xl border border-line bg-white p-5 md:p-6">
-	<h2 class="section-title">Thêm khoản</h2>
-
-	{#if formError}
-		<p class="mt-2 rounded-lg bg-deficit-bg px-3 py-2 text-sm text-deficit">{formError}</p>
-	{/if}
-
-	<div class="mt-4 space-y-4">
-		<!-- Bộ chọn khoản chi vs khoản thu -->
-		<div class="ui-segment grid-cols-2" role="tablist">
-			{#each (['expense', 'income'] as const) as t}
-				<button
-					role="tab"
-					type="button"
-					aria-selected={entryType === t}
-					onclick={() => (entryType = t)}
-					class="rounded-lg py-2 text-sm font-medium transition-colors {entryType === t ? 'bg-ink text-white' : 'text-muted hover:text-ink'}"
-				>
-					{t === 'expense' ? 'Chi tiêu' : 'Thu'}
+<form
+	id="entry-panel"
+	bind:this={panelEl}
+	onsubmit={addEntry}
+	inert={panelHidden}
+	role={isDesktop ? undefined : 'dialog'}
+	aria-modal={isDesktop ? undefined : true}
+	aria-label="Thêm khoản"
+	class="entry-panel fixed inset-x-0 bottom-0 z-40 flex max-h-[92dvh] flex-col gap-4 overflow-y-auto rounded-t-[1.75rem] bg-white px-5 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-12px_40px_rgb(20_40_30/18%)] transition-transform duration-200 lg:inset-y-0 lg:right-0 lg:left-auto lg:z-10 lg:max-h-none lg:w-[25rem] lg:translate-y-0 lg:gap-5 lg:rounded-none lg:px-8 lg:py-7 lg:shadow-none xl:w-[27.5rem] xl:px-10 xl:py-8 {sheetOpen ? 'translate-y-0' : 'translate-y-[105%]'}"
+>
+	<div class="flex items-center justify-between lg:justify-center">
+		<div class="ui-segment grid-cols-2" role="group" aria-label="Loại khoản">
+			{#each (['expense', 'income'] as const) as t (t)}
+				<button type="button" aria-pressed={entryType === t} onclick={() => (entryType = t)} class="min-w-[5.5rem] lg:min-w-[6.5rem]">
+					{t === 'expense' ? 'Chi' : 'Thu'}
 				</button>
 			{/each}
 		</div>
-		<DateField
-			label="Ngày"
-			value={dateInput}
-			max={today}
-			onchange={(d) => (dateInput = d)}
-		/>
-		<div>
-			<MoneyInput
-				id="amount"
-				label="Số tiền (đ)"
-				value={amountInput}
-				onchange={(v) => (amountInput = v)}
-			/>
-		</div>
-		<div>
-			<label for="note" class="text-sm font-medium text-muted">Ghi chú</label>
-			<input
-				id="note"
-				type="text"
-				placeholder={entryType === 'expense' ? 'Ví dụ: cà phê sáng' : 'Ví dụ: lương'}
-				bind:value={noteInput}
-				class="mt-1 w-full border px-4 py-3 text-base ui-input"
-			/>
-		</div>
-		<button
-			type="submit"
-			disabled={submitting}
-			class="w-full ui-button ui-button-primary"
-		>
-			{submitting
-				? 'Đang lưu…'
-				: entryType === 'expense'
-					? 'Thêm khoản chi'
-					: 'Thêm khoản thu'}
+		<button type="button" onclick={closeSheet} aria-label="Đóng" class="flex h-11 w-11 items-center justify-center rounded-full bg-canvas lg:hidden">
+			<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18" /></svg>
 		</button>
 	</div>
+
+	<!-- Ngày ghi khoản: input date gốc phủ cả dòng để mở picker của trình duyệt -->
+	<div class="date-control relative flex items-center gap-3.5 rounded-control">
+		<span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-canvas" aria-hidden="true">
+			<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M8 3v4M16 3v4M3.5 10h17" /></svg>
+		</span>
+		<div class="min-w-0 flex-1">
+			<span class="block text-[0.8125rem] text-muted">Ngày</span>
+			<span class="font-medium">{longDate(dateInput)}</span>
+		</div>
+		<span class="text-[0.9375rem] text-muted" aria-hidden="true">Đổi</span>
+		<input
+			bind:this={dateEl}
+			type="date"
+			value={dateInput}
+			max={today}
+			onchange={(e) => e.currentTarget.value && (dateInput = e.currentTarget.value)}
+			onclick={openDatePicker}
+			aria-label="Ngày ghi khoản"
+			class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+		/>
+	</div>
+
+	<div class="flex min-h-[5.5rem] flex-col items-center justify-center text-center lg:min-h-32 lg:flex-1">
+		<output class="money text-[clamp(2.5rem,12vw,3.5rem)] leading-[1.1] font-bold [overflow-wrap:anywhere] lg:text-[clamp(2.5rem,3.6vw,3.5rem)] {amountValue ? '' : 'text-[#b9c0be]'}" aria-live="polite" aria-label="Số tiền">
+			{formatMoney(amountValue).replace(' đ', '')}<small class="ml-1 text-[0.6em] font-semibold">đ</small>
+		</output>
+		{#if selectedRow}
+			<p class="mt-2 text-[0.9375rem] text-muted">Còn lại {dayWord}: {formatMoney(selectedRow.balance)}</p>
+		{/if}
+	</div>
+
+	{#if selectedRow && afterEntry !== null}
+		<dl class="grid gap-2 text-[0.9375rem]">
+			<div class="flex justify-between gap-4"><dt class="text-muted">Còn lại sau khoản này</dt><dd class="font-medium tabular-nums {afterEntry < 0 ? 'text-deficit' : ''}">{afterEntry < 0 ? '−' : ''}{formatMoney(Math.abs(afterEntry))}</dd></div>
+			<div class="flex justify-between gap-4"><dt class="text-muted">Hạn mức {dayWord}</dt><dd class="font-medium tabular-nums">{formatMoney(selectedRow.limit)}</dd></div>
+		</dl>
+	{/if}
+
+	{#if formError}
+		<p role="alert" class="rounded-control bg-deficit-bg px-3 py-2 text-sm text-deficit">{formError}</p>
+	{/if}
+
+	<label class="flex h-12 items-center gap-2.5 rounded-control border border-transparent bg-canvas px-4 focus-within:border-ink focus-within:bg-white">
+		<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-muted"><path d="M4 5h16v11H9l-5 4z" /><path d="M8 9h8M8 12.5h5" /></svg>
+		<span class="sr-only">Ghi chú</span>
+		<input
+			type="text"
+			bind:value={noteInput}
+			placeholder={entryType === 'expense' ? 'Ghi chú, ví dụ: cà phê sáng' : 'Ghi chú, ví dụ: lương'}
+			class="min-w-0 flex-1 bg-transparent text-base outline-none focus-visible:outline-none"
+		/>
+	</label>
+
+	<div class="grid grid-cols-3 gap-2.5" role="group" aria-label="Bàn phím số">
+		{#each ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0'] as key (key)}
+			<button type="button" onclick={() => (amountDigits = pressAmountKey(amountDigits, key))} class="pad-key {key === '000' ? 'text-lg' : ''}">{key}</button>
+		{/each}
+		<button type="button" onclick={() => (amountDigits = pressAmountKey(amountDigits, 'back'))} aria-label="Xoá một chữ số" class="pad-key">
+			<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11v14H9l-6-7z" /><path d="m12.5 9.5 5 5M17.5 9.5l-5 5" /></svg>
+		</button>
+	</div>
+
+	<button type="submit" disabled={submitting || amountValue === 0} class="ui-button ui-button-primary min-h-14 w-full shrink-0 text-[1.0625rem]">
+		{#if submitting}
+			<Spinner color="white" size={16} />
+			Đang lưu…
+		{:else}
+			{entryType === 'expense' ? 'Thêm khoản chi' : 'Thêm khoản thu'}
+		{/if}
+	</button>
 </form>
 
-<!-- Danh sách khoản chi & thu cho ngày đang chọn -->
-<section class="min-w-0 md:col-start-1 md:row-start-3">
-	<h2 class="section-title">Khoản {selectedDateLabel}</h2>
-
-	{#if selectedExpenses.length === 0 && selectedIncomes.length === 0}
-		<p class="mt-3 rounded-xl border border-dashed border-line bg-white/60 px-4 py-6 text-center text-sm text-muted">
-			Ngày này chưa có khoản.
-		</p>
-	{:else}
-		<ul class="mt-3 space-y-2">
-			{#each selectedIncomes as inc (inc.id)}
-				{@const isEditing = editingType() === 'income' && editingTarget?.id === inc.id}
-				{@render EntryRow({ type: 'income', item: inc, isEditing })}
-			{/each}
-			{#each selectedExpenses as exp (exp.id)}
-				{@const isEditing = editingType() === 'expense' && editingTarget?.id === exp.id}
-				{@render EntryRow({ type: 'expense', item: exp, isEditing })}
-			{/each}
-		</ul>
-	{/if}
-</section>
-
-</div>
-
-<!-- Hộp diálogo xác nhân xoá -->
+<!-- Hộp thoại xác nhận xoá -->
 <ConfirmDialog
 	open={confirmTarget !== null}
 	title={confirmTarget?.type === 'income' ? 'Xoá khoản thu?' : 'Xoá khoản chi?'}
@@ -491,108 +596,78 @@
 	oncancel={() => (confirmTarget = null)}
 />
 
+{#snippet StatCard(opts: { label: string; value: number; tone: 'limit' | 'out' | 'in' })}
+	{@const { label, value, tone } = opts}
+	<div class="ui-card flex min-h-[7.5rem] min-w-0 flex-col justify-between p-3.5 lg:min-h-[9.5rem] lg:p-4">
+		<span class="flex h-10 w-10 items-center justify-center rounded-full {tone === 'limit' ? 'bg-yellow/40' : tone === 'out' ? 'bg-deficit-bg text-deficit' : 'bg-surplus-bg text-surplus'}" aria-hidden="true">
+			<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+				{#if tone === 'limit'}<path d="M4 18a8 8 0 1 1 16 0" /><path d="m12 18 3.5-5" />{:else if tone === 'out'}<path d="M7 17 17 7M8 7h9v9" />{:else}<path d="M17 7 7 17M16 17H7V8" />{/if}
+			</svg>
+		</span>
+		<div class="min-w-0">
+			<span class="block text-sm text-muted">{label}</span>
+			<span class="money mt-0.5 block text-base font-semibold [overflow-wrap:anywhere] lg:text-lg">{formatMoney(value).replace(' đ', '')}<small class="ml-0.5 text-[0.6em] font-semibold">đ</small></span>
+		</div>
+	</div>
+{/snippet}
+
 {#snippet EntryRow(opts: { type: EntryType; item: ExpenseItem; isEditing: boolean })}
 	{@const { type, item: exp, isEditing } = opts}
 	{@const isIncome = type === 'income'}
 	{@const typeLabel = isIncome ? 'Thu' : 'Chi'}
-	<li
-		class="entry-surface rounded-xl border border-line bg-white px-4 py-3 {isEditing ? 'ring-2 ring-ink/20' : ''}"
-	>
+	<li class="min-w-0">
 		{#if isEditing}
 			<!-- Form sửa khoản chi/thu -->
-			{#if editError}
-				<p class="mb-2 rounded-lg bg-deficit-bg px-3 py-2 text-sm text-deficit">{editError}</p>
-			{/if}
-			<div>
-				<MoneyInput
-					id="edit-amount"
-					label="Số tiền (đ)"
-					value={editAmount}
-					onchange={(v) => (editAmount = v)}
-					compact
-				/>
-			</div>
-			<div class="mt-2">
-				<label for="edit-note" class="text-sm font-medium text-muted">Ghi chú</label>
-				<input
-					id="edit-note"
-					type="text"
-					placeholder="Ví dụ: cà phê sáng"
-					bind:value={editNote}
-					class="mt-1 w-full border px-3 py-2 text-base ui-input"
-				/>
-			</div>
-			<div class="mt-3 flex gap-2">
-				<button
-					type="button"
-					onclick={() => saveEdit(type, exp)}
-					disabled={savingId === exp.id}
-					class="ui-button ui-button-primary flex-1"
-				>
-					{#if savingId === exp.id}
-						<Spinner color="white" size={16} />
-						Đang lưu…
-					{:else}
-						Lưu
-					{/if}
-				</button>
-				<button
-					type="button"
-					onclick={cancelEdit}
-					disabled={savingId === exp.id}
-					class="ui-button ui-button-secondary flex-1"
-				>
-					Huỷ
-				</button>
+			<div class="ui-card grid gap-3 p-4">
+				{#if editError}
+					<p role="alert" class="rounded-control bg-deficit-bg px-3 py-2 text-sm text-deficit">{editError}</p>
+				{/if}
+				<MoneyInput id="edit-amount" label="Số tiền (đ)" value={editAmount} onchange={(v) => (editAmount = v)} compact />
+				<div>
+					<label for="edit-note" class="text-sm font-medium text-muted">Ghi chú</label>
+					<input id="edit-note" type="text" placeholder="Ví dụ: cà phê sáng" bind:value={editNote} class="ui-input mt-1 w-full px-4 py-2 text-base" />
+				</div>
+				<div class="flex gap-2">
+					<button type="button" onclick={() => saveEdit(type, exp)} disabled={savingId === exp.id} class="ui-button ui-button-primary flex-1">
+						{#if savingId === exp.id}
+							<Spinner color="white" size={16} />
+							Đang lưu…
+						{:else}
+							Lưu
+						{/if}
+					</button>
+					<button type="button" onclick={cancelEdit} disabled={savingId === exp.id} class="ui-button ui-button-secondary">Huỷ</button>
+				</div>
 			</div>
 		{:else}
-			<!-- Điều khiển: thông tin + nút sửa & xoá -->
-			<div class="flex items-center justify-between gap-3">
-				<button
-					type="button"
-					onclick={() => startEdit(type, exp)}
-					class="min-w-0 flex-1 rounded-lg text-left"
-					aria-label={`Sửa khoản ${typeLabel}`}
-				>
-					<p class="truncate text-sm">
-						<span class="{isIncome ? 'text-surplus' : 'text-muted'}">{typeLabel}</span>
-						{#if exp.note}
-							· {exp.note}
-						{/if}
-					</p>
-					<p class="money text-base font-semibold {isIncome ? 'text-surplus' : ''}">
-						{isIncome ? '+' : ''}{formatMoney(exp.amount)}
-					</p>
-				</button>
-				<div class="flex shrink-0 items-center gap-1">
-					<button
-						type="button"
-						onclick={() => startEdit(type, exp)}
-						aria-label={`Sửa khoản ${typeLabel}`}
-						class="flex h-11 w-11 items-center justify-center rounded-lg text-muted transition-colors hover:bg-canvas hover:text-ink"
-					>
-						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-							<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
-							<path d="m15 5 4 4" />
-						</svg>
+			<div class="entry-row ui-card">
+				<span class="entry-icon flex h-10 w-10 items-center justify-center rounded-full lg:h-12 lg:w-12 {isIncome ? 'bg-surplus-bg text-surplus' : 'bg-ink text-white'}" aria-hidden="true">
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+						{#if isIncome}<path d="M17 7 7 17M16 17H7V8" />{:else}<path d="M7 17 17 7M8 7h9v9" />{/if}
+					</svg>
+				</span>
+				<div class="entry-body min-w-0">
+					<p class="truncate font-medium">{exp.note || (isIncome ? 'Khoản thu' : 'Khoản chi')}</p>
+					<p class="text-sm text-muted">{typeLabel}</p>
+				</div>
+				<p class="entry-amount money text-base font-semibold whitespace-nowrap lg:text-lg {isIncome ? 'text-surplus' : 'text-deficit'}">
+					{isIncome ? '+' : '−'}{formatMoney(exp.amount)}
+				</p>
+				<div class="entry-tools flex items-center gap-1">
+					<button type="button" onclick={() => startEdit(type, exp)} aria-label={`Sửa khoản ${typeLabel}${exp.note ? ` ${exp.note}` : ''}`} class="flex h-10 w-10 items-center justify-center rounded-full text-muted hover:bg-canvas hover:text-ink">
+						<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></svg>
 					</button>
 					<button
 						type="button"
 						onclick={() => requestRemove(type, exp)}
-						aria-label={`Xoá khoản ${typeLabel}`}
+						aria-label={`Xoá khoản ${typeLabel}${exp.note ? ` ${exp.note}` : ''}`}
 						disabled={deletingId === exp.id}
-						class="flex h-11 w-11 items-center justify-center rounded-lg transition-colors {deletingId === exp.id ? 'cursor-wait opacity-60' : 'text-muted hover:bg-deficit-bg hover:text-deficit'}"
+						class="flex h-10 w-10 items-center justify-center rounded-full text-muted hover:bg-deficit-bg hover:text-deficit"
 					>
 						{#if deletingId === exp.id}
 							<Spinner color="deficit" size={18} />
 						{:else}
-							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-								<path d="M3 6h18" />
-								<path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-								<path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-								<path d="M10 11v6" />
-								<path d="M14 11v6" />
-							</svg>
+							<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
 						{/if}
 					</button>
 				</div>
@@ -600,3 +675,85 @@
 		{/if}
 	</li>
 {/snippet}
+
+<style>
+	.action-btn {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.375rem;
+		padding: 0.375rem;
+		color: var(--color-muted);
+		font-size: 0.9375rem;
+		text-decoration: none;
+	}
+	.action-btn:hover {
+		color: var(--color-ink);
+	}
+	.action-btn svg {
+		color: var(--color-ink);
+	}
+
+	.pad-key {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 3.25rem;
+		border-radius: 1rem;
+		background: var(--color-canvas);
+		font-family: var(--font-display);
+		font-size: 1.5rem;
+		font-weight: 500;
+		transition: background-color 120ms;
+	}
+	.pad-key:hover {
+		background: #e8eeec;
+	}
+	.pad-key:active {
+		transform: translateY(1px);
+		background: #dfe7e4;
+	}
+
+	/* Dòng khoản: mobile xếp số tiền trên nút sửa/xoá; desktop nút hiện khi rê chuột. */
+	.entry-row {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		grid-template-areas: 'icon body amount' 'icon body tools';
+		column-gap: 0.75rem;
+		padding: 0.75rem;
+	}
+	.entry-icon { grid-area: icon; align-self: center; }
+	.entry-body { grid-area: body; align-self: center; }
+	.entry-amount { grid-area: amount; justify-self: end; }
+	.entry-tools { grid-area: tools; justify-self: end; margin-right: -0.5rem; }
+
+	@media (min-width: 64rem) {
+		.pad-key { height: 3.5rem; }
+		.entry-row {
+			position: relative;
+			grid-template-areas: 'icon body amount';
+			align-items: center;
+			column-gap: 0.875rem;
+			padding: 0.875rem 1.125rem 0.875rem 0.875rem;
+		}
+		.entry-tools {
+			position: absolute;
+			right: 0.75rem;
+			top: 50%;
+			translate: 0 -50%;
+			margin: 0;
+			padding-left: 1.5rem;
+			background: linear-gradient(90deg, transparent, var(--color-white) 1.5rem);
+		}
+	}
+	@media (min-width: 64rem) and (hover: hover) {
+		.entry-tools { opacity: 0; transition: opacity 120ms; }
+		.entry-row:hover .entry-tools,
+		.entry-row:focus-within .entry-tools { opacity: 1; }
+	}
+	/* Desktop không rê chuột được (tablet ngang): giữ nút luôn hiện ở cột riêng. */
+	@media (min-width: 64rem) and (hover: none) {
+		.entry-row { grid-template-areas: 'icon body amount' 'icon body tools'; }
+		.entry-tools { position: static; translate: none; padding: 0; background: none; justify-self: end; }
+	}
+</style>
