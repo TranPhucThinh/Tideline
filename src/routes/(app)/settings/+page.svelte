@@ -78,7 +78,7 @@
 <div class="grid gap-4 lg:gap-5">
 <PageHeader title="Cài đặt" context="Hạn mức mỗi ngày và vòng chi tiêu" />
 
-<div class="grid items-start gap-4 lg:grid-cols-2 lg:gap-5">
+<div class="grid items-start gap-4 md:grid-cols-2 lg:gap-5">
 
 <section class="ui-card p-5 lg:p-6">
 	<h2 class="section-title">Hạn mức mặc định mỗi ngày</h2>
@@ -183,7 +183,7 @@
 	<button
 		onclick={logout}
 		disabled={loggingOut}
-		class="ui-button w-full border-deficit/50 bg-white text-deficit hover:enabled:bg-deficit-bg lg:w-auto lg:min-w-48"
+		class="ui-button w-full border-deficit/50 bg-white text-deficit hover:enabled:bg-deficit-bg md:w-auto md:min-w-48"
 	>
 		{#if loggingOut}
 			<Spinner color="deficit" />
