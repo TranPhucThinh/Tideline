@@ -3,6 +3,7 @@
 	import { createClient } from '$lib/supabaseClient';
 	import { isSupabaseConfigured } from '$lib/env';
 	import Spinner from '$lib/Spinner.svelte';
+	import PasswordInput from '$lib/PasswordInput.svelte';
 
 	const supabase = createClient();
 
@@ -73,13 +74,11 @@
 		</div>
 		<div>
 			<label for="password" class="text-sm font-medium text-muted">Mật khẩu</label>
-			<input
+			<PasswordInput
 				id="password"
-				type="password"
 				required
 				bind:value={password}
 				autocomplete="current-password"
-				class="mt-1 w-full px-4 py-3 text-base ui-input"
 				placeholder="*******"
 			/>
 		</div>
