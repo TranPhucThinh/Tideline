@@ -24,7 +24,7 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 	let profile: Profile | null = null;
 	const { data: prof } = await locals.supabase
 		.from('profiles')
-		.select('id, default_limit, day_start, guide_seen, created_at')
+		.select('*')
 		.eq('id', session.user.id)
 		.single();
 
@@ -34,7 +34,7 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 		const insert = await locals.supabase
 			.from('profiles')
 			.insert({ id: session.user.id, default_limit: DEFAULT_LIMIT, day_start: DEFAULT_DAY_START })
-			.select('id, default_limit, day_start, guide_seen, created_at')
+			.select('*')
 			.single();
 		if (insert.data) profile = insert.data as Profile;
 	}
@@ -42,6 +42,8 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 	const defaultLimit = profile?.default_limit ?? DEFAULT_LIMIT;
 	const dayStart = clampDayStart(profile?.day_start);
 	const guideSeen = profile ? profile.guide_seen ?? false : false;
+	// Thiếu cột (chưa chạy migration 012) hoặc không đọc được profile: không chặn user bằng hộp thoại.
+	const setupDone = profile?.setup_done ?? true;
 
 	// Lịch sử cài đặt hạn mức / ngày bắt đầu vòng (bảng limit_settings, migration 003).
 	// Trang Hôm nay / Lịch sử / Thống kê dùng mảng này để tra cứu value theo TỪNG NGÀY
@@ -77,6 +79,7 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 		defaultLimit,
 		dayStart,
 		guideSeen,
+		setupDone,
 		limitSettings,
 		// Ngày nghiệp vụ hiện tại. Layout tự invalidate khi sang ngày mới, nhờ đó
 		// các trang con dùng `data.today` thay vì tự tính một lần lúc mount.

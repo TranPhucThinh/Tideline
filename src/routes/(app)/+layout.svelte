@@ -3,6 +3,7 @@
 	import { createClient } from '$lib/supabaseClient';
 	import type { Snippet } from 'svelte';
 	import StepGuide from '$lib/StepGuide.svelte';
+	import SetupDialog from '$lib/SetupDialog.svelte';
 	import { onMount } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { todayKey } from '$lib/date';
@@ -20,6 +21,7 @@
 	];
 
 	const guideSeen = $derived((data.guideSeen as boolean | undefined) ?? false);
+	const setupDone = $derived((data.setupDone as boolean | undefined) ?? true);
 
 	onMount(() => {
 		let lastDay = todayKey();
@@ -46,9 +48,9 @@
 	let persistOnClose = $state(false);
 	let saving = $state(false);
 
-	// Lần truy cập đầu: tự hiện hướng dẫn một lần.
+	// Lần truy cập đầu: tự hiện hướng dẫn một lần, sau khi đã lưu cài đặt ban đầu.
 	$effect(() => {
-		if (!guideSeen && !autoShown) {
+		if (setupDone && !guideSeen && !autoShown) {
 			autoShown = true;
 			persistOnClose = true;
 			helpOpen = true;
@@ -145,6 +147,9 @@
 	{/each}
 </nav>
 
+{#if !setupDone}
+	<SetupDialog defaultLimit={(data.defaultLimit as number | undefined) ?? 100000} dayStart={(data.dayStart as number | undefined) ?? 1} />
+{/if}
 <StepGuide open={helpOpen} onclose={closeGuide} />
 
 {#snippet NavGlyph(name: string)}

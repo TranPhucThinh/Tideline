@@ -31,13 +31,17 @@
 		for (const inc of data.cycleIncomes ?? []) {
 			incomeByDate[inc.date] = (incomeByDate[inc.date] ?? 0) + inc.amount;
 		}
-		return computeCycleLedger(bound, defaultLimitForDate, spentByDate, incomeByDate);
+		return computeCycleLedger(bound, defaultLimitForDate, spentByDate, incomeByDate, lookups.startDate);
 	});
 
 	// Layout tự invalidate khi sang ngày mới nên dùng `data.today`; fallback cho
 	// trường hợp thiếu data.
 	const today = $derived((data as { today?: string }).today ?? todayKey());
-	const visibleRows = $derived(isCurrent ? rows.filter((r) => r.date <= today) : rows);
+	// Ẩn ngày trước khi user bắt đầu dùng app (trừ ngày có khoản cũ được nhập bù).
+	const startDate = $derived(lookups.startDate);
+	const visibleRows = $derived(
+		rows.filter((r) => (!isCurrent || r.date <= today) && (!startDate || r.date >= startDate || r.spent > 0 || r.income > 0))
+	);
 
 	// ---- Summary metrics ----
 	const summary = $derived.by(() => {
@@ -87,8 +91,10 @@
 		return text.charAt(0).toUpperCase() + text.slice(1);
 	}
 
-	// Ngày chưa tới (vòng hiện tại) để trống trên biểu đồ.
-	const chartDays = $derived(rows.map((r) => ({ date: r.date, value: !isCurrent || r.date <= today ? r.spent : null })));
+	// Ngày chưa tới (vòng hiện tại) và ngày trước khi bắt đầu dùng app để trống trên biểu đồ.
+	const chartDays = $derived(
+		rows.map((r) => ({ date: r.date, value: (!isCurrent || r.date <= today) && (!startDate || r.date >= startDate) ? r.spent : null }))
+	);
 	let chartSelected = $state<string | null>(null);
 
 	function goCycle(delta: number) {

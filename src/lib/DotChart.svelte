@@ -12,7 +12,7 @@
 	import { formatMoney } from '$lib/money';
 
 	interface Props {
-		/** Mọi ngày của vòng; value = null cho ngày chưa tới. */
+		/** Mọi ngày của vòng; value = null cho ngày chưa tới hoặc trước khi bắt đầu dùng app. */
 		days: { date: string; value: number | null }[];
 		selected?: string | null;
 		onselect?: (date: string) => void;
@@ -120,7 +120,7 @@
 					class="h-full min-h-0 min-w-0 flex-1 rounded-none focus-visible:outline-offset-0"
 					disabled={day.value === null || !onselect}
 					aria-pressed={day.date === active}
-					aria-label="{long(day.date)}: {day.value === null ? 'chưa tới' : formatMoney(day.value)}"
+					aria-label="{long(day.date)}: {day.value === null ? 'chưa có dữ liệu' : formatMoney(day.value)}"
 					onclick={() => onselect?.(day.date)}
 					onmouseenter={() => day.value !== null && (hovered = day.date)}
 					onfocus={() => (hovered = day.date)}

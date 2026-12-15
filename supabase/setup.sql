@@ -7,6 +7,7 @@ create table if not exists public.profiles (
   default_limit numeric not null default 100000,
   day_start integer not null default 1 check (day_start between 1 and 31),
   guide_seen boolean not null default false,
+  setup_done boolean not null default false,
   created_at timestamptz not null default now()
 );
 
@@ -134,7 +135,7 @@ begin
   on conflict (id) do nothing;
 
   insert into public.limit_settings (user_id, default_limit, day_start, effective_from)
-  values (new.id, 100000, 1, now()::date)
+  values (new.id, 100000, 1, (now() at time zone 'Asia/Ho_Chi_Minh')::date)
   on conflict do nothing;
 
   return new;
@@ -206,6 +207,41 @@ $$;
 
 revoke all on function public.mark_guide_seen() from public;
 grant execute on function public.mark_guide_seen() to authenticated;
+
+-- Save the initial settings effective from the user's first day and mark setup done, atomically.
+create or replace function public.complete_setup(
+  p_default_limit numeric,
+  p_day_start integer
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_user_id uuid := auth.uid();
+  v_start date;
+begin
+  if v_user_id is null then
+    raise exception 'Not authenticated';
+  end if;
+
+  select min(effective_from) into v_start
+  from public.limit_settings
+  where user_id = v_user_id;
+
+  perform public.save_limit_settings(
+    p_default_limit,
+    p_day_start,
+    coalesce(v_start, (now() at time zone 'Asia/Ho_Chi_Minh')::date)
+  );
+
+  update public.profiles set setup_done = true where id = v_user_id;
+end;
+$$;
+
+revoke all on function public.complete_setup(numeric, integer) from public;
+grant execute on function public.complete_setup(numeric, integer) to authenticated;
 
 -- 5b. Backfill cho user ĐÃ TỒN TẠI trước khi có bảng limit_settings: tạo 1 row với
 -- effective_from = ngày tạo tài khoản, lấy giá trị hiện tại của họ.

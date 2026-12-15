@@ -37,8 +37,8 @@ function effectiveFor<T>(
 	// Danh sách keys đã sắp tăng dần
 	const keys = Object.keys(byKey).sort();
 	return (date: string) => {
-		// tìm key lớn nhất <= date (binary search / scan)
-		let value = fallback;
+		// Trước dòng đầu tiên: dùng cài đặt ban đầu của user (chọn lúc onboarding, áp dụng cả vòng đầu).
+		let value = keys.length ? byKey[keys[0]]! : fallback;
 		for (let i = 0; i < keys.length && keys[i] <= date; i++) {
 			value = byKey[keys[i]]!;
 		}
@@ -55,6 +55,8 @@ export interface LimitLookups {
 	currentDefaultLimit: number;
 	/** day_start mới nhất (giá trị hiện tại). */
 	currentDayStart: number;
+	/** Ngày bắt đầu dùng app (effective_from sớm nhất); trước ngày này hạn mức = 0. */
+	startDate: string | null;
 }
 
 /**
@@ -68,7 +70,8 @@ export function createLimitLookups(rows: LimitSetting[]): LimitLookups {
 		defaultLimitForDate: effectiveFor(sorted, (r) => r.default_limit, DEFAULT_LIMIT),
 		dayStartForDate: effectiveFor(sorted, (r) => r.day_start, DEFAULT_DAY_START),
 		currentDefaultLimit: current?.default_limit ?? DEFAULT_LIMIT,
-		currentDayStart: current?.day_start ?? DEFAULT_DAY_START
+		currentDayStart: current?.day_start ?? DEFAULT_DAY_START,
+		startDate: sorted[0]?.effective_from ?? null
 	};
 }
 

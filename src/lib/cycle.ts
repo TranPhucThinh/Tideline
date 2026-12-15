@@ -149,7 +149,9 @@ export function computeCycleLedger(
 	bound: CycleBound,
 	defaultLimitForDate: DefaultLimitLookup,
 	spentByDate: Record<string, number>,
-	incomeByDate?: Record<string, number>
+	incomeByDate?: Record<string, number>,
+	/** Ngày user bắt đầu dùng app: các ngày trước đó có hạn mức 0 (không cộng dồn). */
+	startDate?: string | null
 ): CycleLedgerRow[] {
 	const lookup =
 		typeof defaultLimitForDate === 'number' ? () => defaultLimitForDate : defaultLimitForDate;
@@ -161,7 +163,7 @@ export function computeCycleLedger(
 
 	while (cur <= bound.end) {
 		const [ty, tm, td] = cur.split('-').map(Number);
-		const base = lookup(cur);
+		const base = startDate && cur < startDate ? 0 : lookup(cur);
 		const limit = cycleDay === 1 ? base : base + previousBalance;
 		const spent = spentByDate[cur] ?? 0;
 		const income = incomeMap[cur] ?? 0;

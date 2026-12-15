@@ -92,5 +92,31 @@ const dsCycle = cycleOf('2026-08-10', dsDayStart);
 T('day_start đổi giữa vòng: vòng hiện tại giữ ranh giới cũ start 21/7', dsCycle.start === '2026-07-21');
 T('day_start đổi giữa vòng: vòng hiện tại giữ ranh giới cũ end 20/8', dsCycle.end === '2026-08-20');
 
+// ---- USER MỚI ĐĂNG KÝ GIỮA VÒNG: đăng ký 15/12, chọn day_start=5 ngay hôm đó ----
+// Dòng tự tạo lúc đăng ký (day_start=1) + dòng onboarding cùng ngày (day_start=5, tạo sau) -> dòng sau thắng.
+const newSettings = [
+  { id: 'a', default_limit: 100000, day_start: 1, effective_from: '2026-12-15', created_at: '2026-12-15T01:00:00Z' },
+  { id: 'b', default_limit: 150000, day_start: 5, effective_from: '2026-12-15', created_at: '2026-12-15T01:05:00Z' }
+];
+const nu = createLimitLookups(newSettings);
+const nuCycle = cycleOf('2026-12-15', nu.dayStartForDate);
+T('user mới: day_start chọn lúc onboarding áp dụng ngay, start 5/12', nuCycle.start === '2026-12-05');
+T('user mới: end 4/1', nuCycle.end === '2027-01-04');
+T('user mới: startDate = ngày đăng ký', nu.startDate === '2026-12-15');
+const nuRows = computeCycleLedger(nuCycle, nu.defaultLimitForDate, { '2026-12-15': 20000 }, {}, nu.startDate);
+const nuRow = (d) => nuRows.find((r) => r.date === d);
+T('user mới: ngày trước đăng ký hạn mức 0', nuRow('2026-12-05').limit === 0 && nuRow('2026-12-14').balance === 0);
+T('user mới: ngày đầu được đúng 1 ngày hạn mức', nuRow('2026-12-15').limit === 150000);
+T('user mới: số dư ngày đầu = 150k - 20k', nuRow('2026-12-15').balance === 130000);
+T('user mới: ngày sau cộng dồn bình thường', nuRow('2026-12-16').limit === 280000);
+// Khoản cũ trước mốc vẫn được tính (Q7): chi 30k ngày 10/12 -> ngày đầu còn 150k - 30k.
+const oldRows = computeCycleLedger(nuCycle, nu.defaultLimitForDate, { '2026-12-10': 30000 }, {}, nu.startDate);
+T('khoản trước mốc vẫn trừ vào số dư', oldRows.find((r) => r.date === '2026-12-15').limit === 120000);
+// Không truyền startDate -> giữ hành vi cũ.
+T('không có startDate: hành vi cũ', computeCycleLedger(nuCycle, nu.defaultLimitForDate, {}, {})[0].limit === 150000);
+// Sửa cài đặt từ ngày hôm sau trở đi -> vòng hiện tại giữ nguyên (non-retroactive).
+const later = createLimitLookups([...newSettings, { id: 'c', default_limit: 150000, day_start: 25, effective_from: '2026-12-16', created_at: '2026-12-16T00:00:00Z' }]);
+T('đổi day_start hôm sau: vòng hiện tại giữ start 5/12', cycleOf('2026-12-20', later.dayStartForDate).start === '2026-12-05');
+
 console.log(fail === 0 ? '\nALL PASS' : `\n${fail} FAILED`);
 process.exit(fail === 0 ? 0 : 1);

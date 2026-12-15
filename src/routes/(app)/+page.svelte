@@ -36,6 +36,8 @@
 	const lookups = $derived(createLimitLookups((data.limitSettings as LimitSetting[] | undefined) ?? []));
 	const dayStartForDate = $derived(lookups.dayStartForDate);
 	const defaultLimitForDate = $derived(lookups.defaultLimitForDate);
+	// Ngày bắt đầu dùng app: không cho ghi/xem trước ngày này (khoản cũ đã nhập bù vẫn được tính).
+	const startDate = $derived(lookups.startDate ?? undefined);
 
 	// Toàn bộ chi tiêu + khoản thu của user (đến hôm nay) — nguồn sự thật duy nhất để tính ledger.
 	// Khởi tạo bằng snapshot SSR, sau đó đồng bộ lại khi server invalidate (vd sang ngày mới).
@@ -73,7 +75,7 @@
 		for (const inc of cycleIncomes) {
 			incomeByDate[inc.date] = (incomeByDate[inc.date] ?? 0) + inc.amount;
 		}
-		return computeCycleLedger(bound, defaultLimitForDate, spentByDate, incomeByDate);
+		return computeCycleLedger(bound, defaultLimitForDate, spentByDate, incomeByDate, startDate);
 	});
 
 	// Nếu người dùng đang để ngày mặc định (hôm nay) mà ngày đổi, cập nhật luôn
@@ -304,9 +306,10 @@
 	}
 
 	// Phần dư/thiếu mang sang từ hôm qua (ngày đầu vòng không có).
-	const carry = $derived(todayRow && todayRow.cycleDay > 1 ? limitToday - defaultLimitForDate(today) : null);
+	const carry = $derived(todayRow && todayRow.cycleDay > 1 && today !== startDate ? limitToday - defaultLimitForDate(today) : null);
 	const heroNote = $derived.by(() => {
 		if (!isSurplus) return { text: `Vượt ${formatMoney(-balance)} so với hạn mức hôm nay`, bad: true };
+		if (today === startDate) return { text: 'Ngày đầu tiên bạn dùng Tideline', bad: false };
 		if (carry === null) return { text: 'Ngày đầu vòng chi tiêu', bad: false };
 		if (carry > 0) return { text: `+${formatMoney(carry)} mang sang từ hôm qua`, bad: false };
 		if (carry < 0) return { text: `Trừ ${formatMoney(-carry)} thiếu từ hôm qua`, bad: true };
@@ -314,7 +317,9 @@
 	});
 
 	// ---- Biểu đồ chấm: chi tiêu từng ngày của vòng, bấm cột để chọn ngày ----
-	const chartDays = $derived(rows.map((r) => ({ date: r.date, value: r.date <= today ? r.spent : null })));
+	const chartDays = $derived(
+		rows.map((r) => ({ date: r.date, value: r.date <= today && (!startDate || r.date >= startDate) ? r.spent : null }))
+	);
 
 	// ---- Panel nhập khoản ----
 	const selectedRow = $derived(rows.find((r) => r.date === dateInput) ?? null);
@@ -472,6 +477,7 @@
 				groupLabel="Chuyển ngày"
 				prevLabel="Ngày trước"
 				nextLabel="Ngày sau"
+				prevDisabled={!!startDate && dateInput <= startDate}
 				nextDisabled={dateInput >= today}
 				onprev={() => (dateInput = shiftDays(dateInput, -1))}
 				onnext={() => (dateInput = shiftDays(dateInput, 1))}
@@ -479,6 +485,7 @@
 				<input
 					type="date"
 					value={dateInput}
+					min={startDate}
 					max={today}
 					onchange={(e) => e.currentTarget.value && (dateInput = e.currentTarget.value)}
 					onclick={openDatePicker}
@@ -552,6 +559,7 @@
 		<input
 			type="date"
 			value={dateInput}
+			min={startDate}
 			max={today}
 			onchange={(e) => e.currentTarget.value && (dateInput = e.currentTarget.value)}
 			onclick={openDatePicker}

@@ -31,13 +31,17 @@
 		for (const inc of data.cycleIncomes ?? []) {
 			incomeByDate[inc.date] = (incomeByDate[inc.date] ?? 0) + inc.amount;
 		}
-		return computeCycleLedger(bound, defaultLimitForDate, spentByDate, incomeByDate);
+		return computeCycleLedger(bound, defaultLimitForDate, spentByDate, incomeByDate, lookups.startDate);
 	});
 
 	// Nếu là vòng hiện tại, chỉ hiển thị tới ngày hôm nay. Layout tự invalidate khi
 	// sang ngày mới nên dùng `data.today`; fallback cho trường hợp thiếu data.
 	const today = $derived((data as { today?: string }).today ?? todayKey());
-	const visibleRows = $derived(isCurrent ? rows.filter((r) => r.date <= today) : rows);
+	// Ẩn ngày trước khi user bắt đầu dùng app (trừ ngày có khoản cũ được nhập bù).
+	const startDate = $derived(lookups.startDate);
+	const visibleRows = $derived(
+		rows.filter((r) => (!isCurrent || r.date <= today) && (!startDate || r.date >= startDate || r.spent > 0 || r.income > 0))
+	);
 
 	const totalSpent = $derived(visibleRows.reduce((s, r) => s + r.spent, 0));
 	const totalIncome = $derived(visibleRows.reduce((s, r) => s + r.income, 0));

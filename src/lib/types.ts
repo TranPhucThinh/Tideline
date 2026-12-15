@@ -7,6 +7,8 @@ export interface Profile {
 	day_start: number;
 	/** Đã xem hướng dẫn lần đầu chưa (true = không tự hiện lại nữa). */
 	guide_seen: boolean;
+	/** Đã lưu cài đặt ban đầu chưa (migration 012); thiếu cột = coi như đã xong. */
+	setup_done?: boolean;
 	created_at: string;
 }
 
