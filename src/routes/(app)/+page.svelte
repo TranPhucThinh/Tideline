@@ -2,13 +2,14 @@
 	import { untrack } from 'svelte';
 	import { createClient } from '$lib/supabaseClient';
 	import { todayKey } from '$lib/ledger';
-	import { cycleOf, computeCycleLedger, type CycleBound } from '$lib/cycle';
+	import { cycleOf, computeCycleLedger, shiftDays, type CycleBound } from '$lib/cycle';
 	import { createLimitLookups } from '$lib/settings';
 	import type { LimitSetting } from '$lib/types';
 	import { formatMoney, parseMoneyInput, pressAmountKey } from '$lib/money';
 	import { recentNotes } from '$lib/notes';
 	import { computeSpendingAdvice } from '$lib/advice';
 	import DotChart from '$lib/DotChart.svelte';
+	import CycleSwitcher from '$lib/CycleSwitcher.svelte';
 	import PageHeader from '$lib/PageHeader.svelte';
 	import { APP_TIMEZONE } from '$lib/date';
 	import { onMount, tick } from 'svelte';
@@ -328,7 +329,6 @@
 	let sheetOpen = $state(false);
 	let sheetOpener: HTMLElement | null = null;
 	let panelEl: HTMLFormElement | undefined = $state();
-	let dateEl: HTMLInputElement | undefined = $state();
 	const panelHidden = $derived(!isDesktop && !sheetOpen);
 
 	onMount(() => {
@@ -358,11 +358,11 @@
 		sheetOpener?.focus();
 	}
 
-	function openDatePicker() {
+	function openDatePicker(e: MouseEvent & { currentTarget: HTMLInputElement }) {
 		try {
-			dateEl?.showPicker();
+			e.currentTarget.showPicker();
 		} catch {
-			dateEl?.focus();
+			e.currentTarget.focus();
 		}
 	}
 
@@ -463,8 +463,29 @@
 	<!-- Danh sách khoản chi & thu cho ngày đang chọn -->
 	<section class="min-w-0" aria-labelledby="entries-title">
 		<div class="mb-3.5 flex items-baseline justify-between gap-4">
-			<h2 id="entries-title" class="section-title">Khoản {selectedDateLabel}</h2>
+			<h2 id="entries-title" class="section-title">Khoản trong ngày</h2>
 			<a href="/history" class="text-[0.9375rem] text-muted hover:text-ink hover:underline">Xem tất cả</a>
+		</div>
+		<div class="mb-3.5">
+			<CycleSwitcher
+				label={selectedDateLabel}
+				groupLabel="Chuyển ngày"
+				prevLabel="Ngày trước"
+				nextLabel="Ngày sau"
+				nextDisabled={dateInput >= today}
+				onprev={() => (dateInput = shiftDays(dateInput, -1))}
+				onnext={() => (dateInput = shiftDays(dateInput, 1))}
+			>
+				<input
+					type="date"
+					value={dateInput}
+					max={today}
+					onchange={(e) => e.currentTarget.value && (dateInput = e.currentTarget.value)}
+					onclick={openDatePicker}
+					aria-label="Chọn ngày xem khoản"
+					class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+				/>
+			</CycleSwitcher>
 		</div>
 
 		{#if selectedExpenses.length === 0 && selectedIncomes.length === 0}
@@ -529,7 +550,6 @@
 		</div>
 		<span class="text-[0.9375rem] text-muted" aria-hidden="true">Đổi</span>
 		<input
-			bind:this={dateEl}
 			type="date"
 			value={dateInput}
 			max={today}
