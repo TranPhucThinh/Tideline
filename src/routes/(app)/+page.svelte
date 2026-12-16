@@ -11,6 +11,7 @@
 	import DotChart from '$lib/DotChart.svelte';
 	import CycleSwitcher from '$lib/CycleSwitcher.svelte';
 	import PageHeader from '$lib/PageHeader.svelte';
+	import { friendlyError } from '$lib/errors';
 	import { APP_TIMEZONE } from '$lib/date';
 	import { onMount, tick } from 'svelte';
 	import { fly, slide } from 'svelte/transition';
@@ -210,7 +211,7 @@
 		return `${lbl(start)} – ${lbl(end)}`;
 	}
 
-	// Chi tiêu theo ngày đang chọn (mới nhất lên đầu) — koliko cheap/thu đều hiển thị.
+	// Chi tiêu theo ngày đang chọn (mới nhất lên đầu); cả khoản chi và thu đều hiển thị.
 	const selectedExpenses = $derived(
 		cycleExpenses
 			.filter((e) => e.date === dateInput)
@@ -263,7 +264,7 @@
 				.select('id, user_id, amount, note, date, created_at');
 
 			if (error) {
-				formError = error.message;
+				formError = friendlyError(error, `lưu khoản ${entryType === 'expense' ? 'chi' : 'thu'}`);
 				return;
 			}
 			const row = inserted?.[0];
@@ -285,7 +286,7 @@
 				closeSheet();
 			}
 		} catch (err) {
-			formError = err instanceof Error ? err.message : 'Không thể lưu khoản chi.';
+			formError = friendlyError(err, `lưu khoản ${entryType === 'expense' ? 'chi' : 'thu'}`);
 		} finally {
 			submitting = false;
 		}
@@ -294,7 +295,7 @@
 	let deletingId = $state<string | null>(null);
 	let savingId = $state<string | null>(null);
 
-	// --- Xoá: dùng hộp diálogo xác nhận (chiraz chi và thu đều qua confirmTarget) ---
+	// --- Xoá: dùng hộp thoại xác nhận (cả chi và thu đều qua confirmTarget) ---
 	let confirmTarget = $state<{ type: EntryType; item: ExpenseItem } | null>(null);
 
 	function requestRemove(type: EntryType, item: ExpenseItem) {
@@ -368,7 +369,7 @@
 			.update({ amount, note: editNote.trim() ? editNote.trim() : null })
 			.eq('id', current.id);
 		if (error) {
-			editError = error.message;
+			editError = friendlyError(error, 'sửa khoản');
 		} else {
 			replaceTarget(
 				type,
@@ -493,7 +494,7 @@
 
 <div class="grid gap-4 md:grid-cols-2 md:gap-5 lg:mr-[25rem] lg:grid-cols-1 xl:mr-[27.5rem] 2xl:grid-cols-2">
 	<div class="col-span-full">
-		<PageHeader title={greeting} context={`Vòng ${boundLabel}${todayRow ? ` · ngày ${todayRow.cycleDay}/${rows.length}` : ''}`} />
+		<PageHeader title={greeting} context={`Vòng ${boundLabel}${todayRow ? ` · ngày\u00a0${todayRow.cycleDay}/${rows.length}` : ''}`} />
 	</div>
 
 	<!-- Gợi ý chi tiêu cho phần còn lại của vòng -->

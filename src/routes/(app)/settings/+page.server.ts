@@ -1,4 +1,5 @@
 import { fail } from '@sveltejs/kit';
+import { friendlyError } from '$lib/errors';
 import type { Actions, PageServerLoad } from './$types';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { parseMoneyInput } from '$lib/money';
@@ -72,7 +73,7 @@ export const actions: Actions = {
 			p_day_start: cur.day_start ?? 1,
 			p_effective_from: eff
 		});
-		if (error) return fail(500, { message: error.message, default_limit: null });
+		if (error) return fail(500, { message: friendlyError(error, 'lưu hạn mức'), default_limit: null });
 
 		return { success: true, default_limit: value };
 	},
@@ -101,7 +102,7 @@ export const actions: Actions = {
 			p_day_start: value,
 			p_effective_from: eff
 		});
-		if (error) return fail(500, { message: error.message, day_start: null });
+		if (error) return fail(500, { message: friendlyError(error, 'lưu ngày bắt đầu vòng'), day_start: null });
 
 		return { success: true, day_start: value };
 	}

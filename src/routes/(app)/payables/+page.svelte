@@ -54,6 +54,10 @@
 	const pendingSetting = $derived(p.settings.find(s => s.effective_from > data.today));
 	const dateLabel = (date: string) => date.split('-').reverse().join('/');
 	const cycleLabel = (c: SalaryCycle) => `${dateLabel(c.start)} – ${dateLabel(c.end)}`;
+	// Nhãn ngắn cho bộ chuyển kỳ: năm chỉ ghi ở ngày cuối để vừa màn hình hẹp.
+	const switcherLabel = (c: SalaryCycle) => `${dateLabel(c.start).slice(0, 5)} – ${dateLabel(c.end)}`;
+	const ready = $derived(!data.loadError && p.settings.length > 0);
+	const cycleContext = $derived(cycle.start === current.start ? 'Kỳ lương hiện tại' : cycle.end < data.today ? 'Kỳ lương đã qua' : 'Kỳ lương sắp tới');
 	const titles: Record<string, string> = { create: 'Thêm khoản phải trả', settings: 'Kỳ lương riêng', edit: 'Chỉnh sửa khoản', detail: 'Chi tiết khoản', pay: 'Ghi nhận thanh toán', undo: 'Hoàn tác thanh toán', amount: 'Chỉnh số tiền lần này', price: 'Đổi giá định kỳ', income: 'Thu nhập dự kiến của kỳ', stop: 'Ngừng gia hạn', delete: 'Xóa khoản nhập nhầm', remove: 'Xóa khỏi kỳ hiện tại' };
 	function resetFilters() { filter = 'all'; kindFilter = 'all'; providerFilter = 'all'; }
 	function changeCycle(date: string) { selectedDate = date; resetFilters(); }
@@ -101,8 +105,17 @@
 <svelte:head><title>Khoản phải trả — Tideline</title></svelte:head>
 
 <div class="space-y-4 md:space-y-5">
-	<PageHeader title="Khoản phải trả" context="Biết trước tiền cần dành ra cho mỗi kỳ lương.">
-		{#if !data.loadError && p.settings.length}<div class="flex flex-wrap gap-2"><button class="ui-button ui-button-primary" onclick={() => open('create')}>+ Thêm khoản</button><button onclick={() => open('settings')} class="ui-button ui-button-secondary">Kỳ lương</button></div>{/if}
+	<PageHeader title="Khoản phải trả" context={ready && tab === 'overview' ? cycleContext : 'Biết trước tiền cần dành ra cho mỗi kỳ lương.'}>
+		{#if ready}
+			<div class="flex items-center gap-2">
+				{#if tab === 'overview'}
+					<div class="min-w-0 flex-1 md:flex-none"><CycleSwitcher label={switcherLabel(cycle)} groupLabel="Chuyển kỳ lương" prevLabel="Kỳ trước" nextLabel="Kỳ tiếp theo" prevDisabled={cycle.start <= '2000-02-01'} nextDisabled={cycle.end >= '2100-11-30'} onprev={() => changeCycle(shiftDate(cycle.start, -1))} onnext={() => changeCycle(shiftDate(cycle.end, 1))} /></div>
+				{/if}
+				<button type="button" onclick={() => open('settings')} aria-label="Cài đặt kỳ lương" title="Cài đặt kỳ lương" class="ui-button ui-button-secondary ml-auto h-[3.25rem] w-[3.25rem] shrink-0 p-0 md:ml-0">
+					<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
+				</button>
+			</div>
+		{/if}
 	</PageHeader>
 	{#if data.loadError}
 		<div role="alert" class="rounded-panel border border-deficit/30 bg-deficit-bg p-5"><p class="text-deficit">{data.loadError}</p><button class="ui-button ui-button-secondary mt-4" onclick={() => invalidate('app:payables')}>Thử tải lại</button></div>
@@ -116,41 +129,47 @@
 	{:else}
 		{#if success}<p role="status" class="rounded-control bg-surplus-bg px-4 py-3 text-sm text-surplus">{success}</p>{/if}
 		<div class="ui-segment payables-views" role="group" aria-label="Các phần khoản phải trả">
-			{#each [['overview','Theo kỳ lương'],['items','Tất cả khoản'],['savings','Cắt giảm']] as [value,label]}<button onclick={() => tab = value} aria-label={label} aria-pressed={tab === value} class="min-w-0">{value === 'overview' ? 'Theo kỳ' : label}</button>{/each}
+			{#each [['overview','Theo kỳ'],['items','Các khoản'],['savings','Cắt giảm']] as [value,label]}<button onclick={() => tab = value} aria-pressed={tab === value} class="min-w-0">{label}</button>{/each}
 		</div>
 		{#if tab === 'overview'}
-			<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-				<CycleSwitcher label={cycleLabel(cycle)} groupLabel="Chuyển kỳ lương" prevLabel="Kỳ trước" nextLabel="Kỳ tiếp theo" prevDisabled={cycle.start <= '2000-02-01'} nextDisabled={cycle.end >= '2100-11-30'} onprev={() => changeCycle(shiftDate(cycle.start, -1))} onnext={() => changeCycle(shiftDate(cycle.end, 1))} />
-				{#if cycle.start === current.start}<p class="text-sm text-muted">Kỳ hiện tại</p>{:else}<button onclick={() => changeCycle(data.today)} class="text-sm text-muted underline underline-offset-4">Về kỳ hiện tại</button>{/if}
-			</div>
+			{#if cycle.start !== current.start}<button onclick={() => changeCycle(data.today)} class="min-h-11 text-sm text-muted underline underline-offset-4">Về kỳ hiện tại</button>{/if}
 			<div class="payables-overview">
-			<section class="ui-card min-w-0 p-2.5" aria-label="Dự tính của kỳ"><div class="rounded-[1.25rem] bg-yellow p-4 md:p-5">
-				<p class="text-sm font-medium">Còn lại sau các khoản của kỳ này</p>
-				<p class="mt-2 break-words font-display text-3xl font-bold tabular-nums lg:text-4xl {summary.remaining !== null && summary.remaining < 0 ? 'text-deficit' : 'text-ink'}">{summary.remaining === null ? 'Chưa có thu nhập dự kiến' : formatMoney(summary.remaining)}</p>
-				{#if summary.remaining !== null && summary.remaining < 0}<p class="mt-2 text-sm text-deficit">Thiếu {formatMoney(-summary.remaining)} để đáp ứng các khoản của kỳ.</p>{/if}
-				<p class="mt-2 text-sm leading-relaxed text-ink/70">Chưa trừ sinh hoạt và các chi phí khác.</p>
+			<section class="ui-card min-w-0 p-2.5" aria-labelledby="payables-hero-label"><div class="rounded-[1.25rem] bg-yellow px-5 pt-6 pb-2 text-center">
+				<p id="payables-hero-label" class="font-display text-lg font-semibold">Còn lại sau các khoản</p>
+				<p class="mt-1.5 text-[0.8125rem] text-ink/70">Chưa trừ sinh hoạt và các chi phí khác</p>
+				{#if summary.remaining === null}
+					<p class="mt-3 font-display text-xl font-semibold">Chưa có thu nhập dự kiến</p>
+					<button onclick={() => open('income')} class="mt-1 min-h-11 text-sm font-medium underline underline-offset-4">Nhập thu nhập kỳ này</button>
+				{:else}
+					<p class="money mt-3 text-[clamp(2.25rem,11vw,3rem)] leading-[1.05] font-bold [overflow-wrap:anywhere] md:text-[clamp(2rem,4.4vw,3.25rem)] {summary.remaining < 0 ? 'text-deficit' : ''}">{summary.remaining < 0 ? '−' : ''}{formatMoney(Math.abs(summary.remaining)).replace(' đ', '')}<small class="ml-1 text-[0.6em] font-semibold">đ</small></p>
+					{#if summary.remaining < 0}<p class="mt-2.5 font-display font-semibold text-deficit">Thiếu {formatMoney(-summary.remaining)} cho các khoản của kỳ</p>{/if}
+				{/if}
 				{#if summary.arrears > 0}
-					<div class="mt-3 border-t border-ink/15 pt-3">
+					<div class="mt-4 border-t border-ink/15 pt-3 text-left">
 						<p class="text-sm text-deficit">Còn {formatMoney(summary.arrears)} quá hạn từ kỳ trước</p>
 						<p class="mt-1 text-sm font-medium">Sau cả khoản quá hạn: <strong class="font-display tabular-nums {summary.afterArrears !== null && summary.afterArrears < 0 ? 'text-deficit' : ''}">{summary.afterArrears === null ? 'Chưa có thu nhập dự kiến' : formatMoney(summary.afterArrears)}</strong></p>
 						<details class="mt-2"><summary class="min-h-11 cursor-pointer py-3 text-sm underline underline-offset-4">Xem các khoản quá hạn</summary><div class="pt-3"><OccurrenceList rows={summary.arrearsRows} today={summary.asOf} {busy} historical={cycle.end < data.today} onaction={open} onitem={showItem} /></div></details>
 						{#if cycle.start > data.today}<p class="text-sm text-ink/70">Chỉ gồm khoản đã quá hạn tính đến hôm nay.</p>{/if}
 					</div>
 				{/if}
-				<details class="mt-3 border-t border-ink/15">
-					<summary class="min-h-11 cursor-pointer py-3 text-sm font-medium">Chi tiết dự tính</summary>
+				<details class="mt-4 border-t border-ink/15 text-left">
+					<summary class="min-h-11 cursor-pointer py-3 text-sm font-medium">Cách tính</summary>
 					<div class="grid grid-cols-2 gap-4 pb-2">
 						{#each [['Thu nhập dự kiến',cycle.income],['Tổng nghĩa vụ',summary.total],['Đã trả',summary.paid],['Chưa trả',summary.unpaid]] as [label,value]}
 							<div class="min-w-0"><p class="text-sm text-ink/70">{label}</p><p class="mt-1 break-words font-display font-semibold tabular-nums">{value === null ? 'Chưa nhập' : formatMoney(Number(value))}</p></div>
 						{/each}
 					</div>
-					<p class="mt-2 text-sm leading-relaxed text-ink/70">Thu nhập dự kiến trừ toàn bộ nghĩa vụ của kỳ, kể cả phần đã trả.</p>
-					{#if cycle.income !== null}<button onclick={() => open('income')} class="mt-2 text-sm underline underline-offset-4">Sửa thu nhập kỳ này</button>{/if}
+					<div class="mt-2 space-y-2 text-sm leading-relaxed text-ink/70">
+						<p>Thu nhập dự kiến trừ toàn bộ nghĩa vụ của kỳ, kể cả phần đã trả.</p>
+						{#if cycle.end < data.today}<p>Tổng kết tại cuối kỳ {dateLabel(cycle.end)}. Thanh toán sau ngày này không đổi số đã trả lúc tổng kết; mở chi tiết khoản để xem trạng thái hiện tại.</p>{/if}
+						<p>Theo dõi độc lập với thu chi hằng ngày. Cảnh báo đến hạn hiển thị khi bạn mở ứng dụng.</p>
+					</div>
+					{#if cycle.income !== null}<button onclick={() => open('income')} class="mt-1 mb-2 min-h-11 text-sm underline underline-offset-4">Sửa thu nhập kỳ này</button>{/if}
 				</details>
-				{#if cycle.income === null}<button onclick={() => open('income')} class="text-sm underline underline-offset-4">Nhập thu nhập kỳ này</button>{/if}
 			</div></section>
 			<section class="ui-card min-w-0 p-4 md:p-5" aria-labelledby="payment-schedule-title">
-				<div class="mb-3 flex flex-wrap items-center justify-between gap-x-3"><div><h2 id="payment-schedule-title" class="section-title">Lịch thanh toán</h2><p class="mt-1 text-sm text-muted">{visible.length} lần · Chưa trả {formatMoney(visibleUnpaid)}{visibleFromSpending ? ` · chưa tính ${visibleFromSpending} lần trả từ chi tiêu` : ''}</p></div><button aria-expanded={filtersOpen} aria-controls="payables-filters" onclick={() => filtersOpen = !filtersOpen} class="text-sm text-muted underline underline-offset-4">Bộ lọc{hasFilters ? ' · Đang lọc' : ''}</button></div>
+				<div class="mb-3"><div class="flex items-center justify-between gap-3"><h2 id="payment-schedule-title" class="section-title">Lịch thanh toán</h2><button class="ui-button ui-button-primary min-h-10 shrink-0 px-4 text-sm" onclick={() => open('create')}>+ Thêm khoản</button></div><p class="mt-1 text-sm text-muted">{visible.length} lần · Chưa trả {formatMoney(visibleUnpaid)}{visibleFromSpending ? ` · chưa tính ${visibleFromSpending} lần trả từ chi tiêu` : ''}</p></div>
+					<button aria-expanded={filtersOpen} aria-controls="payables-filters" onclick={() => filtersOpen = !filtersOpen} class="mb-2 min-h-10 text-sm text-muted underline underline-offset-4">Bộ lọc{hasFilters ? ' · Đang lọc' : ''}</button>
 				<div id="payables-filters" hidden={!filtersOpen}>
 				<div class="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
 					<select aria-label="Lọc trạng thái" bind:value={filter} class="ui-input min-w-0 p-2 text-sm"><option value="all">Mọi trạng thái</option><option value="unpaid">Chưa trả</option><option value="paid">Đã trả</option><option value="overdue">Quá hạn</option><option value="today">Đến hạn hôm nay</option><option value="soon">Sắp đến hạn</option></select>
@@ -162,8 +181,8 @@
 				{#if visible.length}<OccurrenceList rows={visible} today={summary.asOf} {busy} historical={cycle.end < data.today} removalCycle={current} onaction={open} onitem={showItem} />{:else}<p class="py-5 text-center text-sm text-muted">{summary.inCycle.length ? 'Không có khoản khớp bộ lọc.' : 'Chưa có khoản đến hạn trong kỳ này.'}</p>{/if}
 			</section>
 			</div>
-			{#if cycle.end < data.today}<p class="text-sm text-muted">Tổng kết tại cuối kỳ {dateLabel(cycle.end)}. Thanh toán sau ngày này không làm thay đổi số đã trả tại thời điểm tổng kết; xem chi tiết khoản để biết trạng thái hiện tại.</p>{/if}
 		{:else if tab === 'items'}
+			<div class="flex items-center justify-between gap-3"><p class="text-sm text-muted">{p.items.length} khoản đang theo dõi</p><button class="ui-button ui-button-primary min-h-10 px-4 text-sm" onclick={() => open('create')}>+ Thêm khoản</button></div>
 			<div class="grid gap-4 md:grid-cols-2">
 				{#each p.items as item (item.id)}
 					{@const paidCount = p.overrides.filter(o => o.item_id === item.id && o.paid_on).length}
@@ -184,7 +203,6 @@
 			</section>
 		{/if}
 		{#if pendingSetting}<p class="text-xs text-muted">Cài đặt kỳ lương mới có hiệu lực từ {dateLabel(pendingSetting.effective_from)}, ngày bắt đầu định kỳ là {pendingSetting.day_start}.</p>{/if}
-		<p class="text-xs leading-relaxed text-muted">Theo dõi độc lập với thu chi hằng ngày. Cảnh báo đến hạn hiển thị khi bạn mở ứng dụng.</p>
 	{/if}
 </div>
 
@@ -216,6 +234,10 @@
 
 <style>
 	.payables-views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	@media (min-width: 48rem) {
+		.payables-views { width: fit-content; grid-template-columns: repeat(3, auto); }
+		.payables-views button { padding-inline: 1.25rem; }
+	}
 	.payables-overview { display: grid; align-items: start; gap: 1rem; }
 	@media (min-width: 48rem) {
 		.payables-overview { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr); gap: 1.25rem; }

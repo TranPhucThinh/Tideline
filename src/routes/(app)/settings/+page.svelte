@@ -34,10 +34,16 @@
 		if (typeof d === 'number') displayedDayStart = d;
 	});
 
+	// Lỗi từ server (form action) đã là câu tiếng Việt; lỗi mạng thì báo chung, ô nhập vẫn giữ giá trị.
+	function failMessage(result: { type: string; data?: Record<string, unknown> }, what: string): string {
+		if (result.type === 'failure' && typeof result.data?.message === 'string') return result.data.message;
+		return `Chưa lưu được ${what}. Kiểm tra mạng rồi bấm Lưu để thử lại.`;
+	}
+
 	function onLimitSubmit(result: { type: string; data?: Record<string, unknown> }) {
 		savingLimit = false;
 		limitSuccess = result.type === 'success';
-		limitMsg = result.type === 'success' ? 'Đã cập nhật hạn mức.' : 'Không thể cập nhật.';
+		limitMsg = result.type === 'success' ? 'Đã cập nhật hạn mức.' : failMessage(result, 'hạn mức');
 		if (result.type === 'success') {
 			const v = (result.data?.default_limit as number | undefined) ?? input;
 			const parsed = typeof v === 'number' ? v : parseMoneyInput(input);
@@ -49,7 +55,7 @@
 	function onDayStartSubmit(result: { type: string; data?: Record<string, unknown> }) {
 		savingDayStart = false;
 		dayStartSuccess = result.type === 'success';
-		dayStartMsg = result.type === 'success' ? 'Đã cập nhật vòng chi tiêu.' : 'Không thể cập nhật.';
+		dayStartMsg = result.type === 'success' ? 'Đã cập nhật vòng chi tiêu.' : failMessage(result, 'ngày bắt đầu vòng');
 		if (result.type === 'success') {
 			const v = (result.data?.day_start as number | undefined) ?? Number(dayStartInput);
 			if (typeof v === 'number' && v >= 1 && v <= 31) {

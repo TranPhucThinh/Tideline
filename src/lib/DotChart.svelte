@@ -27,7 +27,8 @@
 	const max = $derived(Math.max(0, ...days.map((d) => d.value ?? 0)));
 	const unit = $derived(dotUnit(max));
 	const maxRows = $derived(Math.max(1, Math.ceil(max / unit)));
-	const rowsOf = (v: number | null) => (v === null ? 0 : Math.max(1, Math.round(v / unit)));
+	// Ngày không chi: 0 chấm (vẽ vạch nền); có chi thì ít nhất 1 chấm để khoản nhỏ không biến mất.
+	const rowsOf = (v: number | null) => (!v ? 0 : Math.max(1, Math.round(v / unit)));
 
 	// Geometry in real px. Narrow plots draw one column per day (wave sub-columns would be ~3px dots).
 	let plotWidth = $state(0);
@@ -49,6 +50,7 @@
 			const r = rowsOf(d.value);
 			if (sub === 1) return [d.value === null ? 1 : r];
 			if (d.value === null) return [1, 1, 1];
+			if (r === 0) return [0, 0, 0];
 			const prev = rowsOf(days[i - 1]?.value ?? d.value);
 			const next = rowsOf(days[i + 1]?.value ?? d.value);
 			return [Math.round((r + prev) / 2) || 1, r, Math.round((r + next) / 2) || 1];
@@ -123,6 +125,16 @@
 						/>
 					{/each}
 				{/each}
+				{#if day.value === 0}
+					<rect
+						x={(i * sub + 0.2) * stepX}
+						y={height - 2}
+						width={(sub - 0.4) * stepX}
+						height="2"
+						rx="1"
+						fill={isActive ? 'var(--color-ink)' : 'var(--color-chart-dot-future)'}
+					/>
+				{/if}
 				{#if isActive && day.value !== null}
 					<circle
 						cx={(i * sub + sub / 2) * stepX}

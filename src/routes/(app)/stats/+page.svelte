@@ -55,11 +55,16 @@
 		const daysSurplus = rs.filter((r) => r.balance > 0).length;
 
 		let maxSpentDay: { cycleDay: number; value: number } | null = null;
-		let bestSaveDay: { cycleDay: number; value: number } | null = null;
+		let minSpentDay: { cycleDay: number; value: number } | null = null;
+		// Hôm nay chưa hết ngày nên không tính vào "chi ít nhất" (trừ khi vòng mới có hôm nay).
+		const finished = isCurrent && rs.length > 1 ? rs.filter((r) => r.date < today) : rs;
 		for (const r of rs) {
 			if (!maxSpentDay || r.spent > maxSpentDay.value) maxSpentDay = { cycleDay: r.cycleDay, value: r.spent };
-			if (!bestSaveDay || r.balance > bestSaveDay.value) bestSaveDay = { cycleDay: r.cycleDay, value: r.balance };
 		}
+		for (const r of finished) {
+			if (!minSpentDay || r.spent < minSpentDay.value) minSpentDay = { cycleDay: r.cycleDay, value: r.spent };
+		}
+		const daysLeft = isCurrent ? rows.filter((r) => r.date > today).length : 0;
 		const saved = endBalance >= 0 ? endBalance : 0;
 		const deficit = endBalance < 0 ? -endBalance : 0;
 
@@ -72,7 +77,8 @@
 			daysOver,
 			daysSurplus,
 			maxSpentDay,
-			bestSaveDay,
+			minSpentDay,
+			daysLeft,
 			saved,
 			deficit
 		};
@@ -124,13 +130,14 @@
 		<div class="grid gap-4 lg:gap-5 xl:grid-cols-2">
 			<section class="ui-card flex p-2.5" aria-labelledby="end-balance-title">
 				<div class="flex flex-1 flex-col justify-center rounded-[1.25rem] bg-yellow px-5 py-7 text-center">
-					<p id="end-balance-title" class="font-display text-lg font-semibold">Số dư cuối kỳ</p>
-					<p class="mt-1.5 text-[0.8125rem] text-ink/70">Sau {summary.nDays} ngày của vòng</p>
+					<p id="end-balance-title" class="font-display text-lg font-semibold">{isCurrent ? 'Số dư đến hôm nay' : 'Số dư cuối kỳ'}</p>
+					<p class="mt-1.5 text-[0.8125rem] text-ink/70">Sau {summary.nDays} ngày{isCurrent ? (summary.daysLeft ? ` · còn ${summary.daysLeft} ngày` : ' · hôm nay là ngày cuối') : ' của vòng'}</p>
 					<p class="money mt-3 text-[clamp(2.25rem,11vw,3rem)] leading-[1.05] font-bold [overflow-wrap:anywhere] lg:text-[clamp(2.5rem,4.4vw,3.5rem)] {summary.endBalance < 0 ? 'text-deficit' : ''}">
 						{formatSignedMoney(summary.endBalance).replace(' đ', '').replace('-', '−')}<small class="ml-1 text-[0.6em] font-semibold">đ</small>
 					</p>
 					<p class="mt-2.5 font-display font-semibold {summary.deficit > 0 ? 'text-deficit' : 'text-surplus'}">
-						{summary.deficit > 0 ? `Còn thiếu ${formatMoney(summary.deficit)}` : `Tiết kiệm ${formatMoney(summary.saved)} so với hạn mức`}
+						{#if isCurrent}{summary.deficit > 0 ? `Đang thiếu ${formatMoney(summary.deficit)}` : `Đang dư ${formatMoney(summary.saved)}`}
+						{:else}{summary.deficit > 0 ? `Còn thiếu ${formatMoney(summary.deficit)}` : `Tiết kiệm ${formatMoney(summary.saved)} so với hạn mức`}{/if}
 					</p>
 				</div>
 			</section>
@@ -152,7 +159,7 @@
 			</div>
 			<ul class="mt-4 grid gap-3 xl:grid-cols-2">
 				{@render Peak({ day: summary.maxSpentDay?.cycleDay, label: 'Ngày chi nhiều nhất', value: formatMoney(summary.maxSpentDay?.value ?? 0), tone: 'text-deficit' })}
-				{@render Peak({ day: summary.bestSaveDay?.cycleDay, label: 'Ngày tiết kiệm nhiều nhất', value: formatSignedMoney(summary.bestSaveDay?.value ?? 0), tone: (summary.bestSaveDay?.value ?? 0) < 0 ? 'text-deficit' : 'text-surplus' })}
+				{@render Peak({ day: summary.minSpentDay?.cycleDay, label: 'Ngày chi ít nhất', value: formatMoney(summary.minSpentDay?.value ?? 0), tone: 'text-surplus' })}
 			</ul>
 		</section>
 	{/if}

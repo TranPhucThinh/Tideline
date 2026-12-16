@@ -13,32 +13,37 @@
 	const steps: Step[] = [
 		{
 			title: 'Chào mừng đến với Tideline',
-			body: 'Tideline giúp bạn kiểm soát chi tiêu mỗi ngày bằng một hạn mức cố định. Số dư/thiếu mỗi ngày sẽ tự cộng dồn sang ngày kế tiếp, rồi reset về ngày đầu của vòng. Hãy dành 30 giây đọc qua các bước bên dưới nhé.',
+			body: 'Mỗi ngày bạn có một hạn mức chi. Ngày nào chi ít hơn, phần dư được cộng sang ngày sau; chi quá thì phần thiếu trừ vào ngày sau. Sang vòng mới, số dư bắt đầu lại từ đầu.',
 			icon: 'wave'
 		},
 		{
 			title: 'Trang “Hôm nay”',
-			body: 'Thẻ vàng “Còn lại hôm nay” cho biết còn bao nhiêu để chi hôm nay; nếu chi vượt, số sẽ chuyển đỏ. Dòng gợi ý ngay dưới tiêu đề tính mức chi/ngày cho các ngày còn lại để cuối vòng không bị âm. Biểu đồ chấm cho thấy chi tiêu từng ngày của vòng: bấm vào một cột để ghi khoản cho ngày đó.',
+			body: 'Thẻ vàng cho biết hôm nay còn chi được bao nhiêu; số chuyển đỏ khi đã vượt. Dòng gợi ý phía trên cho biết mỗi ngày nên chi tối đa bao nhiêu để hết vòng không bị âm.',
 			icon: 'today'
 		},
 		{
-			title: 'Thêm khoản chi',
-			body: 'Chọn Chi hoặc Thu, nhập số tiền bằng bàn phím số (hoặc gõ phím số), thêm ghi chú tuỳ ý rồi bấm nút thêm. Trên điện thoại, bấm “Chi” hoặc “Thu” để mở bảng nhập. Nhấn vào một khoản để sửa số tiền/ghi chú hoặc xoá (có hỏi xác nhận).',
+			title: 'Ghi khoản chi hoặc thu',
+			body: 'Bấm “Chi” hoặc “Thu”, nhập số tiền bằng bàn phím số (trên máy tính có thể gõ phím số và Enter). Chọn nhanh ghi chú hay dùng bằng các chip, rồi bấm nút lưu ở cuối.',
 			icon: 'plus'
 		},
 		{
-			title: 'Xem lịch sử',
-			body: 'Trang “Lịch sử” liệt kê hạn mức, số đã chi và số dư của từng ngày trong vòng, mới nhất ở trên. Dùng hai mũi tên trên thanh đen để xem vòng chi tiêu khác.',
-			icon: 'history'
+			title: 'Sửa hoặc xoá khoản',
+			body: 'Trong danh sách khoản của ngày, bấm biểu tượng bút để sửa số tiền và ghi chú, hoặc thùng rác để xoá (có hỏi lại trước khi xoá). Dùng hai mũi tên trên thanh ngày để xem ngày khác.',
+			icon: 'edit'
 		},
 		{
-			title: 'Thống kê',
-			body: 'Trang “Thống kê” tóm tắt số dư cuối kỳ, tổng chi, số ngày tiết kiệm/vượt hạn mức, kèm biểu đồ chấm theo ngày và những ngày chi cao nhất của vòng.',
+			title: 'Khoản phải trả',
+			body: 'Theo dõi trả góp, trả sau và dịch vụ định kỳ theo kỳ lương, để biết sau các khoản này còn lại bao nhiêu. Khoản nào bạn trả từ tiền chi tiêu sẽ được nhắc ngay khi ghi khoản chi.',
+			icon: 'payables'
+		},
+		{
+			title: 'Lịch sử và Thống kê',
+			body: '“Lịch sử” liệt kê hạn mức, số đã chi và số dư từng ngày của vòng. “Thống kê” tóm tắt số dư, tổng chi, ngày chi nhiều và ít nhất, kèm biểu đồ chấm theo ngày. Hai mũi tên trên thanh đen chuyển sang vòng khác.',
 			icon: 'stats'
 		},
 		{
 			title: 'Điều chỉnh trong “Cài đặt”',
-			body: 'Thay đổi hạn mức mặc định mỗi ngày, hoặc đặt ngày bắt đầu vòng chi tiêu (ví dụ mùng 21 theo ngày nhận lương). Hướng dẫn chỉ hiện lần đầu — bạn có thể mở lại bất cứ lúc nào bằng nút (?) trên màn hình.',
+			body: 'Đổi hạn mức mỗi ngày hoặc ngày bắt đầu vòng chi tiêu (ví dụ ngày nhận lương). Bạn có thể mở lại hướng dẫn này bất cứ lúc nào bằng nút (?).',
 			icon: 'settings'
 		}
 	];
@@ -180,10 +185,12 @@
 				<circle cx="12" cy="12" r="9" />
 				<path d="M12 8v8" />
 				<path d="M8 12h8" />
-			{:else if name === 'history'}
-				<path d="M3 12a9 9 0 1 0 3-6.7" />
-				<path d="M3 5v4h4" />
-				<path d="M12 8v4l2.5 2.5" />
+			{:else if name === 'edit'}
+				<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z" />
+				<path d="m13.5 6.5 4 4" />
+			{:else if name === 'payables'}
+				<rect x="4" y="5" width="16" height="16" rx="3" />
+				<path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4" />
 			{:else if name === 'stats'}
 				<path d="M4 20V10" />
 				<path d="M9 20V4" />
