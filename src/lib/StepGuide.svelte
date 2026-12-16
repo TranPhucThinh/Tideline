@@ -154,7 +154,7 @@
 
 {#snippet StepIcon(opts: { name: string })}
 	{@const { name } = opts}
-	<span class="rounded-full bg-yellow p-3 text-ink">
+	<span class="rounded-full bg-canvas p-3 text-ink">
 		<svg
 			width="24"
 			height="24"

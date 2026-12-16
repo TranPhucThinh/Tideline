@@ -119,7 +119,7 @@
 							cx={(i * sub + s + 0.5) * stepX}
 							cy={height - (k + 0.5) * stepY}
 							r={radius}
-							fill={isActive ? 'var(--color-yellow-strong)' : day.value === null ? '#dfe5e3' : '#6b7270'}
+							fill={isActive ? 'var(--color-yellow-strong)' : day.value === null ? 'var(--color-chart-dot-future)' : 'var(--color-chart-dot)'}
 						/>
 					{/each}
 				{/each}
@@ -128,9 +128,9 @@
 						cx={(i * sub + sub / 2) * stepX}
 						cy={height - (rowsOf(day.value) + 0.5) * stepY}
 						r="6"
-						fill="#fff"
-						stroke="var(--color-yellow-strong)"
-						stroke-width="3.5"
+						fill="var(--color-white)"
+						stroke="var(--color-ink)"
+						stroke-width="3"
 					/>
 				{/if}
 			{/each}

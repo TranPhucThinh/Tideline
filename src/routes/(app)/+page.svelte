@@ -499,7 +499,7 @@
 	<!-- Gợi ý chi tiêu cho phần còn lại của vòng -->
 	{#if advice}
 		<section class="flex flex-wrap items-start gap-3 rounded-[1.25rem] bg-white/62 p-3 pr-4 text-sm col-span-full md:flex-nowrap md:items-center md:rounded-full md:text-[0.9375rem]" aria-label="Gợi ý chi tiêu" aria-live="polite">
-			<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-yellow" aria-hidden="true">
+			<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-canvas" aria-hidden="true">
 				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" /></svg>
 			</span>
 			<p class="min-w-0 flex-[1_1_calc(100%-3rem)] text-muted md:flex-1">
@@ -667,7 +667,7 @@
 		</div>
 
 		<div class="flex flex-col items-center justify-center text-center lg:flex-1">
-			<output class="money text-[2.5rem] leading-10 font-bold [overflow-wrap:anywhere] {amountValue ? '' : 'text-[#b9c0be]'}" aria-live="polite" aria-label="Số tiền">
+			<output class="money text-[2.5rem] leading-10 font-bold [overflow-wrap:anywhere] {amountValue ? '' : 'text-muted'}" aria-live="polite" aria-label="Số tiền">
 				{formatMoney(amountValue).replace(' đ', '')}<small class="ml-1 text-[0.6em] leading-none font-semibold">đ</small>
 			</output>
 		</div>
@@ -687,8 +687,8 @@
 						type="button"
 						aria-pressed={activeReminder === r}
 						onclick={() => pickReminder(r)}
-						class="min-h-9 shrink-0 rounded-full border px-3.5 text-sm whitespace-nowrap {r.due < today ? 'border-deficit/40' : 'border-line'} aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
-					>{r.name} · {formatMoney(r.amount)} · hạn {r.due.slice(8)}/{r.due.slice(5, 7)}</button>
+						class="group min-h-9 shrink-0 rounded-full border px-3.5 text-sm whitespace-nowrap {r.due < today ? 'border-deficit' : 'border-warning'} aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+					>{r.name} · {formatMoney(r.amount)} · <span class="font-medium group-aria-pressed:text-white {r.due < today ? 'text-deficit' : 'text-warning'}">{r.due < today ? `quá hạn ${r.due.slice(8)}/${r.due.slice(5, 7)}` : 'hạn hôm nay'}</span></button>
 				{/each}
 			</div>
 		{/if}
@@ -701,7 +701,7 @@
 						type="button"
 						aria-pressed={noteInput.trim() === chip}
 						onclick={() => (noteInput = noteInput.trim() === chip ? '' : chip)}
-						class="min-h-9 shrink-0 rounded-full bg-canvas px-3.5 text-sm whitespace-nowrap text-ink hover:bg-[#e8eeec] aria-pressed:bg-ink aria-pressed:text-white"
+						class="min-h-9 shrink-0 rounded-full bg-canvas px-3.5 text-sm whitespace-nowrap text-ink hover:bg-canvas-hover aria-pressed:bg-ink aria-pressed:text-white"
 					>{chip}</button>
 				{/each}
 			</div>
@@ -767,7 +767,7 @@
 {#snippet StatCard(opts: { label: string; value: number; tone: 'limit' | 'out' | 'in' })}
 	{@const { label, value, tone } = opts}
 	<div class="ui-card flex min-h-[7.5rem] min-w-0 flex-col justify-between p-3.5 lg:min-h-[9.5rem] lg:p-4">
-		<span class="flex h-10 w-10 items-center justify-center rounded-full {tone === 'limit' ? 'bg-yellow/40' : tone === 'out' ? 'bg-deficit-bg text-deficit' : 'bg-surplus-bg text-surplus'}" aria-hidden="true">
+		<span class="flex h-10 w-10 items-center justify-center rounded-full {tone === 'limit' ? 'bg-canvas' : tone === 'out' ? 'bg-deficit-bg text-deficit' : 'bg-surplus-bg text-surplus'}" aria-hidden="true">
 			<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
 				{#if tone === 'limit'}<path d="M3.34 19a10 10 0 1 1 17.32 0" /><path d="m12 14 4-4" />{:else if tone === 'out'}<path d="M7 17 17 7M8 7h9v9" />{:else}<path d="M17 7 7 17M16 17H7V8" />{/if}
 			</svg>
@@ -873,11 +873,11 @@
 		transition: background-color 120ms;
 	}
 	.pad-key:hover {
-		background: #e8eeec;
+		background: var(--color-canvas-hover);
 	}
 	.pad-key:active {
 		transform: translateY(1px);
-		background: #dfe7e4;
+		background: var(--color-canvas-active);
 	}
 
 	/* Khoản vừa ghi: nền vàng nhạt rồi tan dần về trắng. */

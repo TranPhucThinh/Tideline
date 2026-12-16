@@ -6,9 +6,11 @@ colors:
   gradient-mid: "#dcefe2"
   gradient-end: "#e9f2cf"
   canvas: "#f3f6f5"
+  canvas-hover: "#e8eeec"
+  canvas-active: "#dfe7e4"
   surface: "#ffffff"
   ink: "#151716"
-  muted: "#636c6a"
+  muted: "#58605e"
   line: "#e6ebe9"
   input-line: "#8a9592"
   yellow: "#f5f57a"
@@ -18,6 +20,10 @@ colors:
   surplus-bg: "#e3f4e8"
   deficit: "#b42318"
   deficit-bg: "#fbe9e7"
+  warning: "#9c4f05"
+  warning-bg: "#fcefdc"
+  chart-dot: "#6b7270"
+  chart-dot-future: "#dfe5e3"
 typography:
   display:
     fontFamily: "Manrope, ui-sans-serif, system-ui, sans-serif"
@@ -115,11 +121,11 @@ Tideline is a daily ledger used several times a day. One visual style, no theme 
 
 ## Colors
 
-The body uses a fixed 135° gradient (`gradient-start` → `gradient-mid` → `gradient-end`). Cards are `surface`; `canvas` fills chips, numpad keys, nested rows and hover states. `ink` is text and primary action color; `muted` is secondary text; `line` divides; `input-line` bounds fields at 3:1 contrast.
+The body uses a fixed 135° gradient (`gradient-start` → `gradient-mid` → `gradient-end`). Cards are `surface`; `canvas` fills chips, numpad keys, nested rows and hover states. `canvas-hover` and `canvas-active` are its pressed states. `ink` is text and primary action color; `muted` is secondary text and holds 4.5:1 even on the lightest end of the gradient; `line` divides; `input-line` bounds fields at 3:1 contrast. All of these live in `@theme` in `app.css`; components use the tokens, not raw hex values (the `theme-color` meta tag is the one exception).
 
-**The Yellow Rule.** `yellow` is reserved for the hero figure, the selected segment, chart tooltips and the active chart column (`yellow-strong`). Never use it for body text or as a large background behind several figures. Today's ledger row uses the paler `today-row`.
+**The Yellow Rule.** `yellow` is reserved for the hero figure, the selected segment, chart tooltips and the active chart column (`yellow-strong`). Never use it for body text, icon backgrounds or as a large background behind several figures; icon circles use `canvas` or a semantic `-bg`. Secondary text on a yellow surface is `ink` at 70%, not `muted`. Today's ledger row uses the paler `today-row`.
 
-**The Semantic Color Rule.** Positive balances are `surplus`, negative ones `deficit`, with their `-bg` fills for status chips and messages.
+**The Semantic Color Rule.** Positive balances are `surplus`, negative ones `deficit`, with their `-bg` fills for status chips and messages. `warning` marks something due today (needs action, not late yet); `deficit` marks overdue. Status is never color alone: chips also say "quá hạn" or "hạn hôm nay", and the active chart column carries an ink-ringed marker.
 
 ## Typography
 

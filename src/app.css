@@ -4,7 +4,13 @@
 @theme {
 	/* Màu gốc */
 	--color-canvas: #f3f6f5; /* nền chip, ô numpad, tray */
+	--color-canvas-hover: #e8eeec;
+	--color-canvas-active: #dfe7e4;
 	--color-white: #ffffff;
+	--color-gradient-start: #d2eae4;
+	--color-gradient-mid: #dcefe2;
+	--color-gradient-end: #e9f2cf;
+	--color-today-row: #fbfbd6; /* dòng hôm nay trong bảng lịch sử */
 	--color-ink: #151716; /* chữ và hành động chính */
 	--color-yellow: #f5f57a; /* card nổi bật, lựa chọn đang bật */
 	--color-yellow-strong: #e6e63a; /* điểm nhấn trên biểu đồ */
@@ -17,8 +23,16 @@
 	--color-deficit: #b42318;
 	--color-deficit-bg: #fbe9e7;
 
+	/* Warning (đến hạn hôm nay: cần làm, chưa trễ) */
+	--color-warning: #9c4f05;
+	--color-warning-bg: #fcefdc;
+
+	/* Biểu đồ chấm */
+	--color-chart-dot: #6b7270;
+	--color-chart-dot-future: #dfe5e3; /* trang trí, không mang thông tin */
+
 	/* Neutrals */
-	--color-muted: #636c6a;
+	--color-muted: #58605e; /* ≥4.5:1 cả trên đầu gradient */
 	--color-line: #e6ebe9;
 	--color-input-line: #8a9592; /* đủ tương phản 3:1 cho viền ô nhập */
 	--radius-control: 0.875rem;
@@ -39,7 +53,7 @@ html {
 body {
 	margin: 0;
 	min-height: 100dvh;
-	background: linear-gradient(135deg, #d2eae4 0%, #dcefe2 45%, #e9f2cf 100%) fixed;
+	background: linear-gradient(135deg, var(--color-gradient-start) 0%, var(--color-gradient-mid) 45%, var(--color-gradient-end) 100%) fixed;
 	color: var(--color-ink);
 	font-family: var(--font-sans);
 	line-height: 1.5;

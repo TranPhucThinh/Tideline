@@ -17,7 +17,7 @@
 			</div>
 			<div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
 				<span class="text-muted">Hạn {row.due.split('-').reverse().join('/')}</span>
-				<span class="rounded-full px-2 py-1 {status === 'overdue' || status === 'today' ? 'bg-deficit-bg text-deficit' : status === 'paid' ? 'bg-surplus-bg text-surplus' : 'bg-white text-muted'}">{statusLabels[status]}</span>
+				<span class="rounded-full px-2 py-1 {status === 'overdue' ? 'bg-deficit-bg text-deficit' : status === 'today' ? 'bg-warning-bg text-warning' : status === 'paid' ? 'bg-surplus-bg text-surplus' : 'bg-white text-muted'}">{statusLabels[status]}</span>
 				{#if row.paid_on}<span class="text-muted">Đã trả ngày {row.paid_on.split('-').reverse().join('/')}</span>{/if}
 			</div>
 			{#if !historical}

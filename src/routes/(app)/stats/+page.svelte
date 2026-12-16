@@ -161,7 +161,7 @@
 {#snippet Metric(opts: { label: string; value: string; tone: 'out' | 'in' | 'avg' | 'over' | 'none' })}
 	{@const { label, value, tone } = opts}
 	<div class="ui-card flex min-h-28 min-w-0 flex-col justify-between gap-3 p-3.5 sm:min-h-0 sm:flex-row sm:items-center sm:justify-start lg:gap-3.5 lg:p-4.5">
-		<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full lg:h-11 lg:w-11 {tone === 'out' ? 'bg-deficit-bg text-deficit' : tone === 'in' ? 'bg-surplus-bg text-surplus' : tone === 'avg' ? 'bg-yellow/40' : tone === 'over' ? 'bg-deficit-bg text-deficit' : 'bg-canvas'}" aria-hidden="true">
+		<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full lg:h-11 lg:w-11 {tone === 'out' ? 'bg-deficit-bg text-deficit' : tone === 'in' ? 'bg-surplus-bg text-surplus' : tone === 'avg' ? 'bg-canvas' : tone === 'over' ? 'bg-deficit-bg text-deficit' : 'bg-canvas'}" aria-hidden="true">
 			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
 				{#if tone === 'out'}<path d="M7 17 17 7M8 7h9v9" />{:else if tone === 'in'}<path d="M17 7 7 17M16 17H7V8" />{:else if tone === 'avg'}<path d="M4 18h16" /><path d="M4 12c2.5-4 5-4 8 0s5.5 4 8 0" />{:else}<circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" />{/if}
 			</svg>

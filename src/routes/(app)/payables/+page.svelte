@@ -128,23 +128,23 @@
 				<p class="text-sm font-medium">Còn lại sau các khoản của kỳ này</p>
 				<p class="mt-2 break-words font-display text-3xl font-bold tabular-nums lg:text-4xl {summary.remaining !== null && summary.remaining < 0 ? 'text-deficit' : 'text-ink'}">{summary.remaining === null ? 'Chưa có thu nhập dự kiến' : formatMoney(summary.remaining)}</p>
 				{#if summary.remaining !== null && summary.remaining < 0}<p class="mt-2 text-sm text-deficit">Thiếu {formatMoney(-summary.remaining)} để đáp ứng các khoản của kỳ.</p>{/if}
-				<p class="mt-2 text-sm leading-relaxed text-muted">Chưa trừ sinh hoạt và các chi phí khác.</p>
+				<p class="mt-2 text-sm leading-relaxed text-ink/70">Chưa trừ sinh hoạt và các chi phí khác.</p>
 				{#if summary.arrears > 0}
 					<div class="mt-3 border-t border-ink/15 pt-3">
 						<p class="text-sm text-deficit">Còn {formatMoney(summary.arrears)} quá hạn từ kỳ trước</p>
 						<p class="mt-1 text-sm font-medium">Sau cả khoản quá hạn: <strong class="font-display tabular-nums {summary.afterArrears !== null && summary.afterArrears < 0 ? 'text-deficit' : ''}">{summary.afterArrears === null ? 'Chưa có thu nhập dự kiến' : formatMoney(summary.afterArrears)}</strong></p>
 						<details class="mt-2"><summary class="min-h-11 cursor-pointer py-3 text-sm underline underline-offset-4">Xem các khoản quá hạn</summary><div class="pt-3"><OccurrenceList rows={summary.arrearsRows} today={summary.asOf} {busy} historical={cycle.end < data.today} onaction={open} onitem={showItem} /></div></details>
-						{#if cycle.start > data.today}<p class="text-sm text-muted">Chỉ gồm khoản đã quá hạn tính đến hôm nay.</p>{/if}
+						{#if cycle.start > data.today}<p class="text-sm text-ink/70">Chỉ gồm khoản đã quá hạn tính đến hôm nay.</p>{/if}
 					</div>
 				{/if}
 				<details class="mt-3 border-t border-ink/15">
 					<summary class="min-h-11 cursor-pointer py-3 text-sm font-medium">Chi tiết dự tính</summary>
 					<div class="grid grid-cols-2 gap-4 pb-2">
 						{#each [['Thu nhập dự kiến',cycle.income],['Tổng nghĩa vụ',summary.total],['Đã trả',summary.paid],['Chưa trả',summary.unpaid]] as [label,value]}
-							<div class="min-w-0"><p class="text-sm text-muted">{label}</p><p class="mt-1 break-words font-display font-semibold tabular-nums">{value === null ? 'Chưa nhập' : formatMoney(Number(value))}</p></div>
+							<div class="min-w-0"><p class="text-sm text-ink/70">{label}</p><p class="mt-1 break-words font-display font-semibold tabular-nums">{value === null ? 'Chưa nhập' : formatMoney(Number(value))}</p></div>
 						{/each}
 					</div>
-					<p class="mt-2 text-sm leading-relaxed text-muted">Thu nhập dự kiến trừ toàn bộ nghĩa vụ của kỳ, kể cả phần đã trả.</p>
+					<p class="mt-2 text-sm leading-relaxed text-ink/70">Thu nhập dự kiến trừ toàn bộ nghĩa vụ của kỳ, kể cả phần đã trả.</p>
 					{#if cycle.income !== null}<button onclick={() => open('income')} class="mt-2 text-sm underline underline-offset-4">Sửa thu nhập kỳ này</button>{/if}
 				</details>
 				{#if cycle.income === null}<button onclick={() => open('income')} class="text-sm underline underline-offset-4">Nhập thu nhập kỳ này</button>{/if}

@@ -57,7 +57,7 @@
 		/* Clip header and final-row backgrounds to the rounded table frame. */
 		overflow: hidden;
 	}
-	tr.today > * { background: #fbfbd6; }
+	tr.today > * { background: var(--color-today-row); }
 	tr.today > :first-child { border-radius: 0.875rem 0 0 0.875rem; }
 	tr.today > :last-child { border-radius: 0 0.875rem 0.875rem 0; }
 	.today-tag {
