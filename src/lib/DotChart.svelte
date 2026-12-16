@@ -74,7 +74,7 @@
 	});
 
 	// Drag across the plot to pick a day (touch: horizontal drag; vertical still scrolls the page).
-	let scrubbing = false;
+	let scrubbing = $state(false);
 	function pickAt(e: PointerEvent) {
 		const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
 		const i = Math.min(days.length - 1, Math.max(0, Math.floor(((e.clientX - box.left) / box.width) * days.length)));
@@ -100,9 +100,8 @@
 	<div class="relative mt-[5.25rem]" bind:clientWidth={plotWidth}>
 		{#if shown && shown.value !== null}
 			<div
-				class="pointer-events-none absolute -translate-x-1/2 rounded-control bg-yellow px-3.5 py-2 whitespace-nowrap transition-[left,bottom] duration-150"
-				style:left="{tipLeft}px"
-				style:bottom="{tipBottom}px"
+				class="pointer-events-none absolute bottom-0 left-0 rounded-control bg-yellow px-3.5 py-2 whitespace-nowrap {scrubbing ? '' : 'transition-[translate] duration-150 ease-out'}"
+				style:translate="calc({tipLeft}px - 50%) {-tipBottom}px"
 				bind:offsetWidth={tipWidth}
 				aria-live="polite"
 			>

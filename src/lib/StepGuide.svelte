@@ -110,7 +110,7 @@
 			<div class="mt-3 flex items-center gap-1.5" aria-hidden="true">
 				{#each steps as _, i (i)}
 					<span
-						class="h-1.5 rounded-full transition-all {i === index ? 'w-6 bg-ink' : 'w-1.5 bg-line'}"
+						class="h-1.5 rounded-full transition-[width,background-color] duration-200 {i === index ? 'w-6 bg-ink' : 'w-1.5 bg-line'}"
 					></span>
 				{/each}
 			</div>

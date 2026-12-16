@@ -26,4 +26,12 @@
 <style>
 	dialog { margin: auto; background: var(--color-white); }
 	dialog::backdrop { background: rgb(15 30 25 / 40%); backdrop-filter: blur(3px); }
+	/* Opening: a short settle into place; the backdrop fades in with it. */
+	dialog[open] { animation: dialog-in 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+	dialog[open]::backdrop { animation: backdrop-in 200ms ease-out; }
+	@keyframes dialog-in { from { opacity: 0; transform: scale(0.97); } }
+	@keyframes backdrop-in { from { opacity: 0; } }
+	@media (prefers-reduced-motion: reduce) {
+		dialog[open] { animation-name: backdrop-in; }
+	}
 </style>

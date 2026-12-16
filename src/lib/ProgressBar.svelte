@@ -1,18 +1,18 @@
 <script lang="ts">
 	import { navigating } from '$app/state';
 
-	// Theo svelte 5: `navigating` là reactive state. Non-null khi đang chuyển trang.
-	const isLoading = $derived(navigating !== null);
+	// `$app/state` navigating is always an object; `to` is non-null only while a navigation is in flight.
+	const isLoading = $derived(navigating.to !== null);
 	let show = $state(false);
 
-	// Hiện thanh khi bắt đầu navigate, ẩn (có chút delay) sau khi xong.
+	// Chỉ hiện khi chuyển trang mất hơn 150ms (tránh nháy với trang tải nhanh); ẩn ngay khi xong.
 	$effect(() => {
-		if (isLoading) {
-			show = true;
-		} else {
-			const t = setTimeout(() => (show = false), 250);
-			return () => clearTimeout(t);
+		if (!isLoading) {
+			show = false;
+			return;
 		}
+		const t = setTimeout(() => (show = true), 150);
+		return () => clearTimeout(t);
 	});
 </script>
 
@@ -50,5 +50,14 @@
 		opacity: 0.85;
 	}
 }
-
+@media (prefers-reduced-motion: reduce) {
+	.progress-bar-inner {
+		width: 100%;
+		border-radius: 0;
+		animation: progress-pulse 1.2s ease-in-out infinite;
+	}
+}
+@keyframes progress-pulse {
+	50% { opacity: 0.4; }
+}
 </style>

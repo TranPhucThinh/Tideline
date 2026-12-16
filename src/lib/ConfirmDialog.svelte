@@ -1,5 +1,8 @@
 <script lang="ts">
 	// Hộp thoại xác nhận chung. Dùng cho thao tác nguy hiểm như xoá khoản chi.
+	import { fade, scale } from 'svelte/transition';
+	import { expoOut } from 'svelte/easing';
+	import { prefersReducedMotion } from 'svelte/motion';
 
 	let {
 		open = false,
@@ -30,8 +33,9 @@
 		role="alertdialog"
 		aria-modal="true"
 		aria-label={title}
+		transition:fade={{ duration: 160 }}
 	>
-		<div class="ui-dialog w-full max-w-[360px] p-6">
+		<div class="ui-dialog w-full max-w-[360px] p-6" in:scale={{ start: prefersReducedMotion.current ? 1 : 0.97, duration: 200, easing: expoOut }}>
 			<h2 class="section-title">{title}</h2>
 			{#if message}
 				<p class="mt-2 text-sm leading-relaxed text-muted">{message}</p>

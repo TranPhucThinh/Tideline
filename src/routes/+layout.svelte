@@ -2,6 +2,7 @@
 	import '../app.css';
 	import favicon from '$lib/assets/favicon.svg';
 	import type { Snippet } from 'svelte';
+	import ProgressBar from '$lib/ProgressBar.svelte';
 
 	let { children }: { children: Snippet } = $props();
 </script>
@@ -17,4 +18,5 @@
 	<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 </svelte:head>
 
+<ProgressBar />
 {@render children()}

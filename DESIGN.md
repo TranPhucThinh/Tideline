@@ -169,13 +169,17 @@ Rail items are 3.25rem circles; the current one is ink with white icon. Bottom-n
 
 ### Dot chart
 
-`DotChart` draws each day as three sub-columns of dots (the sides averaged with neighbours). One dot is a round 1·2·5 × 10ⁿ amount, chosen so the tallest column has at most 20 dots. Future days are pale dots. The active day is `yellow-strong` with a ringed marker and a yellow tooltip clamped inside the plot. Each column is a transparent button for keyboard and screen-reader selection.
+`DotChart` draws each day as three sub-columns of dots (the sides averaged with neighbours); on narrow plots it draws one column per day so dots stay legible. The dot area is at most 168px tall and dots stay round. One dot is a round 1·2·5 × 10ⁿ amount, chosen so the tallest column has at most 20 dots. Future days are pale dots. The active day is `yellow-strong` with a ringed marker and a yellow tooltip that sits just above the tallest column it covers, clamped inside the plot. Each column is a transparent button for keyboard and screen-reader selection; dragging across the plot also picks a day.
 
 ### Entry panel (Today)
 
-Chi/Thu segment, date row, large amount, the remaining amount after the entry, an optional note, a numpad with a `000` key, and a submit button. Digits, Backspace and Enter work from the keyboard when focus is not in a field.
+Chi/Thu segment, a compact date row, the amount, quick-pick chips (payable reminders, then recent notes), the note field and the remaining-after preview. These scroll on short screens; the numpad (with a `000` key) and the submit button stay pinned at the bottom. Digits, Backspace and Enter work from the keyboard when focus is not in a field.
 
-Reduced motion removes transitions. In forced-colors mode, cards and selected controls get system-color borders.
+### Motion
+
+Motion is feedback, not decoration. Routine state changes take 120–150ms. Sheets and dialogs enter in about 200–220ms with `cubic-bezier(0.16,1,0.3,1)` and leave faster (160ms, ease-in); the sheet backdrop fades with the sheet. The one authored moment is saving an entry: the hero balance swaps (old value lifts out, new settles in), the new row slides into the list and its card glows pale yellow before fading back to white. Only the row just added or deleted animates, so switching days never replays the list. Page navigation shows a thin progress bar only when it takes longer than 150ms.
+
+Reduced motion drops movement (slides, scaling, travel) but keeps fades and colour changes; spinners and the progress bar pulse instead of moving. In forced-colors mode, cards and selected controls get system-color borders.
 
 ## Do's and Don'ts
 
