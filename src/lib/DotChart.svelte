@@ -21,16 +21,21 @@
 
 	let { days, selected = null, onselect, title = 'Chi tiêu theo ngày' }: Props = $props();
 
-	const STEP = 9;
-	const SUB = 3;
-	const R = 2.6;
+	/** Tallest the dot area may get, in px; dots stay round, rows just sit closer. */
+	const MAX_HEIGHT = 168;
 
 	const max = $derived(Math.max(0, ...days.map((d) => d.value ?? 0)));
 	const unit = $derived(dotUnit(max));
 	const maxRows = $derived(Math.max(1, Math.ceil(max / unit)));
-	const width = $derived(days.length * SUB * STEP);
-	const height = $derived(maxRows * STEP);
 	const rowsOf = (v: number | null) => (v === null ? 0 : Math.max(1, Math.round(v / unit)));
+
+	// Geometry in real px. Narrow plots draw one column per day (wave sub-columns would be ~3px dots).
+	let plotWidth = $state(0);
+	const sub = $derived(days.length && plotWidth / (days.length * 3) < 6 ? 1 : 3);
+	const stepX = $derived(days.length ? plotWidth / (days.length * sub) : 0);
+	const stepY = $derived(Math.min(stepX, MAX_HEIGHT / maxRows));
+	const radius = $derived(Math.min(stepX, stepY) * 0.29);
+	const height = $derived(maxRows * stepY);
 
 	const lastWithData = $derived([...days].reverse().find((d) => d.value !== null)?.date ?? null);
 	const active = $derived(selected ?? lastWithData);
@@ -42,6 +47,7 @@
 	const columns = $derived(
 		days.map((d, i) => {
 			const r = rowsOf(d.value);
+			if (sub === 1) return [d.value === null ? 1 : r];
 			if (d.value === null) return [1, 1, 1];
 			const prev = rowsOf(days[i - 1]?.value ?? d.value);
 			const next = rowsOf(days[i + 1]?.value ?? d.value);
@@ -49,14 +55,32 @@
 		})
 	);
 
-	let plotWidth = $state(0);
 	let tipWidth = $state(0);
 	const tipLeft = $derived.by(() => {
 		if (shownIndex < 0 || !plotWidth) return 0;
-		const x = ((shownIndex * SUB + 1.5) * STEP * plotWidth) / width;
+		const x = (shownIndex * sub + sub / 2) * stepX;
 		const half = tipWidth / 2;
 		return Math.min(plotWidth - half, Math.max(half, x));
 	});
+	// Tooltip sits just above the selected column, raised over any taller column it would cover.
+	const tipBottom = $derived.by(() => {
+		if (shownIndex < 0 || !stepX) return 0;
+		const dayWidth = sub * stepX;
+		const from = Math.max(0, Math.floor((tipLeft - tipWidth / 2) / dayWidth));
+		const to = Math.min(days.length - 1, Math.floor((tipLeft + tipWidth / 2) / dayWidth));
+		let rows = 0;
+		for (let i = from; i <= to; i++) rows = Math.max(rows, rowsOf(days[i].value));
+		return (rows + 1) * stepY + 6;
+	});
+
+	// Drag across the plot to pick a day (touch: horizontal drag; vertical still scrolls the page).
+	let scrubbing = false;
+	function pickAt(e: PointerEvent) {
+		const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
+		const i = Math.min(days.length - 1, Math.max(0, Math.floor(((e.clientX - box.left) / box.width) * days.length)));
+		const day = days[i];
+		if (day && day.value !== null && day.date !== active) onselect?.(day.date);
+	}
 
 	function parse(date: string): Date {
 		const [y, m, d] = date.split('-').map(Number);
@@ -73,11 +97,12 @@
 		<span class="text-sm text-muted">Mỗi chấm ≈ {formatMoney(unit)}</span>
 	</div>
 
-	<div class="relative mt-[5.5rem]" bind:clientWidth={plotWidth}>
+	<div class="relative mt-[5.25rem]" bind:clientWidth={plotWidth}>
 		{#if shown && shown.value !== null}
 			<div
-				class="pointer-events-none absolute bottom-full mb-3.5 -translate-x-1/2 rounded-control bg-yellow px-3.5 py-2 whitespace-nowrap transition-[left] duration-150"
+				class="pointer-events-none absolute -translate-x-1/2 rounded-control bg-yellow px-3.5 py-2 whitespace-nowrap transition-[left,bottom] duration-150"
 				style:left="{tipLeft}px"
+				style:bottom="{tipBottom}px"
 				bind:offsetWidth={tipWidth}
 				aria-live="polite"
 			>
@@ -86,23 +111,23 @@
 			</div>
 		{/if}
 
-		<svg viewBox="0 0 {width} {height}" class="block h-auto w-full overflow-visible" aria-hidden="true">
+		<svg width={plotWidth} {height} viewBox="0 0 {plotWidth} {height}" class="block w-full overflow-visible" aria-hidden="true">
 			{#each days as day, i (day.date)}
 				{@const isActive = day.date === shown?.date}
 				{#each columns[i] as rows, s (s)}
 					{#each { length: rows } as _, k (k)}
 						<circle
-							cx={(i * SUB + s) * STEP + STEP / 2}
-							cy={height - k * STEP - STEP / 2}
-							r={R}
+							cx={(i * sub + s + 0.5) * stepX}
+							cy={height - (k + 0.5) * stepY}
+							r={radius}
 							fill={isActive ? 'var(--color-yellow-strong)' : day.value === null ? '#dfe5e3' : '#6b7270'}
 						/>
 					{/each}
 				{/each}
 				{#if isActive && day.value !== null}
 					<circle
-						cx={(i * SUB + 1) * STEP + STEP / 2}
-						cy={height - rowsOf(day.value) * STEP - STEP / 2}
+						cx={(i * sub + sub / 2) * stepX}
+						cy={height - (rowsOf(day.value) + 0.5) * stepY}
 						r="6"
 						fill="#fff"
 						stroke="var(--color-yellow-strong)"
@@ -113,7 +138,21 @@
 		</svg>
 
 		<!-- Mỗi cột là một nút: chọn bằng chuột, chạm hoặc bàn phím. -->
-		<div class="absolute inset-0 flex" role="group" aria-label="Chọn ngày trên biểu đồ" onmouseleave={() => (hovered = null)}>
+		<div
+			class="absolute inset-0 flex touch-pan-y"
+			role="group"
+			aria-label="Chọn ngày trên biểu đồ"
+			onmouseleave={() => (hovered = null)}
+			onpointerdown={(e) => {
+				if (!onselect || e.button !== 0) return;
+				scrubbing = true;
+				pickAt(e);
+			}}
+			onpointermove={(e) => scrubbing && pickAt(e)}
+			onpointerup={() => (scrubbing = false)}
+			onpointercancel={() => (scrubbing = false)}
+			onlostpointercapture={() => (scrubbing = false)}
+		>
 			{#each days as day (day.date)}
 				<button
 					type="button"

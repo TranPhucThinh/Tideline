@@ -477,7 +477,7 @@
 				{:else if advice.status === 'over-budget'}
 					Kể cả không chi thêm, cuối vòng vẫn thiếu <strong class="font-semibold text-deficit">{formatMoney(advice.shortfall)}</strong>. Cần bổ sung thu nhập hoặc cắt giảm các khoản khác.
 				{:else}
-					Chi tối đa <strong class="font-semibold whitespace-nowrap text-ink">{formatMoney(advice.suggested)}/ngày</strong> trong {advice.days} ngày còn lại (mục tiêu {formatMoney(advice.target)}), cuối vòng còn khoảng <strong class="font-semibold whitespace-nowrap text-ink">{formatMoney(advice.endBalance)}</strong>. Chưa gồm khoản phải trả.
+					Chi tối đa <strong class="font-semibold whitespace-nowrap text-ink">{formatMoney(advice.suggested)}/ngày</strong> trong {advice.days} ngày còn lại để hết vòng không bị âm (mục tiêu {formatMoney(advice.target)}). Chưa gồm khoản phải trả.
 				{/if}
 			</p>
 			<span class="ml-12 shrink-0 rounded-full px-2.5 py-1 text-[0.8125rem] font-semibold md:ml-0 {adviceBadge.className}">{adviceBadge.label}</span>
@@ -730,9 +730,9 @@
 				{#if tone === 'limit'}<path d="M3.34 19a10 10 0 1 1 17.32 0" /><path d="m12 14 4-4" />{:else if tone === 'out'}<path d="M7 17 17 7M8 7h9v9" />{:else}<path d="M17 7 7 17M16 17H7V8" />{/if}
 			</svg>
 		</span>
-		<div class="min-w-0">
+		<div class="@container min-w-0">
 			<span class="block text-sm text-muted">{label}</span>
-			<span class="money mt-0.5 block text-base font-semibold [overflow-wrap:anywhere] lg:text-lg">{formatMoney(value).replace(' đ', '')}<small class="ml-0.5 text-[0.6em] font-semibold">đ</small></span>
+			<span class="money mt-0.5 block text-[clamp(0.8125rem,17cqi,1.125rem)] font-semibold [overflow-wrap:anywhere]">{formatMoney(value).replace(' đ', '')}<small class="ml-0.5 text-[0.6em] font-semibold">đ</small></span>
 		</div>
 	</div>
 {/snippet}

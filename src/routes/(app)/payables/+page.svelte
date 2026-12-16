@@ -42,6 +42,8 @@
 	const nextSummary = $derived(summarize(rows, next, data.today));
 	const savings = $derived(simulateSavings(rows, next, excluded));
 	const visible = $derived(summary.inCycle.filter(r => (kindFilter === 'all' || r.kind === kindFilter) && (providerFilter === 'all' || r.provider === providerFilter) && (filter === 'all' || (filter === 'unpaid' ? statusOf(r, summary.asOf) !== 'paid' : statusOf(r, summary.asOf) === filter))));
+	const visibleUnpaid = $derived(visible.filter(r => !r.paid_from_spending && statusOf(r, summary.asOf) !== 'paid').reduce((sum, r) => sum + r.amount, 0));
+	const visibleFromSpending = $derived(visible.filter(r => r.paid_from_spending).length);
 	const providers = $derived([...new Set(summary.inCycle.map(i => i.provider).filter(Boolean))].sort());
 	const selectedItem = $derived(p.items.find(i => i.id === selectedId));
 	const detailRows = $derived(selectedItem ? occurrences([selectedItem], p.prices, p.overrides, [horizon, monthlyDate(selectedItem.first_due, selectedItem.kind === 'subscription' ? 6 : (selectedItem.count ?? 1) - 1)].sort().at(-1)!) : []);
@@ -148,7 +150,7 @@
 				{#if cycle.income === null}<button onclick={() => open('income')} class="text-sm underline underline-offset-4">Nhập thu nhập kỳ này</button>{/if}
 			</div></section>
 			<section class="ui-card min-w-0 p-4 md:p-5" aria-labelledby="payment-schedule-title">
-				<div class="mb-3 flex flex-wrap items-center justify-between gap-x-3"><div><h2 id="payment-schedule-title" class="section-title">Lịch thanh toán</h2><p class="mt-1 text-sm text-muted">{visible.length} lần · Chưa trả {formatMoney(summary.unpaid)}</p></div><button aria-expanded={filtersOpen} aria-controls="payables-filters" onclick={() => filtersOpen = !filtersOpen} class="text-sm text-muted underline underline-offset-4">Bộ lọc{hasFilters ? ' · Đang lọc' : ''}</button></div>
+				<div class="mb-3 flex flex-wrap items-center justify-between gap-x-3"><div><h2 id="payment-schedule-title" class="section-title">Lịch thanh toán</h2><p class="mt-1 text-sm text-muted">{visible.length} lần · Chưa trả {formatMoney(visibleUnpaid)}{visibleFromSpending ? ` · chưa tính ${visibleFromSpending} lần trả từ chi tiêu` : ''}</p></div><button aria-expanded={filtersOpen} aria-controls="payables-filters" onclick={() => filtersOpen = !filtersOpen} class="text-sm text-muted underline underline-offset-4">Bộ lọc{hasFilters ? ' · Đang lọc' : ''}</button></div>
 				<div id="payables-filters" hidden={!filtersOpen}>
 				<div class="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
 					<select aria-label="Lọc trạng thái" bind:value={filter} class="ui-input min-w-0 p-2 text-sm"><option value="all">Mọi trạng thái</option><option value="unpaid">Chưa trả</option><option value="paid">Đã trả</option><option value="overdue">Quá hạn</option><option value="today">Đến hạn hôm nay</option><option value="soon">Sắp đến hạn</option></select>
