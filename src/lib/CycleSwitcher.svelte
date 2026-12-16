@@ -27,7 +27,7 @@
 	}: Props = $props();
 </script>
 
-<div class="flex w-full items-center justify-between gap-1 rounded-full bg-ink p-1.5 text-white lg:w-auto" role="group" aria-label={groupLabel}>
+<div class="flex w-full items-center justify-between gap-1 rounded-full bg-ink p-1.5 text-white md:w-auto" role="group" aria-label={groupLabel}>
 	<button type="button" onclick={onprev} disabled={prevDisabled} aria-label={prevLabel} class="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 hover:enabled:bg-white/20 focus-visible:outline-yellow">
 		<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6" /></svg>
 	</button>

@@ -459,18 +459,18 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-<div class="grid gap-4 lg:mr-[25rem] lg:gap-5 xl:mr-[27.5rem] 2xl:grid-cols-2">
-	<div class="2xl:col-span-2">
+<div class="grid gap-4 md:grid-cols-2 md:gap-5 lg:mr-[25rem] lg:grid-cols-1 xl:mr-[27.5rem] 2xl:grid-cols-2">
+	<div class="col-span-full">
 		<PageHeader title={greeting} context={`Vòng ${boundLabel}${todayRow ? ` · ngày ${todayRow.cycleDay}/${rows.length}` : ''}`} />
 	</div>
 
 	<!-- Gợi ý chi tiêu cho phần còn lại của vòng -->
 	{#if advice}
-		<section class="flex flex-wrap items-start gap-3 rounded-[1.25rem] bg-white/62 p-3 pr-4 text-sm lg:flex-nowrap lg:items-center lg:rounded-full lg:text-[0.9375rem] 2xl:col-span-2" aria-label="Gợi ý chi tiêu" aria-live="polite">
+		<section class="flex flex-wrap items-start gap-3 rounded-[1.25rem] bg-white/62 p-3 pr-4 text-sm col-span-full md:flex-nowrap md:items-center md:rounded-full md:text-[0.9375rem]" aria-label="Gợi ý chi tiêu" aria-live="polite">
 			<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-yellow" aria-hidden="true">
 				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" /></svg>
 			</span>
-			<p class="min-w-0 flex-[1_1_calc(100%-3rem)] text-muted lg:flex-1">
+			<p class="min-w-0 flex-[1_1_calc(100%-3rem)] text-muted md:flex-1">
 				{#if advice.days === 0}
 					Hôm nay là ngày cuối vòng.
 					{#if advice.balance >= 0}Còn lại <strong class="font-semibold text-ink">{formatMoney(advice.balance)}</strong> cho hôm nay.{:else}Đang vượt <strong class="font-semibold text-deficit">{formatMoney(-advice.balance)}</strong> so với hạn mức hôm nay.{/if}
@@ -480,7 +480,7 @@
 					Chi tối đa <strong class="font-semibold whitespace-nowrap text-ink">{formatMoney(advice.suggested)}/ngày</strong> trong {advice.days} ngày còn lại (mục tiêu {formatMoney(advice.target)}), cuối vòng còn khoảng <strong class="font-semibold whitespace-nowrap text-ink">{formatMoney(advice.endBalance)}</strong>. Chưa gồm khoản phải trả.
 				{/if}
 			</p>
-			<span class="ml-12 shrink-0 rounded-full px-2.5 py-1 text-[0.8125rem] font-semibold lg:ml-0 {adviceBadge.className}">{adviceBadge.label}</span>
+			<span class="ml-12 shrink-0 rounded-full px-2.5 py-1 text-[0.8125rem] font-semibold md:ml-0 {adviceBadge.className}">{adviceBadge.label}</span>
 		</section>
 	{/if}
 
@@ -571,7 +571,7 @@
 		{/if}
 	</section>
 
-	<div class="min-w-0 2xl:col-span-2">
+	<div class="col-span-full min-w-0">
 		<DotChart days={chartDays} selected={dateInput} onselect={(d) => (dateInput = d)} />
 	</div>
 </div>
@@ -580,7 +580,6 @@
 {#if sheetOpen}
 	<div class="fixed inset-0 z-30 bg-ink/40 backdrop-blur-[2px] lg:hidden" aria-hidden="true" onclick={closeSheet}></div>
 {/if}
-<!-- *:shrink-0: on short phones the height-capped sheet scrolls instead of squashing its rows. -->
 <form
 	id="entry-panel"
 	bind:this={panelEl}
@@ -589,121 +588,123 @@
 	role={isDesktop ? undefined : 'dialog'}
 	aria-modal={isDesktop ? undefined : true}
 	aria-label="Thêm khoản"
-	class="entry-panel fixed inset-x-0 bottom-0 z-40 flex max-h-[92dvh] flex-col gap-4 overflow-y-auto *:shrink-0 rounded-t-[1.75rem] bg-white px-5 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-12px_40px_rgb(20_40_30/18%)] transition-transform duration-200 lg:inset-y-0 lg:right-0 lg:left-auto lg:z-10 lg:max-h-none lg:w-[25rem] lg:translate-y-0 lg:gap-5 lg:rounded-none lg:px-8 lg:py-7 lg:shadow-none xl:w-[27.5rem] xl:px-10 xl:py-8 {sheetOpen ? 'translate-y-0' : 'translate-y-[105%]'}"
+	class="entry-panel fixed inset-x-0 bottom-0 z-40 flex max-h-[92dvh] flex-col rounded-t-[1.75rem] bg-white pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-12px_40px_rgb(20_40_30/18%)] transition-transform duration-200 md:mx-auto md:max-w-[28rem] lg:inset-y-0 lg:right-0 lg:left-auto lg:z-10 lg:mx-0 lg:max-h-none lg:w-[25rem] lg:max-w-none lg:translate-y-0 lg:rounded-none lg:py-5 lg:shadow-none xl:w-[27.5rem] {sheetOpen ? 'translate-y-0' : 'translate-y-[105%]'}"
 >
-	<div class="flex items-center justify-between lg:justify-center">
-		<div class="ui-segment grid-cols-2" role="group" aria-label="Loại khoản">
-			{#each (['expense', 'income'] as const) as t (t)}
-				<button type="button" aria-pressed={entryType === t} onclick={() => (entryType = t)} class="min-w-[5.5rem] lg:min-w-[6.5rem]">
-					{t === 'expense' ? 'Chi' : 'Thu'}
-				</button>
-			{/each}
+	<!-- *:shrink-0: on short screens the fields scroll instead of squashing their rows. -->
+	<div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-5 pb-1 *:shrink-0 lg:px-8 xl:px-10">
+		<div class="flex items-center justify-between lg:justify-center">
+			<div class="ui-segment grid-cols-2" role="group" aria-label="Loại khoản">
+				{#each (['expense', 'income'] as const) as t (t)}
+					<button type="button" aria-pressed={entryType === t} onclick={() => (entryType = t)} class="min-w-[5.5rem] lg:min-w-[6.5rem]">
+						{t === 'expense' ? 'Chi' : 'Thu'}
+					</button>
+				{/each}
+			</div>
+			<button type="button" onclick={closeSheet} aria-label="Đóng" class="flex h-11 w-11 items-center justify-center rounded-full bg-canvas lg:hidden">
+				<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18" /></svg>
+			</button>
 		</div>
-		<button type="button" onclick={closeSheet} aria-label="Đóng" class="flex h-11 w-11 items-center justify-center rounded-full bg-canvas lg:hidden">
-			<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18" /></svg>
-		</button>
-	</div>
 
-	<!-- Ngày ghi khoản: input date gốc phủ cả dòng để mở picker của trình duyệt -->
-	<div class="date-control relative flex items-center gap-3.5 rounded-control">
-		<span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-canvas" aria-hidden="true">
-			<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M8 3v4M16 3v4M3.5 10h17" /></svg>
-		</span>
-		<div class="min-w-0 flex-1">
-			<span class="block text-[0.8125rem] text-muted">Ngày</span>
-			<span class="font-medium">{longDate(dateInput)}</span>
+		<!-- Ngày ghi khoản: input date gốc phủ cả dòng để mở picker của trình duyệt -->
+		<div class="date-control relative flex h-[2.375rem] items-center gap-3 rounded-control">
+			<span class="flex h-[2.375rem] w-[2.375rem] shrink-0 items-center justify-center rounded-full bg-canvas" aria-hidden="true">
+				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M8 3v4M16 3v4M3.5 10h17" /></svg>
+			</span>
+			<span class="min-w-0 flex-1 truncate text-[0.9375rem] font-medium">{longDate(dateInput)}</span>
+			<span class="text-[0.9375rem] text-muted" aria-hidden="true">Đổi</span>
+			<input
+				type="date"
+				value={dateInput}
+				min={startDate}
+				max={today}
+				onchange={(e) => e.currentTarget.value && (dateInput = e.currentTarget.value)}
+				onclick={openDatePicker}
+				aria-label="Ngày ghi khoản"
+				class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+			/>
 		</div>
-		<span class="text-[0.9375rem] text-muted" aria-hidden="true">Đổi</span>
-		<input
-			type="date"
-			value={dateInput}
-			min={startDate}
-			max={today}
-			onchange={(e) => e.currentTarget.value && (dateInput = e.currentTarget.value)}
-			onclick={openDatePicker}
-			aria-label="Ngày ghi khoản"
-			class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-		/>
-	</div>
 
-	<div class="flex min-h-[5.5rem] flex-col items-center justify-center text-center lg:min-h-32 lg:flex-1">
-		<output class="money text-[clamp(2.5rem,12vw,3.5rem)] leading-[1.1] font-bold [overflow-wrap:anywhere] lg:text-[clamp(2.5rem,3.6vw,3.5rem)] {amountValue ? '' : 'text-[#b9c0be]'}" aria-live="polite" aria-label="Số tiền">
-			{formatMoney(amountValue).replace(' đ', '')}<small class="ml-1 text-[0.6em] font-semibold">đ</small>
-		</output>
-		{#if selectedRow}
-			<p class="mt-2 text-[0.9375rem] text-muted">Còn lại {dayWord}: {formatMoney(selectedRow.balance)}</p>
+		<div class="flex flex-col items-center justify-center text-center lg:flex-1">
+			<output class="money text-[2.5rem] leading-10 font-bold [overflow-wrap:anywhere] {amountValue ? '' : 'text-[#b9c0be]'}" aria-live="polite" aria-label="Số tiền">
+				{formatMoney(amountValue).replace(' đ', '')}<small class="ml-1 text-[0.6em] leading-none font-semibold">đ</small>
+			</output>
+		</div>
+
+		{#if formError}
+			<p role="alert" class="rounded-control bg-deficit-bg px-3 py-2 text-sm text-deficit">
+				{formError}
+				{#if pendingPay}<button type="button" onclick={retryPay} disabled={submitting} class="ml-1 font-semibold underline underline-offset-2">Thử lại</button>{/if}
+			</p>
+		{/if}
+
+		<!-- Quick-pick chips come right after the amount so short screens still show them; the balance preview goes last. -->
+		{#if reminderChips.length}
+			<div class="flex gap-2 overflow-x-auto pr-6 pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none]" role="group" aria-label="Khoản phải trả cần ghi">
+				{#each reminderChips as r (r.item_id + ':' + r.sequence)}
+					<button
+						type="button"
+						aria-pressed={activeReminder === r}
+						onclick={() => pickReminder(r)}
+						class="min-h-9 shrink-0 rounded-full border px-3.5 text-sm whitespace-nowrap {r.due < today ? 'border-deficit/40' : 'border-line'} aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+					>{r.name} · {formatMoney(r.amount)} · hạn {r.due.slice(8)}/{r.due.slice(5, 7)}</button>
+				{/each}
+			</div>
+		{/if}
+
+		{#if noteChips.length}
+			<!-- Fade the right edge so a clipped chip reads as "scroll for more". -->
+			<div class="flex gap-2 overflow-x-auto pr-6 pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none]" role="group" aria-label="Ghi chú hay dùng">
+				{#each noteChips as chip (chip)}
+					<button
+						type="button"
+						aria-pressed={noteInput.trim() === chip}
+						onclick={() => (noteInput = noteInput.trim() === chip ? '' : chip)}
+						class="min-h-9 shrink-0 rounded-full bg-canvas px-3.5 text-sm whitespace-nowrap text-ink hover:bg-[#e8eeec] aria-pressed:bg-ink aria-pressed:text-white"
+					>{chip}</button>
+				{/each}
+			</div>
+		{/if}
+
+		<label class="flex h-12 items-center gap-2.5 rounded-control border border-transparent bg-canvas px-4 focus-within:border-ink focus-within:bg-white">
+			<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-muted"><path d="M4 5h16v11H9l-5 4z" /><path d="M8 9h8M8 12.5h5" /></svg>
+			<span class="sr-only">Ghi chú</span>
+			<input
+				type="text"
+				bind:value={noteInput}
+				placeholder={entryType === 'expense' ? 'Ghi chú, ví dụ: cà phê sáng' : 'Ghi chú, ví dụ: lương'}
+				class="min-w-0 flex-1 bg-transparent text-base outline-none focus-visible:outline-none"
+			/>
+		</label>
+
+		{#if selectedRow && afterEntry !== null}
+			<dl class="grid gap-2 text-[0.9375rem]">
+				<div class="flex justify-between gap-4"><dt class="text-muted">Còn lại sau khoản này</dt><dd class="font-medium tabular-nums {afterEntry < 0 ? 'text-deficit' : ''}">{afterEntry < 0 ? '−' : ''}{formatMoney(Math.abs(afterEntry))}</dd></div>
+				<div class="flex justify-between gap-4"><dt class="text-muted">Hạn mức {dayWord}</dt><dd class="font-medium tabular-nums">{formatMoney(selectedRow.limit)}</dd></div>
+			</dl>
 		{/if}
 	</div>
 
-	{#if selectedRow && afterEntry !== null}
-		<dl class="grid gap-2 text-[0.9375rem]">
-			<div class="flex justify-between gap-4"><dt class="text-muted">Còn lại sau khoản này</dt><dd class="font-medium tabular-nums {afterEntry < 0 ? 'text-deficit' : ''}">{afterEntry < 0 ? '−' : ''}{formatMoney(Math.abs(afterEntry))}</dd></div>
-			<div class="flex justify-between gap-4"><dt class="text-muted">Hạn mức {dayWord}</dt><dd class="font-medium tabular-nums">{formatMoney(selectedRow.limit)}</dd></div>
-		</dl>
-	{/if}
-
-	{#if formError}
-		<p role="alert" class="rounded-control bg-deficit-bg px-3 py-2 text-sm text-deficit">
-			{formError}
-			{#if pendingPay}<button type="button" onclick={retryPay} disabled={submitting} class="ml-1 font-semibold underline underline-offset-2">Thử lại</button>{/if}
-		</p>
-	{/if}
-
-	{#if reminderChips.length}
-		<div class="flex gap-2 overflow-x-auto pr-6 pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none]" role="group" aria-label="Khoản phải trả cần ghi">
-			{#each reminderChips as r (r.item_id + ':' + r.sequence)}
-				<button
-					type="button"
-					aria-pressed={activeReminder === r}
-					onclick={() => pickReminder(r)}
-					class="min-h-9 shrink-0 rounded-full border px-3.5 text-sm whitespace-nowrap {r.due < today ? 'border-deficit/40' : 'border-line'} aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
-				>{r.name} · {formatMoney(r.amount)} · hạn {r.due.slice(8)}/{r.due.slice(5, 7)}</button>
+	<!-- Numpad + submit stay in thumb reach; only the fields above scroll. -->
+	<div class="mx-5 mt-1 grid shrink-0 gap-3 border-t border-line pt-3 lg:mx-8 lg:mt-3 lg:border-0 lg:pt-0 xl:mx-10">
+		<div class="grid grid-cols-3 gap-2.5" role="group" aria-label="Bàn phím số">
+			{#each ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0'] as key (key)}
+				<button type="button" onclick={() => (amountDigits = pressAmountKey(amountDigits, key))} class="pad-key {key === '000' ? 'text-lg' : ''}">{key}</button>
 			{/each}
+			<button type="button" onclick={() => (amountDigits = pressAmountKey(amountDigits, 'back'))} aria-label="Xoá một chữ số" class="pad-key">
+				<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11v14H9l-6-7z" /><path d="m12.5 9.5 5 5M17.5 9.5l-5 5" /></svg>
+			</button>
 		</div>
-	{/if}
-
-	<label class="flex h-12 items-center gap-2.5 rounded-control border border-transparent bg-canvas px-4 focus-within:border-ink focus-within:bg-white">
-		<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-muted"><path d="M4 5h16v11H9l-5 4z" /><path d="M8 9h8M8 12.5h5" /></svg>
-		<span class="sr-only">Ghi chú</span>
-		<input
-			type="text"
-			bind:value={noteInput}
-			placeholder={entryType === 'expense' ? 'Ghi chú, ví dụ: cà phê sáng' : 'Ghi chú, ví dụ: lương'}
-			class="min-w-0 flex-1 bg-transparent text-base outline-none focus-visible:outline-none"
-		/>
-	</label>
-
-	{#if noteChips.length}
-		<!-- Fade the right edge so a clipped chip reads as "scroll for more". -->
-		<div class="-mt-1 flex gap-2 overflow-x-auto pr-6 pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none]" role="group" aria-label="Ghi chú hay dùng">
-			{#each noteChips as chip (chip)}
-				<button
-					type="button"
-					aria-pressed={noteInput.trim() === chip}
-					onclick={() => (noteInput = noteInput.trim() === chip ? '' : chip)}
-					class="min-h-9 shrink-0 rounded-full bg-canvas px-3.5 text-sm whitespace-nowrap text-ink hover:bg-[#e8eeec] aria-pressed:bg-ink aria-pressed:text-white"
-				>{chip}</button>
-			{/each}
-		</div>
-	{/if}
-
-	<div class="grid grid-cols-3 gap-2.5" role="group" aria-label="Bàn phím số">
-		{#each ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0'] as key (key)}
-			<button type="button" onclick={() => (amountDigits = pressAmountKey(amountDigits, key))} class="pad-key {key === '000' ? 'text-lg' : ''}">{key}</button>
-		{/each}
-		<button type="button" onclick={() => (amountDigits = pressAmountKey(amountDigits, 'back'))} aria-label="Xoá một chữ số" class="pad-key">
-			<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11v14H9l-6-7z" /><path d="m12.5 9.5 5 5M17.5 9.5l-5 5" /></svg>
+		<button type="submit" disabled={submitting || amountValue === 0} class="ui-button ui-button-primary min-h-14 w-full text-[1.0625rem]">
+			{#if submitting}
+				<Spinner color="white" size={16} />
+				Đang lưu…
+			{:else if amountValue === 0}
+				Nhập số tiền
+			{:else}
+				{entryType === 'expense' ? 'Thêm khoản chi' : 'Thêm khoản thu'}{activeReminder ? ` · đánh dấu ${activeReminder.name} đã trả` : ''}
+			{/if}
 		</button>
 	</div>
-
-	<button type="submit" disabled={submitting || amountValue === 0} class="ui-button ui-button-primary min-h-14 w-full shrink-0 text-[1.0625rem]">
-		{#if submitting}
-			<Spinner color="white" size={16} />
-			Đang lưu…
-		{:else}
-			{entryType === 'expense' ? 'Thêm khoản chi' : 'Thêm khoản thu'}{activeReminder ? ` · đánh dấu ${activeReminder.name} đã trả` : ''}
-		{/if}
-	</button>
 </form>
 
 <!-- Hộp thoại xác nhận xoá -->
@@ -870,6 +871,10 @@
 			padding-left: 1.5rem;
 			background: linear-gradient(90deg, transparent, var(--color-white) 1.5rem);
 		}
+	}
+	/* Short screens: trade key height (still ≥44px) for room to show the quick-pick chips. */
+	@media (max-height: 50rem) {
+		.pad-key { height: 2.875rem; }
 	}
 	@media (min-width: 64rem) and (hover: hover) {
 		.entry-tools { opacity: 0; transition: opacity 120ms; }
