@@ -2,10 +2,10 @@
 	import type { PayableItem, PayableKind } from './domain';
 	export interface ItemDraft {
 		id: string; name: string; provider: string; note: string; kind: PayableKind;
-		amount: string; firstDue: string; count: number; estimated: boolean;
+		amount: string; firstDue: string; count: number; estimated: boolean; paidFromSpending: boolean;
 	}
 	export function createItemDraft(item: PayableItem | null, today: string): ItemDraft {
-		return { id: item?.id ?? crypto.randomUUID(), name: item?.name ?? '', provider: item?.provider ?? '', note: item?.note ?? '', kind: item?.kind ?? 'once', amount: String(item?.amount ?? ''), firstDue: item?.first_due ?? today, count: item?.count ?? 6, estimated: item?.estimated ?? false };
+		return { id: item?.id ?? crypto.randomUUID(), name: item?.name ?? '', provider: item?.provider ?? '', note: item?.note ?? '', kind: item?.kind ?? 'once', amount: String(item?.amount ?? ''), firstDue: item?.first_due ?? today, count: item?.count ?? 6, estimated: item?.estimated ?? false, paidFromSpending: item?.paid_from_spending ?? false };
 	}
 </script>
 
@@ -17,12 +17,12 @@
 	const editableSchedule = $derived(!item || (item.kind === 'once' && !scheduleLocked));
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
-		const { id, name, provider, note, kind, amount, firstDue, count, estimated } = draft;
-		const payload = { id, name, provider, note, kind, amount: Number(amount.replace(/\D/g, '')), first_due: firstDue, count: kind === 'installment' ? count : null, estimated };
+		const { id, name, provider, note, kind, amount, firstDue, count, estimated, paidFromSpending } = draft;
+		const payload = { id, name, provider, note, kind, amount: Number(amount.replace(/\D/g, '')), first_due: firstDue, count: kind === 'installment' ? count : null, estimated, paid_from_spending: paidFromSpending };
 		localError = validateItem(payload) ?? '';
 		if (localError) return;
 		if (item && !editableSchedule) {
-			await onsave('edit', { id, name, provider, note, estimated });
+			await onsave('edit', { id, name, provider, note, estimated, paid_from_spending: paidFromSpending });
 		} else await onsave(item ? 'edit' : 'create', payload);
 	}
 </script>
@@ -38,6 +38,7 @@
 			{#if draft.kind === 'installment'}<label class="block text-sm font-medium">Số lần còn phải trả<input type="number" min="1" max="600" required bind:value={draft.count} class="ui-input mt-1 w-full border p-3" /></label>{/if}
 			{#if draft.kind !== 'once'}<p class="text-sm text-muted">Lặp hàng tháng vào cùng ngày. Tháng ngắn dùng ngày cuối tháng, tháng sau trở lại ngày gốc.</p>{/if}
 		{:else}<p class="text-sm text-muted">Đổi số tiền từng lần trong lịch thanh toán. Với khoản định kỳ, có thể đổi giá từ một lần chưa trả trở đi.</p>{/if}
+		<label class="flex items-start gap-2 text-sm"><input type="checkbox" class="mt-1" bind:checked={draft.paidFromSpending} /><span><span class="font-medium">Trả từ tiền chi tiêu</span><span class="block text-muted">Vẫn nhắc khi đến hạn nhưng không tính vào tổng phải trả. Ghi khoản chi từ lời nhắc ở màn Chi sẽ tự đánh dấu đã trả.</span></span></label>
 		<details open={!!(draft.provider || draft.note || draft.estimated)}>
 			<summary class="min-h-11 cursor-pointer py-3 text-sm font-medium">Thông tin bổ sung <span class="font-normal text-muted">(tùy chọn)</span></summary>
 			<div class="space-y-4 pt-2">

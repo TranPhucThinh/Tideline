@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { salaryCycle, monthlyDate, occurrences, summarize, statusOf, simulateSavings, validateItem, dueNowCount } from '../src/lib/payables/domain.ts';
+import { salaryCycle, monthlyDate, occurrences, summarize, statusOf, simulateSavings, validateItem, dueNowCount, spendingDue } from '../src/lib/payables/domain.ts';
 
 const settings = [{ effective_from: '2000-01-01', day_start: 25, default_income: 15000000 }];
 const item = { id: 'a', name: 'Trả góp', provider: '', note: '', kind: 'installment', amount: 2200000, first_due: '2026-10-31', count: 6, estimated: false, stop_from: null };
@@ -129,4 +129,21 @@ test('Today badge counts unpaid occurrences due today or earlier, across cycles'
   ];
   assert.equal(dueNowCount(rows, '2026-12-06'), 4);
   assert.equal(dueNowCount([], '2026-12-06'), 0);
+});
+
+test('spending-paid items stay out of fund totals and remind until paid, even after the due day', () => {
+  const settings = [{ effective_from: '2000-01-01', day_start: 1, default_income: 10000000 }];
+  const phone = { ...item, id: 'p', name: '5G', kind: 'subscription', amount: 120000, first_due: '2026-11-13', count: null, paid_from_spending: true };
+  const cycle = salaryCycle('2026-12-15', settings);
+  const rows = occurrences([item, phone], [], [], cycle.end);
+  const withoutPhone = summarize(occurrences([item], [], [], cycle.end), cycle, '2026-12-15');
+  const summary = summarize(rows, cycle, '2026-12-15');
+  assert.equal(summary.total, withoutPhone.total);
+  assert.equal(summary.arrears, withoutPhone.arrears);
+  assert.ok(summary.inCycle.some(r => r.item_id === 'p'), 'still listed in the cycle');
+  // Nov 13 and Dec 13 are both unpaid on Dec 15; nothing is shown before its due day.
+  assert.deepEqual(spendingDue(rows, '2026-12-15').map(r => r.due), ['2026-11-13', '2026-12-13']);
+  assert.deepEqual(spendingDue(rows, '2026-11-12'), []);
+  const paid = occurrences([phone], [], [{ item_id: 'p', sequence: 0, amount: 125000, paid_on: '2026-11-15', removed: false }], cycle.end);
+  assert.deepEqual(spendingDue(paid, '2026-12-15'), [{ item_id: 'p', sequence: 1, name: '5G', amount: 120000, due: '2026-12-13' }]);
 });

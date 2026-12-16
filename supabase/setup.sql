@@ -303,6 +303,7 @@ create table if not exists public.payable_overrides (
   foreign key(user_id, item_id) references public.payable_items(user_id, id) on delete cascade
 );
 alter table public.payable_overrides add column if not exists removed boolean not null default false;
+alter table public.payable_items add column if not exists paid_from_spending boolean not null default false;
 do $$ begin
   if not exists(select 1 from pg_constraint where conrelid = 'public.payable_overrides'::regclass and conname = 'payable_overrides_removed_unpaid') then
     alter table public.payable_overrides add constraint payable_overrides_removed_unpaid check (not removed or paid_on is null);
@@ -398,10 +399,11 @@ begin
   item_id := (p_payload->>'id')::uuid;
   if item_id is null then raise exception 'Thiếu mã khoản.' using errcode = '23514'; end if;
   if p_action = 'create' then
-    insert into public.payable_items(id,user_id,name,provider,note,kind,amount,first_due,count,estimated)
+    insert into public.payable_items(id,user_id,name,provider,note,kind,amount,first_due,count,estimated,paid_from_spending)
     values(item_id,u,trim(p_payload->>'name'),coalesce(p_payload->>'provider',''),coalesce(p_payload->>'note',''),
       p_payload->>'kind',(p_payload->>'amount')::bigint,(p_payload->>'first_due')::date,
-      (p_payload->>'count')::integer,coalesce((p_payload->>'estimated')::boolean,false))
+      (p_payload->>'count')::integer,coalesce((p_payload->>'estimated')::boolean,false),
+      coalesce((p_payload->>'paid_from_spending')::boolean,false))
     on conflict(id) do nothing;
     if not exists(select 1 from public.payable_items where id = item_id and user_id = u) then
       raise exception 'Không tìm thấy khoản.' using errcode = 'P0002'; end if;
@@ -424,7 +426,8 @@ begin
       delete from public.payable_overrides where payable_overrides.item_id = i.id;
     end if;
     update public.payable_items set name = trim(p_payload->>'name'), provider = coalesce(p_payload->>'provider',''),
-      note = coalesce(p_payload->>'note',''), estimated = coalesce((p_payload->>'estimated')::boolean,estimated) where id = i.id;
+      note = coalesce(p_payload->>'note',''), estimated = coalesce((p_payload->>'estimated')::boolean,estimated),
+      paid_from_spending = coalesce((p_payload->>'paid_from_spending')::boolean,paid_from_spending) where id = i.id;
     return;
   elsif p_action = 'stop' then
     if i.stop_from is not null then raise exception 'Khoản này đã được đặt lịch ngừng gia hạn.' using errcode = '23514'; end if;

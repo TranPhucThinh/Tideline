@@ -11,7 +11,7 @@
 			<div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
 				<div class="min-w-0">
 					{#if onitem}<button class="break-words text-left font-semibold underline-offset-4 hover:underline" onclick={() => onitem?.(row.item_id)}>{row.name}</button>{:else}<p class="break-words font-semibold">{row.name}</p>{/if}
-					<p class="mt-1 text-sm text-muted">{row.provider ? `${row.provider} · ` : ''}{kindLabels[row.kind]}{row.kind === 'installment' ? ` · Lần ${row.sequence + 1}/${row.count}` : ''}</p>
+					<p class="mt-1 text-sm text-muted">{row.provider ? `${row.provider} · ` : ''}{kindLabels[row.kind]}{row.kind === 'installment' ? ` · Lần ${row.sequence + 1}/${row.count}` : ''}{row.paid_from_spending ? ' · Trả từ chi tiêu' : ''}</p>
 				</div>
 				<div class="shrink-0 text-right"><p class="font-display font-semibold tabular-nums">{formatMoney(row.amount)}</p>{#if row.estimated && !row.paid_on}<span class="text-xs text-muted">Ước tính</span>{/if}</div>
 			</div>

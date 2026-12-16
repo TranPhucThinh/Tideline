@@ -4,7 +4,7 @@ import { createLimitLookups } from '$lib/settings';
 import type { Income, LimitSetting } from '$lib/types';
 import { todayKey } from '$lib/date';
 import { readPayables } from '$lib/server/payables';
-import { dueNowCount, occurrences } from '$lib/payables/domain';
+import { dueNowCount, occurrences, spendingDue, type SpendingReminder } from '$lib/payables/domain';
 
 type PageExpense = {
 	id: string;
@@ -54,13 +54,17 @@ export const load: PageServerLoad = async ({ locals, parent }) => {
 		console.error('load cycle incomes:', incError.message);
 	}
 
-	// Streamed so the badge never delays Today; a failure just hides it.
+	// Streamed so the badge and reminders never delay Today; a failure just hides them.
 	const { user } = await locals.safeGetSession();
+	const noneDue = { count: 0, spending: [] as SpendingReminder[] };
 	const payablesDue = user
 		? readPayables(locals.supabase, user.id)
-				.then((p) => dueNowCount(occurrences(p.items, p.prices, p.overrides, today), today))
-				.catch(() => 0)
-		: 0;
+				.then((p) => {
+					const rows = occurrences(p.items, p.prices, p.overrides, today);
+					return { count: dueNowCount(rows, today), spending: spendingDue(rows, today) };
+				})
+				.catch(() => noneDue)
+		: noneDue;
 
 	return {
 		payablesDue,

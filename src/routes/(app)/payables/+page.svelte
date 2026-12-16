@@ -48,7 +48,7 @@
 	const detailFocus = $derived(detailRows.find(row => !row.paid_on) ?? detailRows.at(-1));
 	const otherDetailRows = $derived(detailRows.filter(row => row.id !== detailFocus?.id));
 	const editableItem = $derived(selectedItem ? { ...selectedItem, amount: selectedItem.kind === 'once' ? p.overrides.find(o => o.item_id === selectedItem.id && o.sequence === 0)?.amount ?? selectedItem.amount : selectedItem.amount } : null);
-	const nextSubscriptions = $derived(p.items.filter(i => i.kind === 'subscription' && nextSummary.inCycle.some(r => r.item_id === i.id && !r.paid_on)));
+	const nextSubscriptions = $derived(p.items.filter(i => i.kind === 'subscription' && !i.paid_from_spending && nextSummary.inCycle.some(r => r.item_id === i.id && !r.paid_on)));
 	const pendingSetting = $derived(p.settings.find(s => s.effective_from > data.today));
 	const dateLabel = (date: string) => date.split('-').reverse().join('/');
 	const cycleLabel = (c: SalaryCycle) => `${dateLabel(c.start)} – ${dateLabel(c.end)}`;

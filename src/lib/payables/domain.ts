@@ -6,6 +6,8 @@ export interface SalaryCycle { start: string; end: string; income: number | null
 export interface PayableItem {
 	id: string; name: string; provider: string; note: string; kind: PayableKind;
 	amount: number; first_due: string; count: number | null; estimated: boolean; stop_from: string | null;
+	/** Paid from daily spending: still reminds, but stays out of the payables fund totals. */
+	paid_from_spending?: boolean;
 }
 export interface PriceRevision { item_id: string; from_sequence: number; amount: number }
 export interface PaymentOverride { item_id: string; sequence: number; amount: number; paid_on: string | null; removed: boolean }
@@ -67,9 +69,10 @@ export function summarize(rows: Occurrence[], cycle: SalaryCycle, today: string)
 	const asOf = today < cycle.end ? today : cycle.end;
 	const paidAt = (r: Occurrence) => r.paid_on !== null && r.paid_on <= asOf;
 	const inCycle = rows.filter(r => r.due >= cycle.start && r.due <= cycle.end);
-	const total = inCycle.reduce((sum, r) => sum + r.amount, 0);
-	const paid = inCycle.filter(paidAt).reduce((sum, r) => sum + r.amount, 0);
-	const arrearsRows = rows.filter(r => r.due < cycle.start && r.due < asOf && !paidAt(r));
+	const fund = inCycle.filter(r => !r.paid_from_spending);
+	const total = fund.reduce((sum, r) => sum + r.amount, 0);
+	const paid = fund.filter(paidAt).reduce((sum, r) => sum + r.amount, 0);
+	const arrearsRows = rows.filter(r => !r.paid_from_spending && r.due < cycle.start && r.due < asOf && !paidAt(r));
 	const arrears = arrearsRows.reduce((sum, r) => sum + r.amount, 0);
 	const remaining = cycle.income === null ? null : cycle.income - total;
 	return { total, paid, unpaid: total - paid, remaining, arrears, arrearsRows, afterArrears: remaining === null ? null : remaining - arrears, inCycle, asOf };
@@ -83,6 +86,11 @@ export function statusOf(row: Pick<Occurrence, 'due' | 'paid_on'>, today: string
 /** Unpaid occurrences due today or earlier (any cycle): what the Today badge counts. */
 export const dueNowCount = (rows: Pick<Occurrence, 'due' | 'paid_on'>[], today: string): number =>
 	rows.filter(r => r.due <= today && statusOf(r, today) !== 'paid').length;
+export interface SpendingReminder { item_id: string; sequence: number; name: string; amount: number; due: string }
+/** Unpaid spending-paid occurrences due by `today`: reminder chips in the Today expense form, kept until paid. */
+export const spendingDue = (rows: Occurrence[], today: string): SpendingReminder[] =>
+	rows.filter(r => r.paid_from_spending && r.due <= today && statusOf(r, today) !== 'paid')
+		.map(({ item_id, sequence, name, amount, due }) => ({ item_id, sequence, name, amount, due }));
 export function simulateSavings(rows: Occurrence[], cycle: Pick<SalaryCycle, 'start' | 'end'>, selected: string[]): number {
 	return rows.filter(r => r.kind === 'subscription' && selected.includes(r.item_id) && !r.paid_on && r.due >= cycle.start && r.due <= cycle.end).reduce((sum, r) => sum + r.amount, 0);
 }

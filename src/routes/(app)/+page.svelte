@@ -16,6 +16,7 @@
 	import Spinner from '$lib/Spinner.svelte';
 	import ConfirmDialog from '$lib/ConfirmDialog.svelte';
 	import MoneyInput from '$lib/MoneyInput.svelte';
+	import type { SpendingReminder } from '$lib/payables/domain';
 
 	let { data } = $props();
 
@@ -57,6 +58,59 @@
 	let dateInput = $state(todayKey());
 	let submitting = $state(false);
 	let formError = $state('');
+
+	// Payables paid from spending money: shown as reminder chips until an expense marks them paid.
+	// Raw state keeps object identity, which the chip selection compares by.
+	let payablesDue = $state.raw<{ count: number; spending: SpendingReminder[] }>({ count: 0, spending: [] });
+	$effect(() => {
+		let stale = false;
+		Promise.resolve(data.payablesDue).then((d) => !stale && d && (payablesDue = d));
+		return () => (stale = true);
+	});
+	let reminder = $state.raw<SpendingReminder | null>(null);
+	const reminderChips = $derived(entryType === 'expense' ? payablesDue.spending.filter((r) => r.due <= dateInput) : []);
+	const activeReminder = $derived(reminder && reminderChips.includes(reminder) ? reminder : null);
+	// The expense is saved but the payable is not marked yet: retry only the mark, never the insert.
+	let pendingPay = $state.raw<{ reminder: SpendingReminder; paidOn: string; amount: number } | null>(null);
+
+	function pickReminder(r: SpendingReminder) {
+		if (activeReminder === r) {
+			reminder = null;
+			amountDigits = '';
+			noteInput = '';
+			return;
+		}
+		reminder = r;
+		amountDigits = String(r.amount);
+		noteInput = r.name;
+	}
+
+	async function markPaid(pay: { reminder: SpendingReminder; paidOn: string; amount: number }): Promise<boolean> {
+		const { item_id, sequence, name } = pay.reminder;
+		try {
+			const response = await fetch('/payables/manage', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ action: 'pay', payload: { id: item_id, sequence, paid_on: pay.paidOn, amount: pay.amount } })
+			});
+			if (!response.ok) throw new Error();
+			pendingPay = null;
+			payablesDue = { ...payablesDue, count: Math.max(0, payablesDue.count - 1) };
+			return true;
+		} catch {
+			pendingPay = pay;
+			formError = `Đã ghi khoản chi nhưng chưa đánh dấu “${name}” đã trả.`;
+			return false;
+		}
+	}
+
+	async function retryPay() {
+		if (!pendingPay) return;
+		submitting = true;
+		formError = '';
+		if (await markPaid(pendingPay)) closeSheet();
+		submitting = false;
+	}
 
 	// Layout tự invalidate khi sang ngày mới, nên `data.today` là nguồn đúng cho
 	// "hôm nay" thay vì tính một lần lúc component mount.
@@ -165,6 +219,7 @@
 			return;
 		}
 		submitting = true;
+		const pay = activeReminder ? { reminder: activeReminder, paidOn: dateInput, amount } : null;
 		try {
 			const table = entryType === 'expense' ? 'expenses' : 'incomes';
 			const { data: inserted, error } = await supabase
@@ -191,6 +246,11 @@
 				}
 				amountDigits = '';
 				noteInput = '';
+				reminder = null;
+				if (pay) {
+					payablesDue = { ...payablesDue, spending: payablesDue.spending.filter((r) => r !== pay.reminder) };
+					if (!(await markPaid(pay))) return;
+				}
 				closeSheet();
 			}
 		} catch (err) {
@@ -447,12 +507,10 @@
 				<a href="/payables" class="action-btn border-l border-line">
 					<span class="relative">
 						<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="3" /><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4" /></svg>
-						{#await data.payablesDue then due}
-							{#if due}<span aria-hidden="true" class="absolute -top-1.5 left-[1.125rem] min-w-5 rounded-full bg-deficit px-1.5 text-center text-xs leading-5 font-semibold text-white">{due > 9 ? '9+' : due}</span>{/if}
-						{/await}
+						{#if payablesDue.count}<span aria-hidden="true" class="absolute -top-1.5 left-[1.125rem] min-w-5 rounded-full bg-deficit px-1.5 text-center text-xs leading-5 font-semibold text-white">{payablesDue.count > 9 ? '9+' : payablesDue.count}</span>{/if}
 					</span>
 					Phải trả
-					{#await data.payablesDue then due}{#if due}<span class="sr-only">, {due} khoản quá hạn hoặc đến hạn hôm nay</span>{/if}{/await}
+					{#if payablesDue.count}<span class="sr-only">, {payablesDue.count} khoản quá hạn hoặc đến hạn hôm nay</span>{/if}
 				</a>
 			</div>
 		</section>
@@ -585,7 +643,23 @@
 	{/if}
 
 	{#if formError}
-		<p role="alert" class="rounded-control bg-deficit-bg px-3 py-2 text-sm text-deficit">{formError}</p>
+		<p role="alert" class="rounded-control bg-deficit-bg px-3 py-2 text-sm text-deficit">
+			{formError}
+			{#if pendingPay}<button type="button" onclick={retryPay} disabled={submitting} class="ml-1 font-semibold underline underline-offset-2">Thử lại</button>{/if}
+		</p>
+	{/if}
+
+	{#if reminderChips.length}
+		<div class="flex gap-2 overflow-x-auto pr-6 pb-1 [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none]" role="group" aria-label="Khoản phải trả cần ghi">
+			{#each reminderChips as r (r.item_id + ':' + r.sequence)}
+				<button
+					type="button"
+					aria-pressed={activeReminder === r}
+					onclick={() => pickReminder(r)}
+					class="min-h-9 shrink-0 rounded-full border px-3.5 text-sm whitespace-nowrap {r.due < today ? 'border-deficit/40' : 'border-line'} aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+				>{r.name} · {formatMoney(r.amount)} · hạn {r.due.slice(8)}/{r.due.slice(5, 7)}</button>
+			{/each}
+		</div>
 	{/if}
 
 	<label class="flex h-12 items-center gap-2.5 rounded-control border border-transparent bg-canvas px-4 focus-within:border-ink focus-within:bg-white">
@@ -627,7 +701,7 @@
 			<Spinner color="white" size={16} />
 			Đang lưu…
 		{:else}
-			{entryType === 'expense' ? 'Thêm khoản chi' : 'Thêm khoản thu'}
+			{entryType === 'expense' ? 'Thêm khoản chi' : 'Thêm khoản thu'}{activeReminder ? ` · đánh dấu ${activeReminder.name} đã trả` : ''}
 		{/if}
 	</button>
 </form>

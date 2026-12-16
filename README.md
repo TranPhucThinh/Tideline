@@ -16,7 +16,7 @@ Stack: **SvelteKit + TailwindCSS + Supabase** (Postgres + Auth + RLS).
    cp .env.example .env
    ```
 
-4. Mở **SQL Editor** trong Supabase và chạy **[`supabase/setup.sql`](./supabase/setup.sql)** — script này tạo bảng `profiles`/`expenses`/`incomes`/`limit_settings`, bật **RLS**, chính sách truy cập theo user, trigger chặn giao dịch tương lai, RPC cập nhật setting atomic, và trigger tự tạo profile (`default_limit = 100000`) khi có user mới đăng ký. Với project đã có dữ liệu, chạy thêm các migration theo thứ tự, mới nhất là `012_initial_setup.sql`.
+4. Mở **SQL Editor** trong Supabase và chạy **[`supabase/setup.sql`](./supabase/setup.sql)** — script này tạo bảng `profiles`/`expenses`/`incomes`/`limit_settings`, bật **RLS**, chính sách truy cập theo user, trigger chặn giao dịch tương lai, RPC cập nhật setting atomic, và trigger tự tạo profile (`default_limit = 100000`) khi có user mới đăng ký. Với project đã có dữ liệu, chạy thêm các migration theo thứ tự, mới nhất là `013_payables_paid_from_spending.sql`.
 
 > Nếu Supabase chưa được cấu hình, app vẫn chạy và hiển thị trang hướng dẫn tại `/setup`.
 
@@ -114,6 +114,12 @@ Frontend SvelteKit dùng adapter `auto`: tự detect **Vercel/Netlify** khi depl
 Mục **Phải trả** (`/payables`) quản lý các giao dịch trả sau một lần, trả góp hữu hạn và
 subscription hàng tháng. Dữ liệu, kỳ lương và thu nhập dự kiến độc lập hoàn toàn với thu chi.
 Đánh dấu đã trả không tạo khoản chi trong ledger hiện tại.
+
+Khoản bật **Trả từ tiền chi tiêu** (vd 5G, iCloud) vẫn nhắc khi đến hạn nhưng không tính vào
+tổng phải trả. Từ ngày đến hạn, khoản đó hiện thành chip **Cần ghi** trong form Chi cho đến khi
+được trả; chạm chip để điền sẵn số tiền và ghi chú, bấm lưu sẽ thêm khoản chi rồi đánh dấu đã trả
+(ngày trả là ngày của khoản chi). Xóa khoản chi sau đó không tự hoàn tác trạng thái đã trả.
+Database đã có cần chạy thêm `supabase/migrations/013_payables_paid_from_spending.sql`.
 
 **Database đã có:** chạy `supabase/migrations/009_payables.sql`, sau đó
 `supabase/migrations/010_remove_payable_occurrences.sql` trong Supabase SQL Editor
