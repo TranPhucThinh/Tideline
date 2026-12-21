@@ -414,6 +414,15 @@
 		rows.map((r) => ({ date: r.date, value: r.date <= today && (!startDate || r.date >= startDate) ? r.spent : null }))
 	);
 
+	// Danh sách khoản phía trên đổi chiều cao theo ngày: cuộn bù để biểu đồ đứng yên dưới con trỏ.
+	let chartEl: HTMLElement | undefined = $state();
+	async function pickChartDay(date: string) {
+		const top = chartEl?.getBoundingClientRect().top ?? 0;
+		dateInput = date;
+		await tick();
+		if (chartEl) window.scrollBy({ top: chartEl.getBoundingClientRect().top - top, behavior: 'instant' });
+	}
+
 	// ---- Panel nhập khoản ----
 	const selectedRow = $derived(rows.find((r) => r.date === dateInput) ?? null);
 	const amountValue = $derived(Number(amountDigits) || 0);
@@ -611,8 +620,8 @@
 		{/if}
 	</section>
 
-	<div class="col-span-full min-w-0">
-		<DotChart days={chartDays} selected={dateInput} onselect={(d) => (dateInput = d)} />
+	<div class="col-span-full min-w-0" bind:this={chartEl}>
+		<DotChart days={chartDays} selected={dateInput} onselect={pickChartDay} />
 	</div>
 </div>
 

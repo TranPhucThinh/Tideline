@@ -76,12 +76,21 @@
 	});
 
 	// Drag across the plot to pick a day (touch: horizontal drag; vertical still scrolls the page).
+	// Only previews until release: selecting can resize content above and move the plot under the pointer.
 	let scrubbing = $state(false);
-	function pickAt(e: PointerEvent) {
+	let dragged = false;
+	function previewAt(e: PointerEvent) {
 		const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
 		const i = Math.min(days.length - 1, Math.max(0, Math.floor(((e.clientX - box.left) / box.width) * days.length)));
 		const day = days[i];
-		if (day && day.value !== null && day.date !== active) onselect?.(day.date);
+		if (!day || day.value === null || day.date === hovered) return;
+		dragged = hovered !== null;
+		hovered = day.date;
+	}
+	function endScrub() {
+		if (!scrubbing) return;
+		scrubbing = false;
+		hovered = null;
 	}
 
 	function parse(date: string): Date {
@@ -156,13 +165,21 @@
 			onmouseleave={() => (hovered = null)}
 			onpointerdown={(e) => {
 				if (!onselect || e.button !== 0) return;
+				// Mouse only: touch is captured already, and its tap must still click the column.
+				if (e.pointerType !== 'touch') e.currentTarget.setPointerCapture(e.pointerId);
 				scrubbing = true;
-				pickAt(e);
+				hovered = null;
+				dragged = false;
+				previewAt(e);
 			}}
-			onpointermove={(e) => scrubbing && pickAt(e)}
-			onpointerup={() => (scrubbing = false)}
-			onpointercancel={() => (scrubbing = false)}
-			onlostpointercapture={() => (scrubbing = false)}
+			onpointermove={(e) => scrubbing && previewAt(e)}
+			onpointerup={(e) => {
+				// A touch tap selects through the button's click; selecting here would move the page under that click.
+				if (scrubbing && hovered && hovered !== active && (dragged || e.pointerType !== 'touch')) onselect?.(hovered);
+				endScrub();
+			}}
+			onpointercancel={endScrub}
+			onlostpointercapture={endScrub}
 		>
 			{#each days as day (day.date)}
 				<button
